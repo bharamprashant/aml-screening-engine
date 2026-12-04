@@ -148,3 +148,14 @@ def test_adapters_reject_dtd_entity_expansion():
     bomb = b'<?xml version="1.0"?><!DOCTYPE x [<!ENTITY a "aaaa">]><CONSOLIDATED_LIST>&a;</CONSOLIDATED_LIST>'
     with pytest.raises(Exception):
         un.parse(bomb)
+
+
+def test_database_url_normalised_for_hosted_postgres():
+    from nexus.db import normalise_url
+    assert normalise_url("sqlite:///x.db") == "sqlite:///x.db"
+    assert normalise_url("postgres://u:p@ep-x.eu-central-1.aws.neon.tech/neondb") == \
+        "postgresql+psycopg://u:p@ep-x.eu-central-1.aws.neon.tech/neondb?sslmode=require"
+    assert normalise_url("postgresql://u:p@h.neon.tech/db?sslmode=require&channel_binding=require") == \
+        "postgresql+psycopg://u:p@h.neon.tech/db?sslmode=require&channel_binding=require"
+    assert normalise_url("postgresql+psycopg://u:p@localhost:5432/db") == \
+        "postgresql+psycopg://u:p@localhost:5432/db"

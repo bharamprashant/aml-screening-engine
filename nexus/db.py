@@ -153,9 +153,29 @@ class AuditEvent(Base):
     hash: Mapped[str] = mapped_column(String(64))
 
 
+def normalise_url(url: str) -> str:
+    """Accept the plain URLs hosts hand out (Neon, Render, Heroku-style).
+
+    `postgres://` and `postgresql://` would make SQLAlchemy look for psycopg2,
+    which we don't ship, so both are pointed at psycopg 3. Remote Postgres
+    hosts get `sslmode=require` unless the URL already sets an sslmode.
+    """
+    for prefix in ("postgres://", "postgresql://"):
+        if url.startswith(prefix):
+            url = "postgresql+psycopg://" + url[len(prefix):]
+            break
+    if url.startswith("postgresql+psycopg://") and "sslmode=" not in url:
+        host = url.split("@", 1)[-1].split("/", 1)[0].split(":", 1)[0]
+        if host not in ("localhost", "127.0.0.1", "postgres", "db", ""):
+            url += ("&" if "?" in url else "?") + "sslmode=require"
+    return url
+
+
 def make_engine(url: str | None = None):
-    url = url or os.environ.get("NEXUS_DATABASE_URL", "sqlite:///./nexus.db")
+    url = normalise_url(url or os.environ.get("NEXUS_DATABASE_URL", "sqlite:///./nexus.db"))
     kwargs = {"connect_args": {"check_same_thread": False}} if url.startswith("sqlite") else {}
+    if url.startswith("postgresql"):
+        kwargs["pool_pre_ping"] = True  # Neon closes idle connections
     engine = create_engine(url, future=True, **kwargs)
     Base.metadata.create_all(engine)
     return engine
