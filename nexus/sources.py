@@ -36,14 +36,14 @@ def latest_published(s: Session, authority: str) -> SnapshotRow | None:
                      .order_by(SnapshotRow.id.desc()).limit(1)).first()
 
 
-_RECORDS_CACHE: dict[int, list[SourceRecord]] = {}
+_RECORDS_CACHE: dict[tuple, list[SourceRecord]] = {}
 
 
 def records_of(row: SnapshotRow) -> list[SourceRecord]:
     """Records of a snapshot. Snapshots hold record-version IDs; legacy rows held records inline."""
     if "records" in row.payload:
         return [SourceRecord(**r) for r in row.payload["records"]]
-    key = row.id
+    key = (row.id, row.authority, row.checksum)   # row IDs repeat across databases; checksums don't
     if key in _RECORDS_CACHE and row.status == "PUBLISHED":
         return _RECORDS_CACHE[key]
     s = object_session(row)

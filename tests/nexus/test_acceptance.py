@@ -276,3 +276,18 @@ def test_unchanged_download_adds_no_snapshot_and_changes_store_only_the_delta(db
         res = sources.ingest(s, eu_v2_delisting(), actor="t")
         assert res["status"] == "PUBLISHED"
         assert s.scalar(select(func.count()).select_from(RecordVersion)) == before_recs + 1   # only the tombstone
+
+
+def test_record_cache_never_mixes_databases(tmp_path):
+    """Regression (found by the real-lists job): snapshot row IDs repeat across databases."""
+    from nexus.db import make_engine, make_sessionmaker
+    from nexus.fixtures import eu_v1, un_v1
+    out = []
+    for name, snap in (("a", un_v1()), ("b", eu_v1())):
+        S = make_sessionmaker(make_engine(f"sqlite:///{tmp_path}/{name}.db"))
+        with S.begin() as s:
+            sources.register_source(s, snap.authority)
+            res = sources.ingest(s, snap, actor="t")
+            out.append({r.source_ref for r in sources.records_of(s.get(SnapshotRow, res["snapshot_id"]))})
+    assert out[0] == {r.source_ref for r in un_v1().records}
+    assert out[1] == {r.source_ref for r in eu_v1().records}
