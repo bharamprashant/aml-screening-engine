@@ -8,16 +8,30 @@ jobs:
     strategy:
       matrix:
         python-version: ["3.10", "3.12"]
+    services:
+      postgres:
+        image: postgres:16
+        env: {POSTGRES_USER: nexus, POSTGRES_PASSWORD: nexus, POSTGRES_DB: nexus}
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U nexus" --health-interval 3s --health-retries 20
+    env:
+      NEXUS_TEST_PG_URL: postgresql+psycopg://nexus:nexus@localhost:5432/nexus
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with:
-          python-version: ${{ matrix.python-version }}
-      - run: pip install pytest
+        with: {python-version: "${{ matrix.python-version }}"}
+      - run: pip install -r requirements-dev.txt
       - run: python -m pytest -q
       - run: python -m eval.run_eval
-      - name: Demo runs
+      - name: Engine demo
         run: |
           python -m amlscreen --state /tmp/ci screen --name "Mohd. Ali Khan" --dob 1971-03-14 --nationality PK --client lender-standard
-          python -m amlscreen --state /tmp/ci batch --customers data/customers.csv
           python -m amlscreen --state /tmp/ci audit verify
+      - name: System demo (seed + one screening through the CLI-started app)
+        run: |
+          export NEXUS_DATABASE_URL=sqlite:////tmp/nx.db
+          python -m nexus seed-demo
+          (python -m nexus serve --port 8765 &) ; sleep 4
+          curl -fsS -X POST localhost:8765/v1/screenings -H 'X-API-Key: demo-nordbank-anna' -H 'content-type: application/json' \
+            -d '{"customer_ref":"CI1","name":"Samir Example"}' | python -c "import sys,json; d=json.load(sys.stdin); print(d['outcome'], d['candidates'][0]['state']); assert d['candidates'][0]['state']=='INSUFFICIENT_INFORMATION'"

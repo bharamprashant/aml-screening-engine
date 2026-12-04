@@ -1,0 +1,118 @@
+"""AML Nexus command line.
+
+  python -m nexus init                         create tables (DB from NEXUS_DATABASE_URL, default sqlite:///./nexus.db)
+  python -m nexus seed-demo                    synthetic sources + two fictional tenants + demo keys
+  python -m nexus tenant --id ID --name NAME --sources UN,EU,OFAC [--auto-discount]
+  python -m nexus key --tenant ID --user NAME --role analyst|reviewer|mlro|auditor|admin
+  python -m nexus lists fetch UN|EU|OFAC       download the official list, parse, ingest, rescreen
+  python -m nexus lists import UN|EU|OFAC FILE parse a downloaded file, ingest, rescreen
+  python -m nexus lists approve SNAPSHOT_ID --reason "..."   publish a quarantined snapshot after checking
+  python -m nexus serve [--port 8000]          run the API and UI
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import urllib.request
+
+from . import monitoring, sources
+from .adapters import MAX_BYTES, eu, ofac, un
+from .db import make_engine, make_sessionmaker
+from .fixtures import create_key, create_tenant, seed_demo
+from .policy import SourceRequirement, TenantPolicy
+
+ADAPTERS = {"UN": un, "EU": eu, "OFAC": ofac}
+OFFICIAL_URLS = {
+    "UN": "https://scsanctions.un.org/resources/xml/en/consolidated.xml",
+    "EU": "https://webgate.ec.europa.eu/fsd/fsf/public/files/xmlFullSanctionsList_1_1/content?token=dG9rZW4tMjAxNw",
+    "OFAC": "https://sanctionslistservice.ofac.treas.gov/api/PublicationPreview/exports/SDN.XML",
+}
+
+
+def download(url: str) -> bytes:
+    req = urllib.request.Request(url, headers={"User-Agent": "aml-nexus/0.1 (+https://github.com/bharamprashant/aml-screening-engine)"})
+    with urllib.request.urlopen(req, timeout=120) as r:   # nosec: fixed official URLs only
+        data = r.read(MAX_BYTES + 1)
+    if len(data) > MAX_BYTES:
+        raise ValueError("download exceeds size cap")
+    return data
+
+
+def _ingest(S, authority: str, data: bytes) -> int:
+    snap = ADAPTERS[authority].parse(data)
+    with S.begin() as s:
+        res = sources.ingest(s, snap, actor="cli")
+        res["monitoring"] = monitoring.on_list_change(s, res, authority)
+    print(json.dumps({k: (v if not isinstance(v, list) else len(v)) for k, v in res.items() if k != "monitoring"}))
+    print("monitoring:", json.dumps({k: (v if isinstance(v, int) else len(v)) for k, v in res["monitoring"].items()}))
+    if res["status"] == "QUARANTINED":
+        print(f"QUARANTINED: {res['note']}\nCheck the authority's official removal notices, then run:\n"
+              f"  python -m nexus lists approve {res['snapshot_id']} --reason \"<what you checked>\"")
+    return 0
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(prog="nexus")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("init")
+    sub.add_parser("seed-demo")
+    t = sub.add_parser("tenant")
+    t.add_argument("--id", required=True); t.add_argument("--name", required=True)
+    t.add_argument("--sources", default="UN,EU"); t.add_argument("--auto-discount", action="store_true")
+    t.add_argument("--max-age-hours", type=int, default=48)
+    k = sub.add_parser("key")
+    k.add_argument("--tenant", required=True); k.add_argument("--user", required=True)
+    k.add_argument("--role", required=True, choices=["analyst", "reviewer", "mlro", "auditor", "admin"])
+    li = sub.add_parser("lists")
+    lsub = li.add_subparsers(dest="lcmd", required=True)
+    f = lsub.add_parser("fetch"); f.add_argument("authority", choices=list(ADAPTERS))
+    i = lsub.add_parser("import"); i.add_argument("authority", choices=list(ADAPTERS)); i.add_argument("file")
+    a = lsub.add_parser("approve"); a.add_argument("snapshot_id", type=int); a.add_argument("--reason", required=True)
+    sv = sub.add_parser("serve"); sv.add_argument("--port", type=int, default=8000); sv.add_argument("--host", default="127.0.0.1")
+    args = ap.parse_args(argv)
+
+    S = make_sessionmaker(make_engine())
+    if args.cmd == "init":
+        print("database ready")
+    elif args.cmd == "seed-demo":
+        with S.begin() as s:
+            keys = seed_demo(s)
+        print("Demo data loaded (fictional). DEMO keys, never use in production:")
+        for who, key in keys.items():
+            print(f"  {who:28} {key}")
+    elif args.cmd == "tenant":
+        pol = TenantPolicy(tenant_id=args.id, description=args.name,
+                           required_sources=[SourceRequirement(authority=a.strip().upper(), max_age_hours=args.max_age_hours)
+                                             for a in args.sources.split(",")],
+                           auto_discount_on_contradiction=args.auto_discount, categories=["sanctions"])
+        with S.begin() as s:
+            for a in pol.authorities():
+                sources.register_source(s, a, "snapshot")
+            create_tenant(s, pol, args.name)
+        print(f"tenant {args.id} ready, policy {pol.version()}")
+    elif args.cmd == "key":
+        with S.begin() as s:
+            raw = create_key(s, args.tenant, args.user, args.role)
+        print(f"API key for {args.user} ({args.role}) on {args.tenant} — shown once, store it securely:\n{raw}")
+    elif args.cmd == "lists":
+        if args.lcmd == "fetch":
+            return _ingest(S, args.authority, download(OFFICIAL_URLS[args.authority]))
+        if args.lcmd == "import":
+            with open(args.file, "rb") as fh:
+                return _ingest(S, args.authority, fh.read(MAX_BYTES + 1))
+        if args.lcmd == "approve":
+            with S.begin() as s:
+                res = sources.approve_quarantined(s, args.snapshot_id, "cli", args.reason)
+                from .db import SnapshotRow
+                res["monitoring"] = monitoring.on_list_change(s, res, s.get(SnapshotRow, args.snapshot_id).authority)
+            print(json.dumps({k: (v if not isinstance(v, (list, dict)) else len(v)) for k, v in res.items()}))
+    elif args.cmd == "serve":
+        import uvicorn
+        uvicorn.run("nexus.api:create_app", factory=True, host=args.host, port=args.port)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

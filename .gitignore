@@ -4,3 +4,6 @@ __pycache__/
 .amlstate/
 .venv/
 uv.lock
+nexus.db
+.env
+docs/evidence/real-lists-latest.json

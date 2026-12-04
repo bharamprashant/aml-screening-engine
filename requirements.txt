@@ -1,0 +1,11 @@
+# Runtime (pinned; tested on Python 3.10 and 3.12)
+fastapi==0.162.5
+starlette==1.7.0
+pydantic==2.14.4
+SQLAlchemy==2.0.58
+Jinja2==3.1.6
+uvicorn==0.54.0
+python-multipart==0.0.32
+defusedxml==0.7.1
+pycountry==26.2.16
+psycopg[binary]==3.3.9

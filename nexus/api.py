@@ -1,0 +1,384 @@
+"""HTTP API (/v1) and server-rendered analyst UI (/ui).
+
+Auth: API key per user (`X-API-Key` header for the API; an httpOnly cookie for the UI).
+Keys are stored as SHA-256 hashes. The key decides tenant, user and role, so a client
+can never pick another tenant. Unknown and other-tenant objects both return 404.
+No personal data in URLs: screening input travels in POST bodies only.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import os
+from contextlib import contextmanager
+from pathlib import Path
+
+from fastapi import Depends, FastAPI, Form, Header, HTTPException, Request
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.templating import Jinja2Templates
+from pydantic import BaseModel, Field
+from sqlalchemy import select
+
+from . import audit, cases as cases_mod, monitoring, screening, sources
+from .assist import summarise
+from .db import ApiKey, AuditEvent, Case, Customer, Screening, SnapshotRow, Tenant, make_engine, make_sessionmaker, scoped
+from .domain import Candidate, ScreeningRequestIn, Snapshot
+from .i18n import t as translate
+from .policy import TenantPolicy
+
+ROOT = Path(__file__).resolve().parent
+templates = Jinja2Templates(directory=str(ROOT / "templates"))
+
+ROLE_RANK = {"auditor": 0, "analyst": 1, "reviewer": 2, "mlro": 3, "admin": 4}
+
+
+class DecisionIn(BaseModel):
+    entity_ref: str
+    action: str = Field(pattern="^(CONFIRMED_MATCH|FALSE_POSITIVE|ESCALATE)$")
+    reason: str = Field(min_length=1, max_length=2000)
+
+
+class ApproveIn(BaseModel):
+    reason: str = Field(min_length=15)
+
+
+class AvailabilityIn(BaseModel):
+    available: bool
+    note: str = ""
+
+
+
+class Ctx:
+    def __init__(self, tenant: Tenant, user: str, role: str):
+        self.tenant, self.user, self.role = tenant, user, role
+
+
+def create_app(database_url: str | None = None) -> FastAPI:
+    engine = make_engine(database_url)
+    Session = make_sessionmaker(engine)
+    app = FastAPI(title="AML Nexus API", version="0.1.0",
+                  description="Explainable sanctions/PEP screening with review, audit and list-change handling. "
+                              "Prototype on synthetic data plus official public lists; not certified, not production-ready.")
+    app.state.Session = Session
+
+    @contextmanager
+    def tx():
+        with Session.begin() as s:
+            yield s
+
+    def auth(s, key: str | None) -> Ctx:
+        if not key:
+            raise HTTPException(401, "missing API key")
+        row = s.get(ApiKey, hashlib.sha256(key.encode()).hexdigest())
+        if row is None:
+            raise HTTPException(401, "invalid API key")
+        return Ctx(s.get(Tenant, row.tenant_id), row.user, row.role)
+
+    def need(ctx: Ctx, *roles: str):
+        if ctx.role not in roles:
+            raise HTTPException(403, f"role '{ctx.role}' cannot do this")
+
+    def screening_view(s, ctx: Ctx, scr: Screening) -> dict:
+        cust = s.get(Customer, scr.customer_id)
+        case = s.scalars(scoped(Case, ctx.tenant.id).where(Case.screening_id == scr.id)).first()
+        return {"screening_id": scr.id, "customer_ref": cust.customer_ref if cust else None, "trigger": scr.trigger,
+                "created_at": scr.created_at.isoformat(), "job_health": scr.job_health, "outcome": scr.outcome,
+                "policy_version": scr.policy_version, "engine_version": scr.engine_version,
+                **scr.result, "case_id": scr.result.get("case_id") or (case.id if case else None)}
+
+    # ------------------------------------------------------------------ API
+    @app.get("/health")
+    def health():
+        return {"status": "ok"}
+
+    @app.post("/v1/screenings", status_code=201)
+    def create_screening(req: ScreeningRequestIn, x_api_key: str | None = Header(None),
+                         idempotency_key: str | None = Header(None)):
+        with tx() as s:
+            ctx = auth(s, x_api_key)
+            need(ctx, "analyst", "reviewer", "mlro", "admin")
+            if idempotency_key:
+                prev = s.scalars(scoped(Screening, ctx.tenant.id).where(Screening.idempotency_key == idempotency_key)).first()
+                if prev:
+                    return screening_view(s, ctx, prev)
+            cust = screening.upsert_customer(s, ctx.tenant, req)
+            scr = screening.run(s, ctx.tenant, cust, trigger="onboarding", actor=ctx.user, idempotency_key=idempotency_key)
+            return screening_view(s, ctx, scr)
+
+    @app.get("/v1/screenings/{sid}")
+    def get_screening(sid: str, x_api_key: str | None = Header(None)):
+        with tx() as s:
+            ctx = auth(s, x_api_key)
+            scr = s.scalars(scoped(Screening, ctx.tenant.id).where(Screening.id == sid)).first()
+            if scr is None:
+                raise HTTPException(404, "not found")
+            return screening_view(s, ctx, scr)
+
+    @app.post("/v1/screenings/{sid}/replay")
+    def replay(sid: str, x_api_key: str | None = Header(None)):
+        with tx() as s:
+            ctx = auth(s, x_api_key)
+            try:
+                return monitoring.replay(s, ctx.tenant, sid, ctx.user)
+            except LookupError:
+                raise HTTPException(404, "not found")
+
+    @app.get("/v1/cases")
+    def list_cases(status: str | None = None, x_api_key: str | None = Header(None)):
+        with tx() as s:
+            ctx = auth(s, x_api_key)
+            q = scoped(Case, ctx.tenant.id).order_by(Case.created_at.desc())
+            if status:
+                q = q.where(Case.status == status.upper())
+            return [{"case_id": c.id, "kind": c.kind, "status": c.status, "screening_id": c.screening_id,
+                     "items": [{"entity_ref": i["entity_ref"], "state": i["state"], "final": i["final"]} for i in c.items]}
+                    for c in s.scalars(q).all()]
+
+    def case_view(s, ctx, case: Case) -> dict:
+        scr = s.get(Screening, case.screening_id)
+        cust = s.get(Customer, scr.customer_id)
+        cands = {c["entity_ref"]: Candidate(**c) for c in scr.result["candidates"]}
+        items = []
+        for i in case.items:
+            c = cands.get(i["entity_ref"])
+            items.append({**i, "candidate": c.model_dump(mode="json") if c else None,
+                          "assist": summarise(c, cust.name) if c else None})
+        return {"case_id": case.id, "kind": case.kind, "status": case.status, "note": case.note,
+                "screening_id": case.screening_id, "customer": {"customer_ref": cust.customer_ref, "name": cust.name,
+                                                               "dob": cust.dob, "nationality": cust.nationality,
+                                                               "identifiers": [{k: v for k, v in i.items() if k != "bidx"}
+                                                                               for i in cust.identifiers]},
+                "sources": scr.result["sources"], "items": items}
+
+    @app.get("/v1/cases/{cid}")
+    def get_case(cid: str, x_api_key: str | None = Header(None)):
+        with tx() as s:
+            ctx = auth(s, x_api_key)
+            try:
+                return case_view(s, ctx, cases_mod.get_case(s, ctx.tenant.id, cid))
+            except cases_mod.CaseError:
+                raise HTTPException(404, "not found")
+
+    @app.post("/v1/cases/{cid}/decisions")
+    def decide(cid: str, body: DecisionIn, x_api_key: str | None = Header(None)):
+        with tx() as s:
+            ctx = auth(s, x_api_key)
+            try:
+                case = cases_mod.decide(s, ctx.tenant, cid, body.entity_ref, ctx.user, ctx.role, body.action, body.reason)
+            except cases_mod.CaseError as e:
+                raise HTTPException(404 if "not found" in str(e) else 409, str(e))
+            return {"case_id": case.id, "status": case.status, "items": case.items}
+
+    @app.get("/v1/sources")
+    def list_sources(x_api_key: str | None = Header(None)):
+        with tx() as s:
+            ctx = auth(s, x_api_key)
+            pol = TenantPolicy(**ctx.tenant.policy)
+            return [sources.view(s, r.authority, r.max_age_hours)[0].model_dump(mode="json") for r in pol.required_sources]
+
+    @app.get("/v1/policy")
+    def get_policy(x_api_key: str | None = Header(None)):
+        with tx() as s:
+            ctx = auth(s, x_api_key)
+            pol = TenantPolicy(**ctx.tenant.policy)
+            return {"version": pol.version(), **pol.model_dump()}
+
+    @app.get("/v1/audit")
+    def audit_log(limit: int = 100, x_api_key: str | None = Header(None)):
+        with tx() as s:
+            ctx = auth(s, x_api_key)
+            need(ctx, "auditor", "mlro", "admin")
+            ok, msg = audit.verify(s, ctx.tenant.id)
+            rows = s.scalars(select(AuditEvent).where(AuditEvent.tenant_id == ctx.tenant.id)
+                             .order_by(AuditEvent.id.desc()).limit(min(limit, 1000))).all()
+            return {"chain_ok": ok, "chain": msg, "events": [{"id": r.id, "ts": r.ts, "actor": r.actor, "event": r.event,
+                                                             "data": r.data, "hash": r.hash[:12]} for r in rows]}
+
+    # ---- reference-data administration (admin role; affects shared reference data) ----
+    @app.post("/v1/admin/snapshots")
+    def upload_snapshot(snap: Snapshot, x_api_key: str | None = Header(None)):
+        with tx() as s:
+            ctx = auth(s, x_api_key)
+            need(ctx, "admin")
+            try:
+                res = sources.ingest(s, snap, actor=f"{ctx.tenant.id}/{ctx.user}")
+            except ValueError as e:
+                raise HTTPException(422, str(e))
+            res["monitoring"] = monitoring.on_list_change(s, res, snap.authority)
+            return res
+
+    @app.post("/v1/admin/snapshots/{snap_id}/approve")
+    def approve(snap_id: int, body: ApproveIn, x_api_key: str | None = Header(None)):
+        with tx() as s:
+            ctx = auth(s, x_api_key)
+            need(ctx, "admin", "mlro")
+            try:
+                res = sources.approve_quarantined(s, snap_id, f"{ctx.tenant.id}/{ctx.user}", body.reason)
+            except ValueError as e:
+                raise HTTPException(409, str(e))
+            res["monitoring"] = monitoring.on_list_change(s, res, s.get(SnapshotRow, snap_id).authority)
+            return res
+
+    @app.post("/v1/admin/sources/{authority}/availability")
+    def availability(authority: str, body: AvailabilityIn, x_api_key: str | None = Header(None)):
+        with tx() as s:
+            ctx = auth(s, x_api_key)
+            need(ctx, "admin")
+            sources.set_availability(s, authority, body.available, f"{ctx.tenant.id}/{ctx.user}", body.note)
+            return {"authority": authority, "available": body.available}
+
+    # ------------------------------------------------------------------ UI
+    def ui_ctx(request: Request):
+        key = request.cookies.get("nx_key")
+        lang = request.cookies.get("nx_lang", "en")
+        return key, lang
+
+    def render(request, name, lang, **kw):
+        return templates.TemplateResponse(request, name, {"t": lambda k: translate(k, lang), "lang": lang, **kw})
+
+    @app.get("/", include_in_schema=False)
+    def root():
+        return RedirectResponse("/ui")
+
+    @app.get("/ui/login", response_class=HTMLResponse, include_in_schema=False)
+    def login_page(request: Request, error: str = ""):
+        _, lang = ui_ctx(request)
+        return render(request, "login.html", lang, error=error, demo=os.environ.get("NEXUS_DEMO", "1") == "1")
+
+    @app.post("/ui/login", include_in_schema=False)
+    def login(key: str = Form(...)):
+        with tx() as s:
+            try:
+                auth(s, key)
+            except HTTPException:
+                return RedirectResponse("/ui/login?error=1", status_code=303)
+        r = RedirectResponse("/ui", status_code=303)
+        r.set_cookie("nx_key", key, httponly=True, samesite="strict")
+        return r
+
+    @app.get("/ui/logout", include_in_schema=False)
+    def logout():
+        r = RedirectResponse("/ui/login", status_code=303)
+        r.delete_cookie("nx_key")
+        return r
+
+    @app.get("/ui/lang/{lang}", include_in_schema=False)
+    def set_lang(lang: str, request: Request):
+        r = RedirectResponse(request.headers.get("referer", "/ui"), status_code=303)
+        r.set_cookie("nx_lang", "sv" if lang == "sv" else "en", samesite="strict")
+        return r
+
+    def ui_auth(request):
+        key, lang = ui_ctx(request)
+        return key, lang
+
+    @app.get("/ui", response_class=HTMLResponse, include_in_schema=False)
+    def dashboard(request: Request):
+        key, lang = ui_auth(request)
+        with tx() as s:
+            try:
+                ctx = auth(s, key)
+            except HTTPException:
+                return RedirectResponse("/ui/login", status_code=303)
+            pol = TenantPolicy(**ctx.tenant.policy)
+            srcs = [sources.view(s, r.authority, r.max_age_hours)[0] for r in pol.required_sources]
+            cs = s.scalars(scoped(Case, ctx.tenant.id).order_by(Case.created_at.desc()).limit(50)).all()
+            rows = []
+            for c in cs:
+                scr = s.get(Screening, c.screening_id)
+                cust = s.get(Customer, scr.customer_id)
+                rows.append({"id": c.id, "kind": c.kind, "status": c.status, "customer": cust.name,
+                             "states": [i["state"] for i in c.items], "created": c.created_at})
+            recent = s.scalars(scoped(Screening, ctx.tenant.id).order_by(Screening.created_at.desc()).limit(10)).all()
+            rec = [{"id": r.id, "outcome": r.outcome, "health": r.job_health, "trigger": r.trigger,
+                    "customer": s.get(Customer, r.customer_id).name} for r in recent]
+            return render(request, "dashboard.html", lang, ctx=ctx, policy=pol, sources=srcs, cases=rows, recent=rec)
+
+    @app.get("/ui/screen", response_class=HTMLResponse, include_in_schema=False)
+    def screen_form(request: Request):
+        key, lang = ui_auth(request)
+        with tx() as s:
+            try:
+                ctx = auth(s, key)
+            except HTTPException:
+                return RedirectResponse("/ui/login", status_code=303)
+            return render(request, "screen.html", lang, ctx=ctx)
+
+    @app.post("/ui/screen", include_in_schema=False)
+    def screen_submit(request: Request, customer_ref: str = Form(...), name: str = Form(...),
+                      entity_type: str = Form("person"), dob: str = Form(""), dob_verified: str = Form(""),
+                      nationality: str = Form(""), id_type: str = Form(""), id_issuer: str = Form(""),
+                      id_value: str = Form(""), id_verified: str = Form("")):
+        key, lang = ui_auth(request)
+        with tx() as s:
+            ctx = auth(s, key)
+            need(ctx, "analyst", "reviewer", "mlro", "admin")
+            ids = [{"type": id_type, "issuer": id_issuer.upper(), "value": id_value, "verified": bool(id_verified)}] if id_value else []
+            try:
+                req = ScreeningRequestIn(customer_ref=customer_ref, name=name, entity_type=entity_type, dob=dob or None,
+                                         dob_verified=bool(dob_verified), nationality=(nationality or "").upper() or None,
+                                         identifiers=ids)
+            except Exception as e:
+                return render(request, "screen.html", lang, ctx=ctx, error=str(e).splitlines()[0])
+            cust = screening.upsert_customer(s, ctx.tenant, req)
+            scr = screening.run(s, ctx.tenant, cust, trigger="onboarding", actor=ctx.user)
+            sid = scr.id
+        return RedirectResponse(f"/ui/screenings/{sid}", status_code=303)
+
+    @app.get("/ui/screenings/{sid}", response_class=HTMLResponse, include_in_schema=False)
+    def screening_page(sid: str, request: Request):
+        key, lang = ui_auth(request)
+        with tx() as s:
+            try:
+                ctx = auth(s, key)
+            except HTTPException:
+                return RedirectResponse("/ui/login", status_code=303)
+            scr = s.scalars(scoped(Screening, ctx.tenant.id).where(Screening.id == sid)).first()
+            if scr is None:
+                raise HTTPException(404)
+            return render(request, "screening.html", lang, ctx=ctx, r=screening_view(s, ctx, scr),
+                          customer=s.get(Customer, scr.customer_id))
+
+    @app.get("/ui/cases/{cid}", response_class=HTMLResponse, include_in_schema=False)
+    def case_page(cid: str, request: Request, error: str = ""):
+        key, lang = ui_auth(request)
+        with tx() as s:
+            try:
+                ctx = auth(s, key)
+            except HTTPException:
+                return RedirectResponse("/ui/login", status_code=303)
+            try:
+                v = case_view(s, ctx, cases_mod.get_case(s, ctx.tenant.id, cid))
+            except cases_mod.CaseError:
+                raise HTTPException(404)
+            return render(request, "case.html", lang, ctx=ctx, c=v, error=error)
+
+    @app.post("/ui/cases/{cid}/decide", include_in_schema=False)
+    def case_decide(cid: str, request: Request, entity_ref: str = Form(...), action: str = Form(...), reason: str = Form("")):
+        key, _ = ui_auth(request)
+        try:
+            with tx() as s:
+                ctx = auth(s, key)
+                cases_mod.decide(s, ctx.tenant, cid, entity_ref, ctx.user, ctx.role, action, reason)
+        except cases_mod.CaseError as e:
+            from urllib.parse import quote
+            return RedirectResponse(f"/ui/cases/{cid}?error={quote(str(e))}", status_code=303)
+        return RedirectResponse(f"/ui/cases/{cid}", status_code=303)
+
+    @app.get("/ui/audit", response_class=HTMLResponse, include_in_schema=False)
+    def audit_page(request: Request):
+        key, lang = ui_auth(request)
+        with tx() as s:
+            try:
+                ctx = auth(s, key)
+            except HTTPException:
+                return RedirectResponse("/ui/login", status_code=303)
+            if ctx.role not in ("auditor", "mlro", "admin"):
+                raise HTTPException(403, "auditor, MLRO or admin only")
+            ok, msg = audit.verify(s, ctx.tenant.id)
+            rows = s.scalars(select(AuditEvent).where(AuditEvent.tenant_id == ctx.tenant.id)
+                             .order_by(AuditEvent.id.desc()).limit(200)).all()
+            return render(request, "audit.html", lang, ctx=ctx, ok=ok, msg=msg, rows=rows)
+
+    return app
+

@@ -1,0 +1,10 @@
+<div class="card"><h3>{{ c.matched_name }} <span class="pill s-{{ c.state }}">{{ c.state }}</span>{% if not c.alertable %} <span class="pill">not alerting</span>{% endif %}</h3>
+<p class="muted">{{ c.entity_ref }} · name similarity {{ c.name_similarity }} · identity-evidence points {{ c.identity_evidence_score }} (rule score, not a probability) · {{ c.state_reason }}</p>
+{% if c.suppressed_by %}<p class="note">Suppressed: {{ c.suppressed_by }}</p>{% endif %}
+{% if c.auto_decision %}<p class="note">Policy decision: {{ c.auto_decision }} — {{ c.auto_decision_reason }}</p>{% endif %}
+<table><thead><tr><th>ID</th><th>{{ t('evidence') }}</th><th>Agreement</th><th>Detail</th><th>Pts</th></tr></thead><tbody>
+{% for f in c.evidence %}<tr><td>{{ f.id }}</td><td>{{ f.attribute }}</td><td class="{{ f.agreement }}"><strong>{{ f.agreement }}</strong></td><td>{{ f.detail }}</td><td>{{ f.points }}</td></tr>{% endfor %}
+</tbody></table>
+<h3>{{ t('designations') }}</h3><table><thead><tr><th>ID</th><th>Authority</th><th>Ref</th><th>Programme</th><th>Status</th><th>Listed</th><th>Delisted</th><th>In scope & in force</th></tr></thead><tbody>
+{% for d in c.designations %}<tr><td>D{{ loop.index }}</td><td>{{ d.authority }}</td><td>{{ d.source_ref }}</td><td>{{ d.programme }}</td><td><span class="pill s-{{ d.status }}">{{ d.status }}</span></td><td>{{ d.listed_on or '—' }}</td><td>{{ d.delisted_on or '—' }}</td><td>{{ 'yes' if d.applicable else 'no' }}</td></tr>{% endfor %}
+</tbody></table></div>

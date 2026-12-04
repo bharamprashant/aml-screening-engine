@@ -1,0 +1,161 @@
+"""Persistence (SQLAlchemy 2). SQLite locally and in CI; PostgreSQL via Docker Compose.
+
+Two kinds of data, kept apart (master prompt §4):
+* Reference intelligence (snapshots, source health): shared, not tenant data.
+* Tenant data (customers, screenings, cases, suppressions, audit): every query is
+  scoped by tenant_id in code (see `scoped`). Postgres row-level security is M2.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+from datetime import datetime, timezone
+
+from sqlalchemy import (JSON, Boolean, DateTime, Integer, String, Text, UniqueConstraint,
+                        create_engine, select)
+from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
+
+
+def utcnow() -> datetime:
+    return datetime.now(timezone.utc).replace(microsecond=0)
+
+
+class Base(DeclarativeBase):
+    type_annotation_map = {dict: JSON, list: JSON}
+
+
+class Tenant(Base):
+    __tablename__ = "tenants"
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    name: Mapped[str] = mapped_column(String(200))
+    hmac_key_hex: Mapped[str] = mapped_column(String(128))
+    policy: Mapped[dict] = mapped_column(JSON)
+
+
+class ApiKey(Base):
+    __tablename__ = "api_keys"
+    key_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    tenant_id: Mapped[str] = mapped_column(String(64), index=True)
+    user: Mapped[str] = mapped_column(String(100))
+    role: Mapped[str] = mapped_column(String(20))   # analyst | reviewer | mlro | auditor | admin
+
+
+class SnapshotRow(Base):
+    __tablename__ = "snapshots"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    authority: Mapped[str] = mapped_column(String(32), index=True)
+    version: Mapped[str] = mapped_column(String(64))
+    published_at: Mapped[str] = mapped_column(String(40))
+    ingested_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    status: Mapped[str] = mapped_column(String(20))          # PUBLISHED | QUARANTINED
+    checksum: Mapped[str] = mapped_column(String(64))
+    record_count: Mapped[int] = mapped_column(Integer)
+    payload: Mapped[dict] = mapped_column(JSON)
+    note: Mapped[str] = mapped_column(Text, default="")
+    __table_args__ = (UniqueConstraint("authority", "version"),)
+
+
+class SourceHealthRow(Base):
+    __tablename__ = "source_health"
+    authority: Mapped[str] = mapped_column(String(32), primary_key=True)
+    kind: Mapped[str] = mapped_column(String(16))             # snapshot | live
+    available: Mapped[bool] = mapped_column(Boolean, default=True)
+    last_success_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)  # last successful fetch/check
+    note: Mapped[str] = mapped_column(Text, default="")
+
+
+class Customer(Base):
+    __tablename__ = "customers"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    tenant_id: Mapped[str] = mapped_column(String(64), index=True)
+    customer_ref: Mapped[str] = mapped_column(String(64))
+    entity_type: Mapped[str] = mapped_column(String(16))
+    name: Mapped[str] = mapped_column(String(300))
+    dob: Mapped[str | None] = mapped_column(String(10), nullable=True)
+    nationality: Mapped[str | None] = mapped_column(String(2), nullable=True)
+    identifiers: Mapped[list] = mapped_column(JSON, default=list)  # [{type, issuer, masked, bidx, verified, valid, kind}]
+    dob_verified: Mapped[bool] = mapped_column(Boolean, default=False)
+    monitored: Mapped[bool] = mapped_column(Boolean, default=True)
+    fingerprint: Mapped[str] = mapped_column(String(32))
+    __table_args__ = (UniqueConstraint("tenant_id", "customer_ref"),)
+
+
+class Screening(Base):
+    __tablename__ = "screenings"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    tenant_id: Mapped[str] = mapped_column(String(64), index=True)
+    customer_id: Mapped[int] = mapped_column(Integer, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    trigger: Mapped[str] = mapped_column(String(32))          # onboarding | list_change | retry | replay
+    job_health: Mapped[str] = mapped_column(String(32))
+    outcome: Mapped[str] = mapped_column(String(32))
+    policy_version: Mapped[str] = mapped_column(String(12))
+    policy: Mapped[dict] = mapped_column(JSON)
+    snapshot_ids: Mapped[dict] = mapped_column(JSON)          # authority -> snapshot row id used
+    result: Mapped[dict] = mapped_column(JSON)
+    engine_version: Mapped[str] = mapped_column(String(20))
+    idempotency_key: Mapped[str | None] = mapped_column(String(100), nullable=True, index=True)
+
+
+class Case(Base):
+    __tablename__ = "cases"
+    id: Mapped[str] = mapped_column(String(16), primary_key=True)
+    tenant_id: Mapped[str] = mapped_column(String(64), index=True)
+    screening_id: Mapped[str] = mapped_column(String(36), index=True)
+    kind: Mapped[str] = mapped_column(String(20))             # SCREENING_ALERT | LIST_CHANGE
+    status: Mapped[str] = mapped_column(String(30))           # OPEN | PENDING_SECOND_REVIEW | CLOSED | ESCALATED
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    items: Mapped[list] = mapped_column(JSON)                 # per candidate: entity_ref, state, decisions[]
+    note: Mapped[str] = mapped_column(Text, default="")
+
+
+class Suppression(Base):
+    __tablename__ = "suppressions"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    tenant_id: Mapped[str] = mapped_column(String(64), index=True)
+    customer_id: Mapped[int] = mapped_column(Integer, index=True)
+    entity_ref: Mapped[str] = mapped_column(String(64))
+    customer_fp: Mapped[str] = mapped_column(String(32))
+    designation_fp: Mapped[str] = mapped_column(String(32))
+    policy_version: Mapped[str] = mapped_column(String(12))
+    case_id: Mapped[str] = mapped_column(String(16))
+    created_by: Mapped[str] = mapped_column(String(100))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    invalidated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    invalidated_reason: Mapped[str] = mapped_column(Text, default="")
+    reason: Mapped[str] = mapped_column(Text)
+
+
+class AuditEvent(Base):
+    __tablename__ = "audit_events"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    tenant_id: Mapped[str] = mapped_column(String(64), index=True)  # "system" for reference-data events
+    ts: Mapped[str] = mapped_column(String(32))
+    actor: Mapped[str] = mapped_column(String(100))
+    event: Mapped[str] = mapped_column(String(50))
+    data: Mapped[dict] = mapped_column(JSON)
+    prev: Mapped[str] = mapped_column(String(64))
+    hash: Mapped[str] = mapped_column(String(64))
+
+
+def make_engine(url: str | None = None):
+    url = url or os.environ.get("NEXUS_DATABASE_URL", "sqlite:///./nexus.db")
+    kwargs = {"connect_args": {"check_same_thread": False}} if url.startswith("sqlite") else {}
+    engine = create_engine(url, future=True, **kwargs)
+    Base.metadata.create_all(engine)
+    return engine
+
+
+def make_sessionmaker(engine) -> sessionmaker[Session]:
+    return sessionmaker(engine, expire_on_commit=False, future=True)
+
+
+def scoped(model, tenant_id: str):
+    """Every tenant-data query starts here, so tenant scope can't be forgotten."""
+    return select(model).where(model.tenant_id == tenant_id)
+
+
+def dumps(obj) -> str:
+    return json.dumps(obj, sort_keys=True, separators=(",", ":"), default=str)

@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block body %}
+<h1>{{ customer.name }} <span class="pill s-{{ r.outcome }}">{{ r.outcome }}</span></h1>
+<p class="muted">Screening {{ r.screening_id }} · {{ r.trigger }} · policy {{ r.policy_version }} · {{ r.engine_version }}{% if r.case_id %} · case <a href="/ui/cases/{{ r.case_id }}">{{ r.case_id }}</a>{% endif %}</p>
+{% if r.outcome == 'NO_MATCH_FOUND' %}<p class="note">{{ t('no_match_note') }}</p>{% endif %}
+{% if r.job_health != 'COMPLETE' %}<p class="warn">{{ t('incomplete_note') }}</p>{% endif %}
+<div class="card"><h2>{{ t('job_health') }} <span class="pill s-{{ r.job_health }}">{{ r.job_health }}</span></h2>
+<table><tbody>{% for s in r.sources %}<tr><td>{{ s.authority }}</td><td><span class="pill s-{{ s.status }}">{{ s.status }}</span></td><td>{{ s.snapshot_version or '—' }}</td><td class="muted">{{ s.detail }}</td></tr>{% endfor %}</tbody></table></div>
+<h2>{{ t('candidates') }} ({{ r.candidates|length }})</h2><p class="muted">{{ t('similarity_note') }}</p>
+{% for c in r.candidates %}{% include "_candidate.html" %}{% endfor %}
+{% endblock %}

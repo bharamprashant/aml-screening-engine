@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ t('app') }}{% endblock %}</title>
+<style>
+:root{--ink:#1b2430;--muted:#5b6675;--line:#d9dee5;--bg:#f6f7f9;--card:#fff;--accent:#1f4e8c;--red:#a4262c;--amber:#8a5300;--green:#1e6b3a;--grey:#4a5562}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+a{color:var(--accent)}a:focus,button:focus,input:focus,select:focus,textarea:focus{outline:3px solid #ffbf47;outline-offset:2px}
+header{background:#13233a;color:#fff;padding:.6rem 1.2rem;display:flex;gap:1.2rem;align-items:center;flex-wrap:wrap}
+header a{color:#fff;text-decoration:none}header .brand{font-weight:700;margin-right:auto}
+.banner{background:#fff4ce;color:#3d2e00;padding:.4rem 1.2rem;font-size:13px;border-bottom:1px solid #e8d48a}
+main{max-width:1150px;margin:1.2rem auto;padding:0 1rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:1rem 1.2rem;margin-bottom:1rem}
+h1{font-size:1.4rem;margin:.2rem 0 1rem}h2{font-size:1.1rem;margin:.2rem 0 .7rem}h3{font-size:1rem;margin:.6rem 0 .4rem}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:.4rem .5rem;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--muted);font-weight:600}
+.pill{display:inline-block;padding:.05rem .5rem;border-radius:999px;font-size:12px;font-weight:600;border:1px solid currentColor;white-space:nowrap}
+.s-STRONG_MATCH_PENDING_REVIEW,.s-ALERT,.s-SOURCE_UNAVAILABLE,.s-ESCALATED,.s-CONFIRMED_MATCH{color:var(--red)}
+.s-POTENTIAL_MATCH,.s-INSUFFICIENT_INFORMATION,.s-SCREENING_INCOMPLETE,.s-DATA_STALE,.s-PENDING_SECOND_REVIEW,.s-OPEN,.s-OK_LAST_KNOWN_GOOD{color:var(--amber)}
+.s-NO_MATCH_FOUND,.s-OK,.s-COMPLETE,.s-CLOSED,.s-FALSE_POSITIVE{color:var(--green)}.s-LIKELY_DIFFERENT_PERSON,.s-DELISTED{color:var(--grey)}
+.AGREE{color:var(--green)}.PARTIAL{color:var(--amber)}.CONTRADICT{color:var(--red)}.UNKNOWN,.NOT_COMPARABLE{color:var(--grey)}
+label{display:block;font-weight:600;margin:.6rem 0 .2rem}input[type=text],select,textarea{width:100%;padding:.45rem;border:1px solid #9aa4b1;border-radius:6px;font:inherit}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.8rem}
+.check{display:flex;gap:.5rem;align-items:center;font-weight:400}
+button{background:var(--accent);color:#fff;border:0;border-radius:6px;padding:.55rem 1rem;font:inherit;font-weight:600;cursor:pointer}
+.muted{color:var(--muted);font-size:13px}.note{background:#eef3fa;border-left:4px solid var(--accent);padding:.5rem .8rem;margin:.6rem 0}
+.warn{background:#fdf0e6;border-left:4px solid var(--amber);padding:.5rem .8rem;margin:.6rem 0}.err{background:#fbe9ea;border-left:4px solid var(--red);padding:.5rem .8rem;margin:.6rem 0}
+code{font-size:12px;background:#eef0f3;padding:0 .25rem;border-radius:3px}
+</style>
+</head>
+<body>
+<a href="#main" class="muted" style="position:absolute;left:-999px">Skip to content</a>
+<header>
+ <a class="brand" href="/ui">{{ t('app') }}</a>
+ {% if ctx %}<a href="/ui">{{ t('dashboard') }}</a><a href="/ui/screen">{{ t('screen') }}</a>{% if ctx.role in ['auditor','mlro','admin'] %}<a href="/ui/audit">{{ t('audit') }}</a>{% endif %}
+ <span class="muted" style="color:#c9d3e0">{{ ctx.tenant.id }} · {{ ctx.user }} ({{ ctx.role }})</span><a href="/ui/logout">{{ t('logout') }}</a>{% endif %}
+ <a href="/ui/lang/{{ 'en' if lang=='sv' else 'sv' }}" lang="{{ 'en' if lang=='sv' else 'sv' }}">{{ 'English' if lang=='sv' else 'Svenska' }}</a>
+</header>
+<div class="banner" role="note">{{ t('prototype') }}</div>
+<main id="main">{% block body %}{% endblock %}</main>
+</body></html>

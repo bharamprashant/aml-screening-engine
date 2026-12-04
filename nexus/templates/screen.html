@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block body %}
+<h1>{{ t('screen') }}</h1>
+{% if error %}<p class="err">{{ error }}</p>{% endif %}
+<form class="card" method="post" action="/ui/screen">
+<div class="row"><div><label for="customer_ref">{{ t('customer_ref') }}</label><input type="text" id="customer_ref" name="customer_ref" required maxlength="64"></div>
+<div><label for="entity_type">{{ t('type') }}</label><select id="entity_type" name="entity_type"><option value="person">{{ t('person') }}</option><option value="organisation">{{ t('organisation') }}</option></select></div></div>
+<label for="name">{{ t('name') }}</label><input type="text" id="name" name="name" required maxlength="300">
+<div class="row"><div><label for="dob">{{ t('dob') }}</label><input type="text" id="dob" name="dob" pattern="\d{4}(-\d{2}-\d{2})?"></div>
+<div><label for="nationality">{{ t('nationality') }}</label><input type="text" id="nationality" name="nationality" maxlength="2"></div></div>
+<label class="check"><input type="checkbox" name="dob_verified" value="1"> {{ t('dob_verified') }}</label>
+<fieldset class="card" style="margin-top:1rem"><legend>{{ t('identifier') }}</legend><div class="row">
+<div><label for="id_type">Type</label><select id="id_type" name="id_type"><option value="passport">passport</option><option value="national_id">national_id</option><option value="org_number">org_number</option><option value="lei">lei</option></select></div>
+<div><label for="id_issuer">Issuer (ISO)</label><input type="text" id="id_issuer" name="id_issuer" maxlength="2"></div>
+<div><label for="id_value">Value</label><input type="text" id="id_value" name="id_value" autocomplete="off"></div></div>
+<label class="check"><input type="checkbox" name="id_verified" value="1"> {{ t('id_verified') }}</label>
+<p class="muted">Identifiers are never stored in clear: only a keyed hash (per tenant) and a masked form are kept.</p></fieldset>
+<p><button type="submit">{{ t('run') }}</button></p></form>{% endblock %}

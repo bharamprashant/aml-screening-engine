@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block body %}
+<h1>{{ t('dashboard') }} · {{ ctx.tenant.name }}</h1>
+<div class="card"><h2>{{ t('sources') }}</h2>
+<p class="muted">Policy <code>{{ policy.version() }}</code>: {{ policy.description }}</p>
+<table><thead><tr><th>Source</th><th>Kind</th><th>Status</th><th>Snapshot</th><th>Detail</th></tr></thead><tbody>
+{% for s in sources %}<tr><td>{{ s.authority }}</td><td>{{ s.kind }}</td><td><span class="pill s-{{ s.status.value }}">{{ s.status.value }}</span></td><td>{{ s.snapshot_version or '—' }}</td><td class="muted">{{ s.detail }}</td></tr>{% endfor %}
+</tbody></table></div>
+<div class="card"><h2>{{ t('cases') }}</h2>
+{% if not cases %}<p class="muted">No cases.</p>{% else %}
+<table><thead><tr><th>Case</th><th>Kind</th><th>Status</th><th>Customer</th><th>Candidates</th></tr></thead><tbody>
+{% for c in cases %}<tr><td><a href="/ui/cases/{{ c.id }}">{{ c.id }}</a></td><td>{{ c.kind }}</td><td><span class="pill s-{{ c.status }}">{{ c.status }}</span></td><td>{{ c.customer }}</td>
+<td>{% for st in c.states %}<span class="pill s-{{ st }}">{{ st }}</span> {% endfor %}</td></tr>{% endfor %}
+</tbody></table>{% endif %}</div>
+<div class="card"><h2>{{ t('recent') }}</h2><table><thead><tr><th>Customer</th><th>Trigger</th><th>Coverage</th><th>Outcome</th></tr></thead><tbody>
+{% for r in recent %}<tr><td><a href="/ui/screenings/{{ r.id }}">{{ r.customer }}</a></td><td>{{ r.trigger }}</td><td><span class="pill s-{{ r.health }}">{{ r.health }}</span></td><td><span class="pill s-{{ r.outcome }}">{{ r.outcome }}</span></td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}
