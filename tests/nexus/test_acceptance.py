@@ -79,12 +79,12 @@ def test_stale_snapshot_source_returns_data_stale(db):
     from nexus import screening
     from nexus.domain import ScreeningRequestIn
     with db.begin() as s:
-        s.get(SourceHealthRow, "EU").last_success_at = utcnow() - timedelta(hours=100)
+        s.get(SourceHealthRow, "SYN-EU").last_success_at = utcnow() - timedelta(hours=100)
         t = s.get(Tenant, "nordbank")
         c = screening.upsert_customer(s, t, ScreeningRequestIn(customer_ref="S1", name="Anna Andersson"))
         r = screening.run(s, t, c, trigger="t", actor="t")
         assert r.outcome == "SCREENING_INCOMPLETE"
-        assert next(v for v in r.result["sources"] if v["authority"] == "EU")["status"] == "DATA_STALE"
+        assert next(v for v in r.result["sources"] if v["authority"] == "SYN-EU")["status"] == "DATA_STALE"
 
 
 def test_feed_down_but_fresh_uses_last_known_good(db):
@@ -92,12 +92,12 @@ def test_feed_down_but_fresh_uses_last_known_good(db):
     from nexus import screening
     from nexus.domain import ScreeningRequestIn
     with db.begin() as s:
-        sources.set_availability(s, "EU", False, "t", "simulated")
+        sources.set_availability(s, "SYN-EU", False, "t", "simulated")
         t = s.get(Tenant, "nordbank")
         c = screening.upsert_customer(s, t, ScreeningRequestIn(customer_ref="S2", name="Anna Andersson"))
         r = screening.run(s, t, c, trigger="t", actor="t")
         assert r.job_health == "COMPLETE"
-        assert next(v for v in r.result["sources"] if v["authority"] == "EU")["status"] == "OK_LAST_KNOWN_GOOD"
+        assert next(v for v in r.result["sources"] if v["authority"] == "SYN-EU")["status"] == "OK_LAST_KNOWN_GOOD"
 
 
 # AT-07
@@ -105,7 +105,7 @@ def test_failed_or_truncated_download_cannot_mass_delist(api, db):
     with db.begin() as s:
         res = sources.ingest(s, eu_v2_truncated(), actor="t")
         assert res["status"] == "QUARANTINED" and res["delisted"] == []
-        current = sources.latest_published(s, "EU")
+        current = sources.latest_published(s, "SYN-EU")
         assert current.version == "SYN-2026-11-01"           # previous snapshot still current
         assert all(r.status.value == "ACTIVE" for r in sources.records_of(current))
 
@@ -118,12 +118,12 @@ def test_verified_delisting_changes_only_that_authority_and_opens_review(api):
     assert body["status"] == "PUBLISHED" and body["delisted"] == ["SYN:samir-example"]
     # The customer's case is still open, so the change is added to it as a note (no duplicate task).
     open_case = api.get(f"/v1/cases/{first['case_id']}", headers=H(ANNA)).json()
-    assert "EU changed the designation" in open_case["note"] and "UN: ACTIVE" in open_case["note"]
+    assert "SYN-EU changed the designation" in open_case["note"] and "SYN-UN: ACTIVE" in open_case["note"]
     assert open_case["status"] == "OPEN"                    # nothing closed or released automatically
     again = screen(api, {**SAMIR_VERIFIED})
     des = {d["authority"]: d for d in cand(again)["designations"]}
-    assert des["EU"]["status"] == "DELISTED" and des["EU"]["applicable"] is False
-    assert des["UN"]["status"] == "ACTIVE" and des["UN"]["applicable"] is True   # other authority stays visible
+    assert des["SYN-EU"]["status"] == "DELISTED" and des["SYN-EU"]["applicable"] is False
+    assert des["SYN-UN"]["status"] == "ACTIVE" and des["SYN-UN"]["applicable"] is True   # other authority stays visible
 
 
 # AT-10
@@ -133,7 +133,7 @@ def test_historical_replay_uses_original_policy_and_source_versions(api):
     rep = api.post(f"/v1/screenings/{first['screening_id']}/replay", headers=H(ANNA)).json()
     assert rep["identical"] is True
     orig = api.get(f"/v1/screenings/{first['screening_id']}", headers=H(ANNA)).json()
-    assert {d["authority"]: d["status"] for d in cand(orig)["designations"]}["EU"] == "ACTIVE"
+    assert {d["authority"]: d["status"] for d in cand(orig)["designations"]}["SYN-EU"] == "ACTIVE"
 
 
 # AT-11
@@ -251,7 +251,7 @@ def test_unauthenticated_and_bad_keys_rejected(api):
     assert api.post("/v1/screenings", json=SAMIR_VERIFIED).status_code == 401
     assert api.post("/v1/screenings", json=SAMIR_VERIFIED, headers=H("nope")).status_code == 401
     assert api.post("/v1/screenings", json=SAMIR_VERIFIED, headers=H(OLOF)).status_code == 403  # auditor cannot screen
-    assert api.post("/v1/admin/sources/EU/availability", json={"available": False}, headers=H(ANNA)).status_code == 403
+    assert api.post("/v1/admin/sources/SYN-EU/availability", json={"available": False}, headers=H(ANNA)).status_code == 403
 
 
 def test_input_validation(api):

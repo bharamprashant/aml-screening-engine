@@ -39,4 +39,6 @@ jobs:
           python -m nexus init
           status=0
           for a in UN EU OFAC; do echo "== $a"; python -m nexus lists fetch $a || status=1; done
+          echo "== playground reset (wipes visitor data, re-seeds fictional customers)"
+          NEXUS_PUBLIC=1 python -m nexus playground-reset || status=1
           exit $status

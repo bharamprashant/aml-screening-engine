@@ -18,6 +18,8 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 LIMIT = int(os.environ.get("NEXUS_RATE_LIMIT_PER_MIN", "120"))
+PUBLIC_LIMIT = int(os.environ.get("NEXUS_PUBLIC_LIMIT_PER_MIN", "10"))   # stricter for unauthenticated sandbox use
+PUBLIC_PATHS = ("/try", "/v1/sandbox/")
 MAX_BODY = int(os.environ.get("NEXUS_MAX_BODY_BYTES", str(2 * 1024 * 1024)))
 CSP = ("default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' https://cdn.jsdelivr.net; "
        "img-src 'self' data: https://fastapi.tiangolo.com; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
@@ -31,15 +33,17 @@ def install_security(app: FastAPI) -> None:
         length = request.headers.get("content-length")
         if length and length.isdigit() and int(length) > MAX_BODY:
             return JSONResponse({"detail": "request too large"}, status_code=413)
-        who = request.headers.get("x-api-key") or request.cookies.get("nx_key") or \
-            (request.headers.get("x-forwarded-for", "").split(",")[0].strip() or (request.client.host if request.client else "?"))
-        bucket = hashlib.sha256(who.encode()).hexdigest()[:16]      # never keep raw keys in memory maps
+        ip = request.headers.get("x-forwarded-for", "").split(",")[0].strip() or (request.client.host if request.client else "?")
+        public_path = request.url.path.startswith(PUBLIC_PATHS) and request.method == "POST"
+        who = ("public:" + ip) if public_path else (request.headers.get("x-api-key") or request.cookies.get("nx_key") or ip)
+        limit = PUBLIC_LIMIT if public_path else LIMIT
+        bucket = hashlib.sha256(who.encode()).hexdigest()[:16]      # never keep raw keys or IPs in memory maps
         now = time.monotonic()
         w = windows[bucket]
         if now - w[0] > 60:
             w[0], w[1] = now, 0
         w[1] += 1
-        if w[1] > LIMIT and request.url.path != "/health":
+        if w[1] > limit and request.url.path != "/health":
             return JSONResponse({"detail": "rate limit exceeded"}, status_code=429, headers={"Retry-After": "60"})
         resp = await call_next(request)
         resp.headers["X-Content-Type-Options"] = "nosniff"

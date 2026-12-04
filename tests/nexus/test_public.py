@@ -1,0 +1,73 @@
+"""Public access guarantees: Try-it stores nothing; playground keys are limited; reset wipes data."""
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import func, select
+
+from nexus.api import create_app
+from nexus.db import AuditEvent, Case, Customer, Screening
+from nexus import public
+from nexus.__main__ import main as cli
+
+
+@pytest.fixture
+def pub(tmp_path, monkeypatch):
+    monkeypatch.setenv("NEXUS_PUBLIC", "1")
+    monkeypatch.setenv("NEXUS_PUBLIC_SOURCES", "SYN-UN,SYN-EU")     # synthetic stand-ins for the real lists
+    monkeypatch.setenv("NEXUS_DATABASE_URL", f"sqlite:///{tmp_path}/pub.db")
+    cli(["playground-reset"])
+    app = create_app(f"sqlite:///{tmp_path}/pub.db")
+    return TestClient(app), app
+
+
+def counts(app):
+    with app.state.Session() as s:
+        return tuple(s.scalar(select(func.count()).select_from(m)) for m in (Customer, Screening, Case, AuditEvent))
+
+
+def test_try_it_stores_nothing(pub):
+    c, app = pub
+    before = counts(app)
+    r = c.post("/v1/sandbox/screenings", json={"name": "Samir Example", "dob": "1979-05-12"})
+    assert r.status_code == 200 and r.json()["stored"] is False
+    assert r.json()["candidates"][0]["entity_ref"] == "SYN:samir-example"
+    page = c.post("/try", data={"name": "Samir Example"})
+    assert page.status_code == 200 and "SYN:samir-example" in page.text
+    assert counts(app) == before
+
+
+def test_try_it_rejects_identifiers_and_bad_input(pub):
+    c, _ = pub
+    r = c.post("/v1/sandbox/screenings", json={"name": "X", "identifiers": [{"type": "passport", "value": "1"}]})
+    assert r.status_code == 422
+    assert c.post("/v1/sandbox/screenings", json={"name": "Samir Example", "dob": "12/05/1979"}).status_code == 422
+
+
+def test_playground_keys_cannot_administer(pub):
+    c, _ = pub
+    h = {"X-API-Key": public.PLAYGROUND_KEYS["analyst"]}
+    assert c.post("/v1/admin/sources/SYN-EU/availability", json={"available": False}, headers=h).status_code == 403
+    assert c.get("/v1/cases", headers=h).status_code == 200
+    assert c.get("/v1/audit", headers={"X-API-Key": public.PLAYGROUND_KEYS["auditor"]}).json()["chain_ok"]
+
+
+def test_playground_reset_wipes_visitor_data(pub, tmp_path):
+    c, app = pub
+    h = {"X-API-Key": public.PLAYGROUND_KEYS["analyst"]}
+    c.post("/v1/screenings", headers=h, json={"customer_ref": "VISITOR", "name": "Someone Typed This"})
+    with app.state.Session() as s:
+        assert s.scalar(select(func.count()).select_from(Customer).where(Customer.customer_ref == "VISITOR")) == 1
+    cli(["playground-reset"])
+    with app.state.Session() as s:
+        assert s.scalar(select(func.count()).select_from(Customer).where(Customer.customer_ref == "VISITOR")) == 0
+        assert s.scalar(select(func.count()).select_from(Customer).where(Customer.tenant_id == "playground")) == len(public.PLAYGROUND_SEED)
+
+
+def test_landing_and_privacy_pages(pub):
+    c, _ = pub
+    assert "playground-analyst" in c.get("/").text
+    assert "not stored" in c.get("/privacy").text
+
+
+def test_public_endpoints_off_unless_enabled(api):
+    assert api.post("/v1/sandbox/screenings", json={"name": "Samir Example"}).status_code == 404
+    assert api.get("/try").status_code == 404

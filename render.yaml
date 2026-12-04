@@ -15,6 +15,10 @@ services:
         value: "3.12.8"
       - key: NEXUS_DEMO
         value: "0"
+      - key: NEXUS_PUBLIC          # public "Try it" page + nightly-reset playground (see docs/PUBLIC_USE.md)
+        value: "1"
+      - key: NEXUS_PUBLIC_SOURCES
+        value: "UN,EU,OFAC"
       - key: FORWARDED_ALLOW_IPS
         value: "*"
       - key: NEXUS_DATABASE_URL

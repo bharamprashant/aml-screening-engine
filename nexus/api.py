@@ -19,7 +19,9 @@ from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
-from . import audit, cases as cases_mod, monitoring, screening, sources
+import threading
+
+from . import audit, cases as cases_mod, monitoring, public, screening, sources
 from .assist import summarise
 from .db import ApiKey, AuditEvent, Case, Customer, Screening, SnapshotRow, Tenant, make_engine, make_sessionmaker, scoped
 from .domain import Candidate, ScreeningRequestIn, Snapshot
@@ -62,6 +64,24 @@ def create_app(database_url: str | None = None) -> FastAPI:
                               "Prototype on synthetic data plus official public lists; not certified, not production-ready.")
     app.state.Session = Session
     install_security(app)
+
+    if public.enabled():
+        with Session.begin() as s0:
+            public.ensure_public_tenants(s0)
+
+    def warm_up():
+        """Build the candidate index once at start-up so the first visitor doesn't pay for it."""
+        try:
+            with Session.begin() as s1:
+                for t in s1.query(Tenant).all():
+                    from .db import Customer as C
+                    c = C(tenant_id=t.id, customer_ref="warmup", entity_type="person", name="Warm Up",
+                          identifiers=[], monitored=False, fingerprint="", dob_verified=False)
+                    screening.run(s1, t, c, trigger="warmup", actor="system", persist=False)
+        except Exception:   # warm-up is best effort
+            pass
+
+    app.router.on_startup.append(lambda: threading.Thread(target=warm_up, daemon=True).start())
 
     @contextmanager
     def tx():
@@ -238,9 +258,62 @@ def create_app(database_url: str | None = None) -> FastAPI:
     def render(request, name, lang, **kw):
         return templates.TemplateResponse(request, name, {"t": lambda k: translate(k, lang), "lang": lang, **kw})
 
-    @app.get("/", include_in_schema=False)
-    def root():
-        return RedirectResponse("/ui")
+    @app.get("/", response_class=HTMLResponse, include_in_schema=False)
+    def landing(request: Request):
+        _, lang = ui_ctx(request)
+        return render(request, "landing.html", lang, public=public.enabled(),
+                      keys=public.PLAYGROUND_KEYS, sources=public.real_sources())
+
+    @app.get("/privacy", response_class=HTMLResponse, include_in_schema=False)
+    def privacy(request: Request):
+        _, lang = ui_ctx(request)
+        return render(request, "privacy.html", lang)
+
+    class _Sandbox(BaseModel):
+        name: str = Field(min_length=2, max_length=200)
+        entity_type: str = Field(default="person", pattern="^(person|organisation)$")
+        dob: str | None = Field(default=None, pattern=r"^\d{4}(-\d{2}-\d{2})?$")
+        nationality: str | None = Field(default=None, pattern="^[A-Z]{2}$")
+
+    def _sandbox_req(name, entity_type, dob, nationality) -> ScreeningRequestIn:
+        return ScreeningRequestIn(customer_ref="sandbox", name=name, entity_type=entity_type, dob=dob or None,
+                                  nationality=(nationality or "").upper() or None, monitor=False)
+
+    @app.post("/v1/sandbox/screenings", tags=["public sandbox"])
+    def sandbox_api(body: dict):
+        """Public, no key. Screens a name against the official lists loaded on this server.
+        Nothing about the input is stored. Rate-limited per client. Not a compliance decision."""
+        if not public.enabled():
+            raise HTTPException(404, "not found")
+        try:
+            b = _Sandbox(**body)
+            req = _sandbox_req(b.name, b.entity_type, b.dob, b.nationality)
+        except Exception as e:
+            raise HTTPException(422, str(e).splitlines()[0])
+        with tx() as s:
+            return public.sandbox_screen(s, req)
+
+    @app.get("/try", response_class=HTMLResponse, include_in_schema=False)
+    def try_page(request: Request):
+        _, lang = ui_ctx(request)
+        if not public.enabled():
+            raise HTTPException(404)
+        return render(request, "try.html", lang, r=None, sources=public.real_sources())
+
+    @app.post("/try", response_class=HTMLResponse, include_in_schema=False)
+    def try_submit(request: Request, name: str = Form(...), entity_type: str = Form("person"),
+                   dob: str = Form(""), nationality: str = Form("")):
+        _, lang = ui_ctx(request)
+        if not public.enabled():
+            raise HTTPException(404)
+        try:
+            b = _Sandbox(name=name, entity_type=entity_type, dob=dob or None, nationality=(nationality or "").upper() or None)
+            req = _sandbox_req(b.name, b.entity_type, b.dob, b.nationality)
+        except Exception as e:
+            return render(request, "try.html", lang, r=None, error=str(e).splitlines()[0], sources=public.real_sources())
+        with tx() as s:
+            r = public.sandbox_screen(s, req)
+        return render(request, "try.html", lang, r=r, query=req, sources=public.real_sources())
 
     @app.get("/ui/login", response_class=HTMLResponse, include_in_schema=False)
     def login_page(request: Request, error: str = ""):

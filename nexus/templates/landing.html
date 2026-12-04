@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block title %}AML Nexus: explainable sanctions screening{% endblock %}{% block body %}
+<div class="card">
+<h1>AML Nexus</h1>
+<p>Explainable sanctions and PEP screening: every potential match shows <strong>why</strong> it was raised, which list it comes from, and what still needs a human decision. Built as an independent prototype by Prashant Bharam. Not a vendor product, not certified, and not a compliance decision.</p>
+<p class="note">Four rules: similarity is not identity · never a false "clear" when a list is down · delistings are per authority · people decide, the AI only drafts.</p>
+</div>
+{% if public %}
+<div class="row">
+<div class="card"><h2>1. Try it</h2><p>Screen a name against the official {{ sources|join(', ') }} lists loaded on this server. <strong>Nothing you type is stored.</strong></p><p><a href="/try"><button type="button">Try a screening</button></a></p></div>
+<div class="card"><h2>2. Playground</h2><p>The full workflow on fictional customers: alerts, evidence, four-eyes review, AI case summaries, audit trail. Reset every night.</p>
+<p class="muted">Sign in with a public key: <code>{{ keys.analyst }}</code> (analyst) · <code>{{ keys.reviewer }}</code> (reviewer) · <code>{{ keys.auditor }}</code> (auditor)</p>
+<p><a href="/ui/login"><button type="button">Open the playground</button></a></p></div>
+<div class="card"><h2>3. API</h2><p>OpenAPI documentation for integrators. The public sandbox endpoint needs no key:</p><p><code>POST /v1/sandbox/screenings</code></p><p><a href="/docs">API docs</a></p></div>
+</div>
+{% else %}
+<div class="card"><p><a href="/ui/login">Sign in</a> · <a href="/docs">API docs</a></p></div>
+{% endif %}
+<div class="card"><p class="muted">Please do not enter real people's personal data, especially in the playground. Official lists belong to the UN, the EU and the US Treasury (OFAC) and are shown as published. <a href="/privacy">Privacy and data use</a> · <a href="https://github.com/bharamprashant/aml-screening-engine">Source code</a></p></div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}Privacy and data use{% endblock %}{% block body %}
+<div class="card"><h1>Privacy and data use</h1>
+<p><strong>Who runs this:</strong> Prashant Bharam, as an independent, non-commercial prototype. Contact via the GitHub repository.</p>
+<h2>Try it (public screening)</h2>
+<p>The name, date of birth and nationality you enter are used once to compute the result and are <strong>not stored</strong> in the database, logs or analytics. Only an anonymous request count exists in memory for rate limiting.</p>
+<h2>Playground</h2>
+<p>The playground is meant for fictional data. Anything entered there is stored until the nightly reset (at most about 24 hours) and then deleted, including its audit entries. Please do not enter real people's data.</p>
+<h2>Technical logs</h2>
+<p>The hosting provider keeps standard access logs (time, page, IP address) for a short period for security and operations. Request bodies are not logged. No cookies are used except a sign-in cookie for the playground and a language preference.</p>
+<h2>Official lists</h2>
+<p>Sanctions data comes from the UN Security Council Consolidated List, the EU Financial Sanctions Files and the US Treasury OFAC SDN list, shown as published by those authorities with their reference numbers. A match is not an allegation of wrongdoing and not a compliance decision. Where to request corrections: the publishing authority.</p>
+<h2>Hosting</h2>
+<p>Application: Render (Frankfurt, EU). Database: Neon (Frankfurt, EU). Daily list updates run on GitHub Actions.</p>
+</div>{% endblock %}

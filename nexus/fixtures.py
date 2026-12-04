@@ -38,7 +38,7 @@ SAMIR_EU = _p("EU-SYN-9001", "SYN:samir-example", ["Samir Example", "Samir Al-Ex
 
 
 def un_v1() -> Snapshot:
-    return Snapshot(authority="UN", version="SYN-2026-11-01", published_at="2026-11-01T00:00:00Z", records=[
+    return Snapshot(authority="SYN-UN", version="SYN-2026-11-01", published_at="2026-11-01T00:00:00Z", records=[
         SAMIR_UN,
         _p("UN-SYN-002", "SYN:aleksandr-kuzmin", ["Aleksandr Kuzmin-Petrov", "Alexander Kuzmin"], "UN-SYNTH-B", "1966", ["RU"]),
         _p("UN-SYN-003", "SYN:abdulrahman-qasimi", ["Abdulrahman Yusuf Al-Qasimi", "Abu Yusuf"], "UN-SYNTH-A", "1980", ["YE"]),
@@ -47,7 +47,7 @@ def un_v1() -> Snapshot:
 
 
 def eu_v1() -> Snapshot:
-    return Snapshot(authority="EU", version="SYN-2026-11-01", published_at="2026-11-01T00:00:00Z", records=[
+    return Snapshot(authority="SYN-EU", version="SYN-2026-11-01", published_at="2026-11-01T00:00:00Z", records=[
         SAMIR_EU,
         _p("EU-SYN-9002", "SYN:asa-lindstrom", ["Åsa Lindström-Öberg", "Asa Lindstrom Oberg"], "EU-SYNTH-RU", "1971-08-30", ["SE", "RU"]),
         _p("EU-SYN-9003", "SYN:baltic-crescent", ["Baltic Crescent Shipping AB", "Baltic Crescent Shipping"], "EU-SYNTH-RU",
@@ -57,9 +57,9 @@ def eu_v1() -> Snapshot:
 
 
 def eu_v2_delisting() -> Snapshot:
-    """EU removes Samir Example (explicit removal notice). The UN designation is untouched."""
+    """Synthetic EU list removes Samir Example (explicit removal notice). The UN designation is untouched."""
     v1 = eu_v1()
-    return Snapshot(authority="EU", version="SYN-2026-12-01", published_at="2026-12-01T00:00:00Z",
+    return Snapshot(authority="SYN-EU", version="SYN-2026-12-01", published_at="2026-12-01T00:00:00Z",
                     records=[r for r in v1.records if r.source_ref != "EU-SYN-9001"],
                     removals=[{"source_ref": "EU-SYN-9001", "delisted_on": "2026-12-01",
                                "notice_url": "synthetic://eu/notice/2026-12-01"}])
@@ -68,7 +68,7 @@ def eu_v2_delisting() -> Snapshot:
 def eu_v2_truncated() -> Snapshot:
     """A broken download: half the records missing, no removal notices. Must be quarantined."""
     v1 = eu_v1()
-    return Snapshot(authority="EU", version="SYN-2026-12-02-broken", published_at="2026-12-02T00:00:00Z",
+    return Snapshot(authority="SYN-EU", version="SYN-2026-12-02-broken", published_at="2026-12-02T00:00:00Z",
                     records=v1.records[2:])
 
 
@@ -83,11 +83,11 @@ def pep_v1() -> Snapshot:
 
 DEMO_TENANTS = {
     "nordbank": TenantPolicy(tenant_id="nordbank", description="Swedish retail bank (fictional): conservative, every plausible hit to a human",
-                             required_sources=[SourceRequirement(authority="UN"), SourceRequirement(authority="EU"),
+                             required_sources=[SourceRequirement(authority="SYN-UN"), SourceRequirement(authority="SYN-EU"),
                                                SourceRequirement(authority="MOCK-PEP")],
                              retrieval_threshold=75, auto_discount_on_contradiction=False),
     "lendr": TenantPolicy(tenant_id="lendr", description="Digital lender (fictional): verified contradicting evidence may close an alert",
-                          required_sources=[SourceRequirement(authority="UN"), SourceRequirement(authority="EU")],
+                          required_sources=[SourceRequirement(authority="SYN-UN"), SourceRequirement(authority="SYN-EU")],
                           retrieval_threshold=80, auto_discount_on_contradiction=True, categories=["sanctions"]),
 }
 
@@ -128,8 +128,8 @@ def seed_demo(s: Session, predictable_keys: bool | None = None) -> dict[str, str
     Locally (NEXUS_DEMO=1) the keys are predictable (demo-<tenant>-<user>) so the demo is easy
     to run. Hosted (NEXUS_DEMO=0) every key is random and returned once; nothing guessable exists."""
     predictable_keys = demo_mode() if predictable_keys is None else predictable_keys
-    sources.register_source(s, "UN", "snapshot")
-    sources.register_source(s, "EU", "snapshot")
+    sources.register_source(s, "SYN-UN", "snapshot")
+    sources.register_source(s, "SYN-EU", "snapshot")
     sources.register_source(s, "MOCK-PEP", "live")
     for snap, kind in ((un_v1(), "snapshot"), (eu_v1(), "snapshot"), (pep_v1(), "live")):
         sources.ingest(s, snap, actor="seed", kind=kind)

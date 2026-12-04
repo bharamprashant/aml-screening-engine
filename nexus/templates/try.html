@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block title %}Try AML Nexus{% endblock %}{% block body %}
+<h1>Try a screening</h1>
+<p class="warn">Nothing you enter is stored, but please don't use real private individuals' details. Results are not a compliance decision. Lists: {{ sources|join(', ') }} as loaded on this server.</p>
+{% if error %}<p class="err">{{ error }}</p>{% endif %}
+<form class="card" method="post" action="/try">
+<div class="row"><div><label for="name">{{ t('name') }}</label><input type="text" id="name" name="name" required minlength="2" maxlength="200" value="{{ query.name if query else '' }}"></div>
+<div><label for="entity_type">{{ t('type') }}</label><select id="entity_type" name="entity_type"><option value="person">{{ t('person') }}</option><option value="organisation" {% if query and query.entity_type=='organisation' %}selected{% endif %}>{{ t('organisation') }}</option></select></div></div>
+<div class="row"><div><label for="dob">{{ t('dob') }}</label><input type="text" id="dob" name="dob" pattern="\d{4}(-\d{2}-\d{2})?" value="{{ query.dob or '' if query else '' }}"></div>
+<div><label for="nationality">{{ t('nationality') }}</label><input type="text" id="nationality" name="nationality" maxlength="2" value="{{ query.nationality or '' if query else '' }}"></div></div>
+<p class="muted">Tip: add a date of birth or nationality and watch the evidence change. Identifiers are not accepted here.</p>
+<p><button type="submit">{{ t('run') }}</button></p></form>
+{% if r %}
+<h2>Result <span class="pill s-{{ r.outcome }}">{{ r.outcome }}</span></h2>
+{% if r.outcome == 'NO_MATCH_FOUND' %}<p class="note">{{ t('no_match_note') }}</p>{% endif %}
+{% if r.job_health != 'COMPLETE' %}<p class="warn">{{ t('incomplete_note') }}</p>{% endif %}
+<div class="card"><h2>{{ t('job_health') }} <span class="pill s-{{ r.job_health }}">{{ r.job_health }}</span></h2>
+<table><tbody>{% for s in r.sources %}<tr><td>{{ s.authority }}</td><td><span class="pill s-{{ s.status }}">{{ s.status }}</span></td><td>{{ s.snapshot_version or '—' }}</td><td class="muted">{{ s.detail }}</td></tr>{% endfor %}</tbody></table></div>
+<h2>{{ t('candidates') }} ({{ r.candidates|length }})</h2><p class="muted">{{ t('similarity_note') }}</p>
+{% for c in r.candidates[:10] %}{% include "_candidate.html" %}{% endfor %}
+{% if r.candidates|length > 10 %}<p class="muted">{{ r.candidates|length - 10 }} more candidates not shown. Add a date of birth or nationality to narrow them.</p>{% endif %}
+{% endif %}
+{% endblock %}

@@ -50,7 +50,9 @@ python -m nexus tenant --id demo-se --name "Demo bank (fictional)" --sources UN,
 python -m nexus key --tenant demo-se --user prashant --role admin
 ```
 
-**6. Load the real lists:** GitHub → Actions → `lists-update` → Run workflow. After that it runs daily.
+**6. Load the real lists and the playground:** GitHub → Actions → `lists-update` → Run workflow. It loads UN, EU and OFAC, then resets the public playground. After that it runs every night.
+
+**Public access** (`NEXUS_PUBLIC=1` in `render.yaml`): the landing page offers a no-key "Try it" screening that stores nothing, and a playground with published analyst/reviewer/auditor keys that is wiped nightly. Details and risks: [PUBLIC_USE.md](PUBLIC_USE.md).
 
 **7. Check:** open the Render URL, sign in with your key, run a screening; check Actions logs show only counts.
 

@@ -58,6 +58,8 @@ def main(argv=None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("init")
     sub.add_parser("seed-demo")
+    sub.add_parser("public-setup")
+    sub.add_parser("playground-reset")
     t = sub.add_parser("tenant")
     t.add_argument("--id", required=True); t.add_argument("--name", required=True)
     t.add_argument("--sources", default="UN,EU"); t.add_argument("--auto-discount", action="store_true")
@@ -86,6 +88,18 @@ def main(argv=None) -> int:
               " Random keys, shown ONCE. Store them in a password manager; they cannot be recovered:"))
         for who, key in keys.items():
             print(f"  {who:28} {key}")
+    elif args.cmd in ("public-setup", "playground-reset"):
+        from . import public
+        with S.begin() as s:
+            from .fixtures import un_v1, eu_v1, pep_v1
+            for snap, kind in ((un_v1(), "snapshot"), (eu_v1(), "snapshot"), (pep_v1(), "live")):
+                sources.register_source(s, snap.authority, kind)
+                res = sources.ingest(s, snap, actor="public-setup", kind=kind)
+                if res["status"] == "UNCHANGED" or res.get("duplicate"):
+                    sources.mark_checked(s, snap.authority)   # synthetic sources stay "fresh"
+            public.ensure_public_tenants(s)
+            out = public.reset_playground(s) if args.cmd == "playground-reset" else {"public tenants": "ready"}
+        print(json.dumps(out))
     elif args.cmd == "tenant":
         pol = TenantPolicy(tenant_id=args.id, description=args.name,
                            required_sources=[SourceRequirement(authority=a.strip().upper(), max_age_hours=args.max_age_hours)

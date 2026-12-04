@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0, 4 Dec 2026: public access
+- Landing page; public "Try it" page and `POST /v1/sandbox/screenings` (no key, stores nothing, 10/min per client, identifiers refused).
+- Public playground tenant with published analyst/reviewer/auditor keys, reset nightly (`python -m nexus playground-reset`, run by `lists-update`).
+- Privacy page; docs/PUBLIC_USE.md.
+- Synthetic demo lists renamed SYN-UN / SYN-EU so they can never shadow the real UN / EU lists.
+- Start-up warm-up builds the search index before the first visitor.
+- Demo-run fixes: delisting tasks only for confirmed matches, identity-based suppression fingerprint, confirmed matches link to their case, /docs CSP.
+
 ## 0.3.0, 4 Dec 2026: hosting readiness
 - Incremental list storage: record versions stored once, unchanged downloads add no snapshot.
 - Non-Latin names transliterated for matching (anyascii); found by the real-lists job (EU self-retrieval 72.5%).
