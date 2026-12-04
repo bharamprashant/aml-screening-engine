@@ -1,0 +1,91 @@
+query_id,name,entity_type,dob,nationality,expected_entry_id,scenario
+T01,Mohammed Ali Khan,individual,1971-03-14,PK,S-001,exact name and DOB
+T02,Muhamad Ali Khan,individual,1971-03-14,PK,S-001,transliteration
+T03,Khan Mohammed Ali,individual,1971-03-14,,S-001,surname first
+T04,Mohd Ali Khan,individual,,PK,S-001,abbreviation Mohd
+T05,Alexander Volkov,individual,1966-11-02,RU,S-002,alias
+T06,Aleksandr V. Volkov,individual,1966-11-02,,S-002,patronymic as initial
+T07,Alexandr Volkov,individual,,RU,S-002,spelling variant no DOB
+T08,Abdul Rahman Yusuf Al Qasimi,individual,1980-05-05,AE,S-003,split token and particle; list has year only
+T09,Abdulrahman Yousef Qasimi,individual,,,S-003,transliteration no DOB
+T10,Hussein Rezaei Tabrizi,individual,1975-06-30,IR,S-004,transliteration of first name
+T11,Hossein Rezai,individual,1975-06-30,IR,S-004,missing surname part and variant
+T12,Evgeny Sokolov,individual,1958-01-19,RU,S-005,translit and missing patronymic
+T13,Yevgeniy Petrovich Sokolov,individual,1958-01-19,,S-005,full name variant
+T14,Kim Chong Ryol,individual,1969-02-02,KP,S-006,alias romanisation
+T15,Carlos Alberto Mendoza,individual,1977-09-08,VE,S-007,missing second surname
+T16,Omar Farooq Haddad,individual,1983-12-01,SY,S-008,transliteration
+T17,Omar Faruk Hadad,individual,,LB,S-008,double transliteration
+T18,Victor Ivanovich Morozov,individual,1972-04-22,BY,S-009,c/k spelling
+T19,Viktor Morozov,individual,1972-04-22,,S-009,missing patronymic
+T20,Zhang Li Wei,individual,1979-07-15,CN,S-010,Chinese name order
+T21,Zhang Liwei,individual,1979-07-15,CN,S-010,alias joined given name
+T22,Ahmed Shah Durrani,individual,1964-03-03,AF,S-011,transliteration; list year only
+T23,Dmitry S. Lebedev,individual,1981-02-28,RU,S-012,variant plus initial
+T24,Dimitri Lebedev,individual,1981-02-28,,S-012,spelling variant
+T25,Ibrahim Moussa Aboubakar,individual,1974-10-10,NE,S-013,alias francophone spelling
+T26,Ibraheem Musa Abubakar,individual,,NG,S-013,spelling variant
+T27,José Luis Ochoa Pardo,individual,1970-05-05,CO,S-014,accent
+T28,Jose Ochoa Pardo,individual,1970-05-05,CO,S-014,missing middle name
+T29,Rasheed Hamid Zahrani,individual,1985-08-19,SA,S-015,transliteration and particle
+T30,Nikolay A. Kuznetsov,individual,1961-12-25,RU,S-016,variant plus initial
+T31,Tariq Mehmood Qureshi,individual,1976-06-01,PK,S-017,regional spelling
+T32,Tarik Kureshi,individual,1976-06-01,PK,S-017,missing middle and k/q
+T33,Svetlana Pavlova,individual,1979-03-03,RU,S-018,alias
+T34,Hasan Nasser Jaber,individual,1968-07-07,LB,S-019,single-s spelling
+T35,Juan Pablo Restrepo,individual,1982-11-11,CO,S-020,missing second surname
+T36,Abubakar Al Somali,individual,1988-01-01,SO,C-001,joined kunya
+T37,Khaled Sheikh Mansour,individual,1979-01-01,SO,C-002,transliteration and honorific
+T38,Faysal Ahmed Barre,individual,1990-04-04,SO,C-003,spelling variant
+T39,Rajesh Kumar Sharma,individual,1962-08-15,IN,P-001,exact PEP
+T40,Rajesh K. Sharma,individual,1962-08-15,IN,P-001,PEP middle initial
+T41,Smt. Anita Deshpande,individual,1970-02-14,IN,P-002,honorific
+T42,Grzegorz Wisniewski,individual,1959-09-09,PL,P-003,diacritics removed
+T43,Erik Lindkvist,individual,1967-05-21,SE,P-004,Swedish spelling variant
+T44,Fatima Z. Benali,individual,1973-12-12,MA,P-005,initial
+T45,Emeka Obi,individual,1966-06-06,NG,P-006,short-form alias
+T46,Suresh B. Reddy,individual,1971-01-26,IN,P-007,initial
+T47,Maria Horvathova,individual,1975-10-30,SK,P-008,diacritics
+T48,Al Noor General Trading L.L.C.,entity,,AE,S-E01,legal form punctuation
+T49,Alnoor General Trading Co,entity,,AE,S-E01,joined particle
+T50,Volga Maritime Shipping,entity,,RU,S-E02,legal form missing
+T51,Golden Crescent Money Exchange,entity,,AF,S-E03,alias
+T52,Horn of Africa Relief Foundation,entity,,KE,C-E01,alias
+N01,Mohammed Ali Khan,individual,1994-07-21,GB,,same name different DOB and nationality
+N02,Imran Khan,individual,1990-01-01,PK,,shared surname only
+N03,Ali Khan,individual,1988-09-09,IN,,two of three tokens; different DOB
+N04,Mahmoud Haddad,individual,1985-05-05,JO,,different first name similar shape
+N05,Hassan Rezaei,individual,1975-06-30,IR,,Hassan vs Hossein are different names
+N06,Alexander Volkov,individual,1992-03-03,US,,common name different DOB and nationality
+N07,Rajesh Sharma,individual,1988-04-04,IN,,common Indian name different DOB
+N08,Rajesh Kumar Sharma,individual,1995-12-01,IN,,same name different DOB
+N09,Anita Desai,individual,1970-02-14,IN,,different surname same DOB
+N10,Erik Lindqvist,individual,1991-08-08,SE,,common Swedish name different DOB
+N11,Erik Lindgren,individual,1967-05-21,SE,,different surname same DOB
+N12,Kim Ji Won,individual,1969-01-01,KR,,shared surname Kim
+N13,Carlos Mendez,individual,1977-09-08,MX,,similar surname
+N14,Maria Lopez Rivas,individual,1980-01-01,ES,,shares one surname
+N15,Suresh Reddy,individual,1999-09-19,IN,,alias name different DOB
+N16,Omar Haddad,individual,2001-02-02,FR,,partial name different DOB and nationality
+N17,Victor Moreau,individual,1972-04-22,FR,,similar first name and surname start
+N18,Svetlana Petrova,individual,1979-03-03,RU,,different surname same DOB
+N19,Ibrahim Musa,individual,1995-05-05,GH,,partial name different DOB
+N20,Li Wei,individual,1990-10-10,CN,,very common name subset
+N21,Zhang Wei,individual,1979-07-15,CN,,common name same DOB
+N22,Juan Pablo Gil,individual,2000-01-01,AR,,partial overlap different DOB
+N23,Fatima Benali,individual,1998-06-06,FR,,alias name different DOB and nationality
+N24,Prashanth Kumar,individual,1992-02-18,IN,,unrelated
+N25,Anna Svensson,individual,1985-04-12,SE,,unrelated
+N26,Johan Andersson,individual,1979-11-30,SE,,unrelated
+N27,Priya Nair,individual,1993-08-08,IN,,unrelated
+N28,Ahmed Hassan,individual,1980-01-01,EG,,common Arabic name
+N29,Muhammad Usman,individual,1987-03-03,PK,,shares first name only
+N30,Tariq Aziz,individual,1976-06-01,PK,,shares first name and DOB
+N31,Nordic Maritime Shipping AB,entity,,SE,,shares generic words
+N32,Golden Gate Exchange Ltd,entity,,US,,shares generic words
+N33,Pacific Logistics Group,entity,,SG,,shares generic words
+N34,Noor Trading Company,entity,,IN,,subset of sanctioned entity name
+N35,Relief International Foundation,entity,,GB,,shares generic words
+N36,Khalid Mansoor,individual,1995-03-03,AE,,variant name different DOB and nationality
+N37,Hossein Tabrizi,individual,1990-09-09,IR,,partial name different DOB
+N38,Dmitry Lebedev,individual,1960-06-06,RU,,common name different DOB

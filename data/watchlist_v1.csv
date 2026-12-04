@@ -1,0 +1,37 @@
+entry_id,list_source,category,entity_type,name,aliases,dobs,nationalities,program
+S-001,SYNTH-SANCTIONS,sanctions,individual,Mohammed Ali Khan,Muhammad Ali Khan|M. A. Khan,1971-03-14,PK,SYNTH-PROG-A
+S-002,SYNTH-SANCTIONS,sanctions,individual,Aleksandr Viktorovich Volkov,Alexander Volkov|Aleksandr Volkoff,1966-11-02,RU,SYNTH-PROG-B
+S-003,SYNTH-SANCTIONS,sanctions,individual,Abdulrahman Yusuf Al-Qasimi,Abdul Rahman Yousef Qasimi|Abu Yusuf,1980,AE|YE,SYNTH-PROG-C
+S-004,SYNTH-SANCTIONS,sanctions,individual,Hossein Rezaei Tabrizi,Hussain Rezaie,1975-06-30,IR,SYNTH-PROG-D
+S-005,SYNTH-SANCTIONS,sanctions,individual,Yevgeny Petrovich Sokolov,Evgeniy Sokolov|Eugene Sokolov,1958-01-19,RU,SYNTH-PROG-B
+S-006,SYNTH-SANCTIONS,sanctions,individual,Kim Jong Ryol,Kim Chong Ryol,1969,KP,SYNTH-PROG-E
+S-007,SYNTH-SANCTIONS,sanctions,individual,Carlos Alberto Mendoza Rivas,Carlos Mendoza|El Ingeniero,1977-09-08,VE,SYNTH-PROG-F
+S-008,SYNTH-SANCTIONS,sanctions,individual,Omar Farouk Haddad,Omar Farooq Hadad,1983-12-01,SY|LB,SYNTH-PROG-C
+S-009,SYNTH-SANCTIONS,sanctions,individual,Viktor Ivanovich Morozov,Victor Morozov,1972-04-22,BY,SYNTH-PROG-G
+S-010,SYNTH-SANCTIONS,sanctions,individual,Li Wei Zhang,Zhang Liwei,1979-07-15,CN,SYNTH-PROG-H
+S-011,SYNTH-SANCTIONS,sanctions,individual,Ahmad Shah Durrani,Ahmed Shah Durani,1964,AF,SYNTH-PROG-C
+S-012,SYNTH-SANCTIONS,sanctions,individual,Dmitri Sergeyevich Lebedev,Dmitry Lebedev|Dmitrii Lebedev,1981-02-28,RU,SYNTH-PROG-B
+S-013,SYNTH-SANCTIONS,sanctions,individual,Ibrahim Musa Abubakar,Ibrahim Moussa Aboubakar,1974-10-10,NG|NE,SYNTH-PROG-I
+S-014,SYNTH-SANCTIONS,sanctions,individual,Jose Luis Ochoa Pardo,José Luis Ochoa,1970-05-05,CO,SYNTH-PROG-F
+S-015,SYNTH-SANCTIONS,sanctions,individual,Rashid Hamid Al-Zahrani,Rasheed Hameed Zahrani,1985-08-19,SA,SYNTH-PROG-C
+S-016,SYNTH-SANCTIONS,sanctions,individual,Nikolai Andreyevich Kuznetsov,Nikolay Kuznetsov,1961-12-25,RU,SYNTH-PROG-B
+S-017,SYNTH-SANCTIONS,sanctions,individual,Tariq Mahmood Qureshi,Tarik Mahmud Kureshi,1976,PK,SYNTH-PROG-A
+S-018,SYNTH-SANCTIONS,sanctions,individual,Svetlana Igorevna Pavlova,Svetlana Pavlova,1979-03-03,RU,SYNTH-PROG-B
+S-019,SYNTH-SANCTIONS,sanctions,individual,Hassan Nasser Jaber,Hasan Nasir Jabir,1968-07-07,LB,SYNTH-PROG-C
+S-020,SYNTH-SANCTIONS,sanctions,individual,Juan Pablo Restrepo Gil,,1982-11-11,CO,SYNTH-PROG-F
+C-001,SYNTH-CTF,ctf,individual,Abu Bakr Al-Somali,Abubakar Somali|Abu Bakar,1988,SO,SYNTH-CTF-1
+C-002,SYNTH-CTF,ctf,individual,Khalid Sheikh Mansour,Khaled Mansur,1979-01-01,SO|KE,SYNTH-CTF-1
+C-003,SYNTH-CTF,ctf,individual,Faisal Ahmed Barre,Faysal Ahmad Bare,1990-04-04,SO,SYNTH-CTF-1
+P-001,SYNTH-PEP,pep,individual,Rajesh Kumar Sharma,R. K. Sharma,1962-08-15,IN,PEP: state cabinet minister
+P-002,SYNTH-PEP,pep,individual,Anita Deshpande,,1970-02-14,IN,PEP: senior judge
+P-003,SYNTH-PEP,pep,individual,Grzegorz Wiśniewski,Grzegorz Wisniewski,1959-09-09,PL,PEP: central bank board member
+P-004,SYNTH-PEP,pep,individual,Erik Lindqvist,,1967-05-21,SE,PEP: member of parliament
+P-005,SYNTH-PEP,pep,individual,Fatima Zahra Benali,Fatima Benali,1973-12-12,MA,PEP: ambassador
+P-006,SYNTH-PEP,pep,individual,Chukwuemeka Obi,Emeka Obi,1966-06-06,NG,PEP: state governor
+P-007,SYNTH-PEP,pep,individual,Suresh Babu Reddy,Suresh Reddy,1971-01-26,IN,PEP: managing director of state-owned bank
+P-008,SYNTH-PEP,pep,individual,Mária Horváthová,Maria Horvathova,1975-10-30,SK,PEP: deputy minister
+S-E01,SYNTH-SANCTIONS,sanctions,entity,Al-Noor General Trading LLC,Alnoor Trading|Al Nour General Trading,,AE,SYNTH-PROG-C
+S-E02,SYNTH-SANCTIONS,sanctions,entity,Volga Maritime Shipping JSC,Volga Marine Shipping,,RU,SYNTH-PROG-B
+S-E03,SYNTH-SANCTIONS,sanctions,entity,Golden Crescent Exchange House,Golden Crescent Money Exchange,,AF|PK,SYNTH-PROG-A
+S-E04,SYNTH-SANCTIONS,sanctions,entity,Pacific Rim Logistics Ltd,PRL Logistics,,KP|CN,SYNTH-PROG-E
+C-E01,SYNTH-CTF,ctf,entity,Horn Relief Foundation,Horn of Africa Relief Foundation,,SO|KE,SYNTH-CTF-1

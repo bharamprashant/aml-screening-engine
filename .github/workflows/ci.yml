@@ -1,0 +1,23 @@
+name: CI
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install pytest
+      - run: python -m pytest -q
+      - run: python -m eval.run_eval
+      - name: Demo runs
+        run: |
+          python -m amlscreen --state /tmp/ci screen --name "Mohd. Ali Khan" --dob 1971-03-14 --nationality PK --client lender-standard
+          python -m amlscreen --state /tmp/ci batch --customers data/customers.csv
+          python -m amlscreen --state /tmp/ci audit verify

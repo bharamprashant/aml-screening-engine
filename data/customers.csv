@@ -1,0 +1,13 @@
+subject_id,client_id,name,entity_type,dob,nationality
+CUST-1001,lender-standard,Anna Svensson,individual,1985-04-12,SE
+CUST-1002,lender-standard,Muhamad Ali Khan,individual,1971-03-14,PK
+CUST-1003,lender-standard,Mohammed Ali Khan,individual,1994-07-21,GB
+CUST-1004,bank-conservative,Mohammed Ali Khan,individual,1994-07-21,GB
+CUST-1005,lender-standard,Rajesh K. Sharma,individual,1962-08-15,IN
+CUST-1006,lender-standard,Priya Iyer,individual,1986-09-23,IN
+CUST-1007,wallet-lowvalue,Oscar Berg,individual,1974-02-11,SE
+CUST-1008,lender-standard,Johan Andersson,individual,1979-11-30,SE
+CUST-1009,lender-standard,Victor Morozov,individual,1990-01-01,BY
+CUST-1010,bank-conservative,Al Noor General Trading L.L.C.,entity,,AE
+CUST-1011,lender-standard,Erik Lindkvist,individual,1967-05-21,SE
+CUST-1012,wallet-lowvalue,Priyanka Nair,individual,1993-08-08,IN

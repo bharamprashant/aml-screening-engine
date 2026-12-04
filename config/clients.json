@@ -1,0 +1,25 @@
+{
+  "clients": {
+    "bank-conservative": {
+      "description": "Retail bank onboarding current accounts: review anything plausible, DOB evidence may not clear a strong name hit",
+      "review_threshold": 75,
+      "strong_threshold": 97,
+      "categories": ["sanctions", "ctf", "pep"],
+      "dob_mismatch_can_clear": false
+    },
+    "lender-standard": {
+      "description": "Digital lender: sanctions, CTF and PEP; DOB/nationality evidence may clear common-name hits",
+      "review_threshold": 80,
+      "strong_threshold": 97,
+      "categories": ["sanctions", "ctf", "pep"],
+      "dob_mismatch_can_clear": true
+    },
+    "wallet-lowvalue": {
+      "description": "Low-value prepaid wallet: sanctions and CTF only, higher review threshold",
+      "review_threshold": 85,
+      "strong_threshold": 97,
+      "categories": ["sanctions", "ctf"],
+      "dob_mismatch_can_clear": true
+    }
+  }
+}

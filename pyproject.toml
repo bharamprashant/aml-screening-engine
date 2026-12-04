@@ -1,0 +1,17 @@
+[project]
+name = "aml-screening-engine"
+version = "0.1.0"
+description = "Explainable AML/PEP/CTF name screening with per-client thresholds, four-eyes review, delta re-screening and a hash-chained audit log"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Prashant Bharam" }]
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[project.scripts]
+amlscreen = "amlscreen.cli:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
