@@ -3,7 +3,7 @@ name: real-lists
 # self-retrieval and latency. Raw files are never committed; only the summary is kept.
 on:
   push:
-    paths: ["amlscreen/normalize.py", "nexus/adapters/**", "nexus/screening.py", "nexus/evidence.py", "scripts/validate_real_lists.py", ".github/workflows/real-lists.yml"]
+    paths: ["amlscreen/normalize.py", "nexus/adapters/**", "nexus/screening.py", "nexus/evidence.py", "nexus/sources.py", "nexus/db.py", "scripts/validate_real_lists.py", ".github/workflows/real-lists.yml"]
   schedule:
     - cron: "17 5 * * *"
   workflow_dispatch:
