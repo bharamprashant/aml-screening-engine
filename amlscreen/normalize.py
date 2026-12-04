@@ -12,6 +12,11 @@ from __future__ import annotations
 import re
 import unicodedata
 
+try:  # optional: transliterates non-Latin scripts (Cyrillic, Greek, Arabic, CJK...) to ASCII. ISC licence.
+    from anyascii import anyascii as _to_ascii
+except ImportError:  # the engine still works on Latin-script names without it
+    _to_ascii = None
+
 # Letters that NFKD does not decompose into a base letter + accent.
 _SPECIAL_LETTERS = {
     "ß": "ss", "ø": "o", "æ": "ae", "œ": "oe", "ł": "l", "đ": "d",
@@ -57,6 +62,8 @@ def fold(text: str) -> str:
     text = "".join(_SPECIAL_LETTERS.get(ch, ch) for ch in text)
     text = unicodedata.normalize("NFKD", text)
     text = "".join(ch for ch in text if not unicodedata.combining(ch))
+    if _to_ascii is not None and not text.isascii():
+        text = _to_ascii(text).lower()
     # Arabic article written joined with a hyphen or apostrophe: "al-Rashid".
     text = re.sub(r"\b(al|el|ul)[-'’`]", "", text)
     text = re.sub(r"[^a-z0-9]+", " ", text)

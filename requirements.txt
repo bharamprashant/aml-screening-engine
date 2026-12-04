@@ -9,3 +9,4 @@ python-multipart==0.0.32
 defusedxml==0.7.1
 pycountry==26.2.16
 psycopg[binary]==3.3.9
+anyascii==0.3.3

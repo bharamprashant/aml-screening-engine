@@ -1,117 +1,79 @@
-# AML Screening Engine
+# AML Nexus
 
 [![CI](https://github.com/bharamprashant/aml-screening-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/bharamprashant/aml-screening-engine/actions/workflows/ci.yml)
+[![real-lists](https://github.com/bharamprashant/aml-screening-engine/actions/workflows/real-lists.yml/badge.svg)](https://github.com/bharamprashant/aml-screening-engine/actions/workflows/real-lists.yml)
 
-Explainable sanctions, PEP and terrorism-financing name screening, with per-client thresholds, a four-eyes review queue, re-screening on list updates and a tamper-evident audit log.
+AML Nexus screens customers against sanctions and PEP lists, explains every potential match, routes it to the right people for review, and keeps a tamper-evident record of what was known and decided. It runs on real official lists (UN, EU, OFAC) or on synthetic data, through a REST API or an analyst UI in English and Swedish.
 
-Built as after-hours practice by a product and program manager who has owned AML/PEP screening and KYC journeys in regulated fintech. It is not connected to any employer, client or real customer data. The point is to show, in working code, the product decisions behind screening: how to catch name variants **and** clear namesakes, and how to make every decision explainable to an analyst, a client and an auditor.
+It is an independent prototype by a product manager who has built and bought AML screening in regulated fintech. It is not affiliated with any vendor, not certified, and not production-ready (see [What is not built](#what-is-not-built)). I set the requirements and made the product decisions; most of the code was written by AI coding tools under my direction and review, and every behaviour below is covered by tests that run in CI.
 
-## See it in 30 seconds
+## Why it exists
+
+Finansinspektionen tested the sanctions screening of 19 banks in 2024, and no bank's system found every listed name in the test ([FI Supervision 30](https://www.fi.se/en/published/reports/supervision-reports/2024/fi-supervision-30-the-banks-can-strengthen-their-sanction-screening/)). The usual fix, looser matching, floods analysts with false alerts. AML Nexus is built around four rules that address both sides:
+
+1. **Similarity is not identity.** The name score is one piece of evidence. Date of birth, nationality and identifiers are compared one by one, and each is shown as agree, contradict or unknown.
+2. **Never a false "clear".** If a required list is down or stale, the answer is `SCREENING_INCOMPLETE`, never `NO_MATCH_FOUND`.
+3. **Lists change, per authority.** An EU delisting does not hide a UN designation. A person vanishing from a download is not a delisting.
+4. **People decide; the AI drafts.** Strong matches need two different reviewers. The Assist summary cites its evidence and never decides.
+
+## 5-minute quickstart
 
 ```bash
 git clone https://github.com/bharamprashant/aml-screening-engine && cd aml-screening-engine
-python -m amlscreen --state /tmp/demo screen --name "Mohd. Ali Khan" --dob 1971-03-14 --nationality PK --client lender-standard
+make install          # Python 3.10+; creates .venv with pinned dependencies
+make dev              # fresh database with fictional demo tenants, then http://127.0.0.1:8000
 ```
+Sign in with `demo-nordbank-anna` (analyst). The other demo keys are listed on the login page. API docs are at `/docs`.
 
-```
-ad-hoc: STRONG_MATCH (top score 100.0) [client lender-standard, list a918a0e399e9, policy c1989f1e008c]
-  S-001  sanctions 100.0  'Muhammad Ali Khan'  ALIAS, ABBREVIATION, DOB_MATCH, NAT_MATCH
-           - matched on alias 'Muhammad Ali Khan'
-           - identical once the abbreviation is expanded
-           - date of birth matches (+5)
-           - nationality matches (+3)
-  -> review case C-0001 opened
-```
-
-Same name, different person:
-
+Load the **real** official lists (needs internet; files are downloaded, never committed):
 ```bash
-python -m amlscreen --state /tmp/demo screen --name "Mohammed Ali Khan" --dob 1994-07-21 --nationality GB --client lender-standard
-# NO_MATCH (65): EXACT name, but DOB_MISMATCH (-25) and NAT_MISMATCH (-10)
-python -m amlscreen --state /tmp/demo screen --name "Mohammed Ali Khan" --dob 1994-07-21 --nationality GB --client bank-conservative
-# POTENTIAL_MATCH: this client's policy does not let DOB evidence clear a strong name match (HELD_FOR_REVIEW)
+make lists            # UN, EU FSF, OFAC SDN → parsed, versioned, published or quarantined
 ```
 
-Python 3.10+, standard library only. Nothing to install to run it; `pip install pytest` to run the tests.
+With PostgreSQL in Docker instead of SQLite: `make up`.
 
-## Results on the synthetic test set
-
-90 labelled queries (52 true matches, 38 non-matches) against a fictional 36-entry list. Full output in [eval/RESULTS.md](eval/RESULTS.md); reproduce with `python -m eval.run_eval --show-errors`.
-
-| Approach | True hits caught | Missed | False alerts | Recall | False-alert rate |
-|---|---|---|---|---|---|
-| Exact name match | 13 | 39 | 7 | 25% | 18% |
-| Whole-name fuzzy (Jaro-Winkler ≥ 0.85) | 50 | 2 | 24 | 96% | 63% |
-| **This engine, `lender-standard` policy** | **52** | **0** | **3** | **100%** | **8%** |
-| This engine, `bank-conservative` policy | 52 | 0 | 20 | 100% | 53% |
-| This engine, `wallet-lowvalue` policy | 42 | 1 | 3 | 98% | 8% |
-
-What it shows: against whole-name fuzzy matching, the engine cut false alerts from 24 to 3 without losing a true hit, mostly by scoring name parts separately and using date of birth and nationality. The conservative bank policy raises 20 alerts on purpose: it chooses to have a person look at every namesake. That is a risk-appetite decision, made in configuration and logged, not hidden in code.
-
-### What the numbers do and don't show
-
-- **Same author.** I wrote the queries and the engine. One normalisation bug (dotted legal forms such as "L.L.C.") was found by the eval and fixed afterwards. Treat 100% recall as "no known gaps on cases I thought of", not as a benchmark.
-- **Synthetic and small.** Fictional names, a 36-entry list, 90 queries. Real lists hold tens of thousands of entries and real customer books have messier data.
-- **The 3 remaining false alerts are deliberate hard cases**: a similar name with the same date of birth (Carlos Mendez vs. Carlos Mendoza, Hassan vs. Hussain Rezaie, Zhang Wei vs. Li Wei Zhang). I would want a person to look at those, so I left the labels as "not the listed person" and counted them as false alerts rather than tuning them away.
+### One API call
+```bash
+curl -s -X POST localhost:8000/v1/screenings -H 'X-API-Key: demo-nordbank-anna' -H 'content-type: application/json' -d '{
+  "customer_ref": "C2", "name": "Samir Example", "dob": "1994-02-03", "dob_verified": true, "nationality": "SE"}'
+```
+The result has the same name similarity (100) as the listed Samir Example, but the state is `LIKELY_DIFFERENT_PERSON` because the verified date of birth clearly differs. Each source shows its status, and every candidate lists its evidence (E1…) and designations per authority (D1…).
 
 ## What it does
 
-```
-customer ──► normalise ──► candidate index ──► score each name part ──► DOB / nationality ──► client policy
-                                                  (match codes)                                    │
-                    ┌──────────────────────────────────────────────────────────────────────────────┘
-                    ▼
-     NO_MATCH (onboard)   POTENTIAL_MATCH (one reviewer)   STRONG_MATCH (two different reviewers)
-                                         │
-                       CLEAR → remembered for this customer + this list entry,
-                               re-raised automatically if either changes
-                                         │
-                 every step ──► hash-chained audit log (list version + policy version recorded)
-```
+| Area | What is built | Where |
+|---|---|---|
+| Lists | Adapters for the UN, EU FSF and OFAC SDN official XML files (hardened parser, size cap). Immutable snapshots per authority. A record that disappears without a removal notice quarantines the snapshot until a named person approves it. Daily CI job validates the adapters on the live files | `nexus/adapters/`, `nexus/sources.py`, `.github/workflows/real-lists.yml` |
+| Source health | Live providers vs local snapshots, a freshness policy per tenant, last-known-good only inside that policy | `nexus/sources.py` |
+| Matching | Transliteration-aware name matching with match codes (from the engine), then evidence per attribute, kept separate from the name score | `amlscreen/`, `nexus/evidence.py` |
+| Result | Three axes: job health, candidate state (`STRONG_MATCH_PENDING_REVIEW`, `POTENTIAL_MATCH`, `INSUFFICIENT_INFORMATION`, `LIKELY_DIFFERENT_PERSON`) and human decision | `nexus/domain.py` |
+| Review | Cases with named reviewers, written reasons, maker-checker on strong matches, escalation, dedupe | `nexus/cases.py` |
+| False positives | Suppression tied to the customer, the listing and the policy; expires; lapses on any change. Never a name whitelist | `nexus/screening.py` |
+| Monitoring | List additions trigger re-screening of monitored customers against the changed entries; delistings open review tasks and never close anything automatically | `nexus/monitoring.py` |
+| Replay | Re-run any past screening with its original snapshots and policy | `POST /v1/screenings/{id}/replay` |
+| Identifiers | Stored only as a per-tenant keyed hash plus a masked form; personnummer/samordningsnummer and LEI checksum checks; never fuzzy-matched | `nexus/identifiers.py` |
+| Assist | Evidence-cited case summary, abstains when evidence is thin or conflicting, validator rejects uncited or verdict sentences, injected text is quoted as data | `nexus/assist.py` |
+| Audit | Hash-chained audit per tenant; tampering detected | `nexus/audit.py`, `/ui/audit` |
+| Tenancy | API keys per user (hashed), roles (analyst, reviewer, MLRO, auditor, admin), every query tenant-scoped, foreign objects return 404 | `nexus/api.py`, `nexus/db.py` |
 
-| Capability | How |
-|---|---|
-| Sanctions, PEP and CTF lists in one schema | [`data/watchlist_v1.csv`](data/watchlist_v1.csv); clients choose which categories they screen |
-| Transliteration, reordering, initials, abbreviations, split/joined names, titles, legal forms | [`normalize.py`](amlscreen/normalize.py), [`phonetic.py`](amlscreen/phonetic.py), [`matcher.py`](amlscreen/matcher.py) |
-| A reason for every score | 20 match codes, see [docs/MATCH_CODES.md](docs/MATCH_CODES.md) |
-| Per-client thresholds and risk appetite | [`config/clients.json`](config/clients.json), versioned with every decision |
-| Manual review with four-eyes on strong matches | [`workflow.py`](amlscreen/workflow.py), rules in [docs/GOVERNANCE.md](docs/GOVERNANCE.md) |
-| Cleared false positives stay cleared, until data changes | fingerprint-based suppression |
-| Re-screening on list update, against the delta only | `python -m amlscreen rescreen --old-list ... --new-list ... --customers ...` |
-| Tamper-evident audit trail | `python -m amlscreen audit verify` |
+The original name-matching engine and its own CLI are documented in [docs/ENGINE_README.md](docs/ENGINE_README.md).
 
-Design decisions and trade-offs: [docs/DESIGN.md](docs/DESIGN.md).
+## Evidence
 
-## Try the full workflow
+- **Tests:** 95 tests (59 engine, 36 system, including the mandatory acceptance tests in [`tests/nexus/test_acceptance.py`](tests/nexus/test_acceptance.py)). CI runs them on Python 3.10 and 3.12, plus the core flow on PostgreSQL 16.
+- **Matching eval (synthetic, same author):** exact match 25% recall; whole-name fuzzy 96% recall with 24 false alerts; the engine 100% recall with 3 false alerts on the lender policy. See [eval/RESULTS.md](eval/RESULTS.md) and its caveats.
+- **Real lists:** see the latest [real-lists run](https://github.com/bharamprashant/aml-screening-engine/actions/workflows/real-lists.yml) for parse counts, self-retrieval and latency on the live UN, EU and OFAC files, and [docs/evidence/](docs/evidence/).
+- **Traceability:** requirement → control → code → test in [docs/compliance/traceability.csv](docs/compliance/traceability.csv). This is a register, not a compliance claim.
 
-```bash
-S="python -m amlscreen --state /tmp/demo2"
-$S batch --customers data/customers.csv                     # onboarding screen of 12 customers
-$S cases                                                    # the review queue
-$S decide C-0002 --action clear --reviewer anna --reason "Passport DOB 1994, UK national; listed person born 1971"
-$S decide C-0001 --action confirm --reviewer anna  --reason "Name, DOB and nationality all match S-001"
-$S decide C-0001 --action confirm --reviewer bilal --reason "Agree; identifiers match, onboarding refused"
-$S rescreen --old-list data/watchlist_v1.csv --new-list data/watchlist_v2.csv --customers data/customers.csv
-$S audit verify
-python -m amlscreen codes                                   # every match code explained
-```
+## What is not built
 
-## Tests
+PostgreSQL row-level security and migrations, OIDC/SSO, retention and deletion jobs, KYB/UBO ownership graph, adverse media, transaction monitoring, payment screening, goAML report drafts, the UK Sanctions List adapter, matching of names in non-Latin scripts (they are stored and shown, but not yet transliterated for matching), an LLM back end for Assist, and an independently written evaluation set. The roadmap is in [docs/MASTER_PROMPT.md](docs/MASTER_PROMPT.md) §2.2 and §11.
 
-```bash
-pip install pytest && python -m pytest -q      # 59 tests
-```
+## Documents
+[Master prompt v2](docs/MASTER_PROMPT.md) · [Decisions](docs/decisions/) · [Demo script](docs/DEMO_SCRIPT.md) · [Licence register](docs/sources/LICENCE_REGISTER.md) · [Research sources](docs/research/SOURCE_REGISTER.md) · [Engine design](docs/DESIGN.md) · [Match codes](docs/MATCH_CODES.md) · [Engine governance](docs/GOVERNANCE.md) · [Project state](PROJECT_STATE.md)
 
-The tests cover normalisation and matching rules, the review rules (reason required, four-eyes, no self-approval, disagreement escalates), suppression lapsing on data change, delta re-screening, audit tamper and deletion detection, and guard the headline eval numbers above.
-
-## Not built yet
-
-Converters and scheduled refresh for official lists (OFAC SDN, UN, EU), an independently written eval set with a threshold sweep, and optional LLM-drafted triage notes for analysts behind the same human gate. Adverse media and transaction monitoring are out of scope. Details in [docs/DESIGN.md](docs/DESIGN.md#not-built-yet-roadmap).
-
-## Data
-
-All names, dates and programmes in `data/` and `eval/` are invented for testing. Any resemblance to real people or companies is coincidental. Do not use this engine for real compliance decisions.
+## Data and use
+Customers and demo lists are fictional. Official lists belong to their authorities, are downloaded at run time and are not redistributed here. Do not use this for real compliance decisions or with real customer data without legal, privacy and security review.
 
 ## Licence
-
-MIT
+MIT (code only).
