@@ -21,7 +21,7 @@ jobs:
       NEXUS_TEST_PG_URL: postgresql+psycopg://nexus:nexus@localhost:5432/nexus
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: {python-version: "${{ matrix.python-version }}"}
       - run: pip install -r requirements-dev.txt
       - run: python -m pytest -q
