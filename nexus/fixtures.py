@@ -11,6 +11,7 @@ Scenario (docs/DEMO_SCRIPT.md):
 from __future__ import annotations
 
 import hashlib
+import os
 import secrets
 
 from sqlalchemy.orm import Session
@@ -100,7 +101,8 @@ def hash_key(raw: str) -> str:
 def create_tenant(s: Session, policy: TenantPolicy, name: str) -> Tenant:
     t = s.get(Tenant, policy.tenant_id)
     if t is None:
-        t = Tenant(id=policy.tenant_id, name=name, hmac_key_hex=secrets.token_hex(32), policy=policy.model_dump())
+        local_key = "" if os.environ.get("NEXUS_MASTER_KEY") else secrets.token_hex(32)
+        t = Tenant(id=policy.tenant_id, name=name, hmac_key_hex=local_key, policy=policy.model_dump())
         s.add(t)
     else:
         t.policy = policy.model_dump()
@@ -116,8 +118,16 @@ def create_key(s: Session, tenant_id: str, user: str, role: str, raw: str | None
     return raw
 
 
-def seed_demo(s: Session) -> dict[str, str]:
-    """Load the synthetic sources and two demo tenants. Returns demo API keys (demo only)."""
+def demo_mode() -> bool:
+    return os.environ.get("NEXUS_DEMO", "1") == "1"
+
+
+def seed_demo(s: Session, predictable_keys: bool | None = None) -> dict[str, str]:
+    """Load the synthetic sources and two fictional tenants. Returns their API keys.
+
+    Locally (NEXUS_DEMO=1) the keys are predictable (demo-<tenant>-<user>) so the demo is easy
+    to run. Hosted (NEXUS_DEMO=0) every key is random and returned once; nothing guessable exists."""
+    predictable_keys = demo_mode() if predictable_keys is None else predictable_keys
     sources.register_source(s, "UN", "snapshot")
     sources.register_source(s, "EU", "snapshot")
     sources.register_source(s, "MOCK-PEP", "live")
@@ -127,8 +137,8 @@ def seed_demo(s: Session) -> dict[str, str]:
     for tid, pol in DEMO_TENANTS.items():
         create_tenant(s, pol, tid.capitalize() + " (fictional)")
         for user, role in DEMO_USERS:
-            raw = f"demo-{tid}-{user}"          # predictable on purpose: DEMO ONLY, never in production
-            create_key(s, tid, user, role, raw)
+            raw = f"demo-{tid}-{user}" if predictable_keys else None   # predictable only in local demo mode
+            raw = create_key(s, tid, user, role, raw)
             keys[f"{tid}/{user} ({role})"] = raw
     audit.record(s, "system", "seed", "demo_seeded", {"tenants": list(DEMO_TENANTS)})
     return keys

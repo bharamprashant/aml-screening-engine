@@ -1,0 +1,52 @@
+"""HTTP hardening: security headers and a simple rate limit.
+
+* Headers: no framing, no MIME sniffing, strict referrer, a restrictive Content-Security-Policy
+  (the UI uses no external scripts), HSTS when served over HTTPS.
+* Rate limit: fixed window per API key (or client IP when no key), in memory, per process.
+  Enough for a single-instance prototype; a shared store (Redis) is needed when scaled out.
+* Request bodies are capped to stop oversized uploads (list uploads use the CLI instead).
+"""
+
+from __future__ import annotations
+
+import hashlib
+import os
+import time
+from collections import defaultdict
+
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+
+LIMIT = int(os.environ.get("NEXUS_RATE_LIMIT_PER_MIN", "120"))
+MAX_BODY = int(os.environ.get("NEXUS_MAX_BODY_BYTES", str(2 * 1024 * 1024)))
+CSP = ("default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' https://cdn.jsdelivr.net; "
+       "img-src 'self' data: https://fastapi.tiangolo.com; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
+
+
+def install_security(app: FastAPI) -> None:
+    windows: dict[str, list] = defaultdict(lambda: [0.0, 0])
+
+    @app.middleware("http")
+    async def guard(request: Request, call_next):
+        length = request.headers.get("content-length")
+        if length and length.isdigit() and int(length) > MAX_BODY:
+            return JSONResponse({"detail": "request too large"}, status_code=413)
+        who = request.headers.get("x-api-key") or request.cookies.get("nx_key") or \
+            (request.headers.get("x-forwarded-for", "").split(",")[0].strip() or (request.client.host if request.client else "?"))
+        bucket = hashlib.sha256(who.encode()).hexdigest()[:16]      # never keep raw keys in memory maps
+        now = time.monotonic()
+        w = windows[bucket]
+        if now - w[0] > 60:
+            w[0], w[1] = now, 0
+        w[1] += 1
+        if w[1] > LIMIT and request.url.path != "/health":
+            return JSONResponse({"detail": "rate limit exceeded"}, status_code=429, headers={"Retry-After": "60"})
+        resp = await call_next(request)
+        resp.headers["X-Content-Type-Options"] = "nosniff"
+        resp.headers["X-Frame-Options"] = "DENY"
+        resp.headers["Referrer-Policy"] = "no-referrer"
+        resp.headers["Content-Security-Policy"] = CSP
+        resp.headers["Cache-Control"] = "no-store"
+        if request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https":
+            resp.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+        return resp

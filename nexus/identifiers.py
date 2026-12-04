@@ -12,8 +12,24 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import os
 import re
 from datetime import date
+
+
+def tenant_key(tenant) -> bytes:
+    """Key for a tenant's identifier blind index.
+
+    Production: derived from NEXUS_MASTER_KEY (a server secret, never in the database), so a
+    stolen database alone cannot be used to test guessed identifiers. Local/demo: a per-tenant
+    random key stored with the tenant. Key rotation is an M2 item (re-index on rotation).
+    """
+    master = os.environ.get("NEXUS_MASTER_KEY")
+    if master:
+        return hmac.new(master.encode(), b"nexus-bidx-v1:" + tenant.id.encode(), hashlib.sha256).digest()
+    if not tenant.hmac_key_hex:
+        raise RuntimeError("NEXUS_MASTER_KEY is not set and this tenant has no local key")
+    return bytes.fromhex(tenant.hmac_key_hex)
 
 
 def normalise(id_type: str, issuer: str, value: str) -> str:

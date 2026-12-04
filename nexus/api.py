@@ -25,6 +25,7 @@ from .db import ApiKey, AuditEvent, Case, Customer, Screening, SnapshotRow, Tena
 from .domain import Candidate, ScreeningRequestIn, Snapshot
 from .i18n import t as translate
 from .policy import TenantPolicy
+from .security import install_security
 
 ROOT = Path(__file__).resolve().parent
 templates = Jinja2Templates(directory=str(ROOT / "templates"))
@@ -60,6 +61,7 @@ def create_app(database_url: str | None = None) -> FastAPI:
                   description="Explainable sanctions/PEP screening with review, audit and list-change handling. "
                               "Prototype on synthetic data plus official public lists; not certified, not production-ready.")
     app.state.Session = Session
+    install_security(app)
 
     @contextmanager
     def tx():
@@ -246,14 +248,15 @@ def create_app(database_url: str | None = None) -> FastAPI:
         return render(request, "login.html", lang, error=error, demo=os.environ.get("NEXUS_DEMO", "1") == "1")
 
     @app.post("/ui/login", include_in_schema=False)
-    def login(key: str = Form(...)):
+    def login(request: Request, key: str = Form(...)):
         with tx() as s:
             try:
                 auth(s, key)
             except HTTPException:
                 return RedirectResponse("/ui/login?error=1", status_code=303)
         r = RedirectResponse("/ui", status_code=303)
-        r.set_cookie("nx_key", key, httponly=True, samesite="strict")
+        https = request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https"
+        r.set_cookie("nx_key", key, httponly=True, samesite="strict", secure=https, max_age=8 * 3600)
         return r
 
     @app.get("/ui/logout", include_in_schema=False)

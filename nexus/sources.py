@@ -16,10 +16,10 @@ import hashlib
 from datetime import datetime, timezone
 
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, object_session
 
 from . import audit
-from .db import SnapshotRow, SourceHealthRow, dumps, utcnow
+from .db import RecordVersion, SnapshotRow, SourceHealthRow, dumps, utcnow
 from .domain import DesignationState, Snapshot, SourceRecord, SourceStatus, SourceView
 
 DROP_QUARANTINE_RATIO = 0.10
@@ -36,8 +36,54 @@ def latest_published(s: Session, authority: str) -> SnapshotRow | None:
                      .order_by(SnapshotRow.id.desc()).limit(1)).first()
 
 
+_RECORDS_CACHE: dict[int, list[SourceRecord]] = {}
+
+
 def records_of(row: SnapshotRow) -> list[SourceRecord]:
-    return [SourceRecord(**r) for r in row.payload["records"]]
+    """Records of a snapshot. Snapshots hold record-version IDs; legacy rows held records inline."""
+    if "records" in row.payload:
+        return [SourceRecord(**r) for r in row.payload["records"]]
+    key = row.id
+    if key in _RECORDS_CACHE and row.status == "PUBLISHED":
+        return _RECORDS_CACHE[key]
+    s = object_session(row)
+    ids = row.payload["record_ids"]
+    by_id = {}
+    for i in range(0, len(ids), 900):
+        for rv in s.scalars(select(RecordVersion).where(RecordVersion.id.in_(ids[i:i + 900]))).all():
+            by_id[rv.id] = rv.record
+    out = [SourceRecord(**by_id[i]) for i in ids]
+    if row.status == "PUBLISHED":
+        if len(_RECORDS_CACHE) > 32:
+            _RECORDS_CACHE.clear()
+        _RECORDS_CACHE[key] = out
+    return out
+
+
+def _record_hash(authority: str, rec: SourceRecord) -> str:
+    return hashlib.sha256((authority + "|" + dumps(rec.model_dump(mode="json"))).encode()).hexdigest()
+
+
+def _store_records(s: Session, authority: str, recs: list[SourceRecord], snapshot_id: int | None) -> list[int]:
+    hashes = [_record_hash(authority, r) for r in recs]
+    have: dict[str, int] = {}
+    uniq = list(set(hashes))
+    for i in range(0, len(uniq), 900):
+        for rv in s.execute(select(RecordVersion.id, RecordVersion.content_hash).where(
+                RecordVersion.authority == authority, RecordVersion.content_hash.in_(uniq[i:i + 900]))).all():
+            have[rv.content_hash] = rv.id
+    for r, h in zip(recs, hashes):
+        if h not in have:
+            rv = RecordVersion(authority=authority, source_ref=r.source_ref, content_hash=h,
+                               record=r.model_dump(mode="json"), first_snapshot_id=snapshot_id)
+            s.add(rv)
+            s.flush()
+            have[h] = rv.id
+    return [have[h] for h in hashes]
+
+
+def content_checksum(authority: str, recs) -> str:
+    return hashlib.sha256("".join(sorted(_record_hash(authority, r) for r in recs)).encode()).hexdigest()
 
 
 def register_source(s: Session, authority: str, kind: str = "snapshot") -> SourceHealthRow:
@@ -65,8 +111,8 @@ def mark_checked(s: Session, authority: str, at: datetime | None = None) -> None
 def ingest(s: Session, snap: Snapshot, actor: str = "ingestor", fetched_at: datetime | None = None,
            kind: str = "snapshot") -> dict:
     health = register_source(s, snap.authority, kind)
-    canonical = dumps(snap.model_dump(mode="json"))
-    checksum = hashlib.sha256(canonical.encode()).hexdigest()
+    checksum = content_checksum(snap.authority, snap.records) + ":" + hashlib.sha256(dumps(snap.removals).encode()).hexdigest()[:8]
+    checksum = hashlib.sha256(checksum.encode()).hexdigest()
     existing = s.scalars(select(SnapshotRow).where(SnapshotRow.authority == snap.authority,
                                                    SnapshotRow.version == snap.version)).first()
     if existing:  # idempotent re-delivery
@@ -100,14 +146,24 @@ def ingest(s: Session, snap: Snapshot, actor: str = "ingestor", fetched_at: date
         reasons.append(f"record count fell from {len(prev_records)} to {len(snap.records)} "
                        f"({len(removal_refs)} explained by removal notices, {unexplained} unexplained)")
 
+    # Nothing changed since the last published version: record the successful check only.
+    if not reasons and prev is not None and content_checksum(snap.authority, new_records.values()) == \
+            content_checksum(snap.authority, prev_records.values()):
+        health.last_success_at = fetched_at or utcnow()
+        audit.record(s, "system", actor, "snapshot_unchanged", {"authority": snap.authority, "version": snap.version,
+                                                               "current_snapshot_id": prev.id})
+        return {"status": "UNCHANGED", "snapshot_id": prev.id, "duplicate": False, "note": "no change since last version",
+                "added": [], "changed": [], "delisted": []}
+
     status = "QUARANTINED" if reasons else "PUBLISHED"
-    payload = snap.model_dump(mode="json")
-    payload["records"] = [r.model_dump(mode="json") for r in new_records.values()]
+    payload = {"authority": snap.authority, "version": snap.version, "published_at": snap.published_at,
+               "licence": snap.licence, "removals": snap.removals, "record_ids": []}
     row = SnapshotRow(authority=snap.authority, version=snap.version, published_at=snap.published_at,
                       status=status, checksum=checksum, record_count=len(new_records), payload=payload,
                       note="; ".join(reasons))
     s.add(row)
     s.flush()
+    row.payload = {**payload, "record_ids": _store_records(s, snap.authority, list(new_records.values()), row.id)}
 
     added, changed, delisted = [], [], []
     if status == "PUBLISHED":
@@ -170,16 +226,16 @@ def approve_quarantined(s: Session, snapshot_id: int, actor: str, reason: str) -
         raise ValueError("no quarantined snapshot with that id")
     prev = latest_published(s, row.authority)
     prev_records = {r.source_ref: r for r in records_of(prev)} if prev else {}
-    payload = dict(row.payload)
-    new_records = {r["source_ref"]: r for r in payload["records"]}
+    new_records = {r.source_ref: r.model_dump(mode="json") for r in records_of(row)}
     missing = sorted(set(prev_records) - set(new_records))
     for ref in missing:
         tomb = prev_records[ref].model_copy(update={
             "status": DesignationState.DELISTED, "delisted_on": (row.published_at or "")[:10] or None,
             "evidence_url": f"approved delisting by {actor}: {reason}"})
         new_records[ref] = tomb.model_dump(mode="json")
-    payload["records"] = list(new_records.values())
-    row.payload, row.status, row.record_count = payload, "PUBLISHED", len(new_records)
+    ids = _store_records(s, row.authority, [SourceRecord(**r) for r in new_records.values()], row.id)
+    row.payload = {**{k: v for k, v in row.payload.items() if k != "records"}, "record_ids": ids}
+    row.status, row.record_count = "PUBLISHED", len(new_records)
     row.note = (row.note + f" | approved by {actor}: {reason}").strip(" |")
     register_source(s, row.authority).last_success_at = utcnow()
     added = [r["entity_ref"] for ref, r in new_records.items() if ref not in prev_records]

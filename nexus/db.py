@@ -56,6 +56,19 @@ class SnapshotRow(Base):
     __table_args__ = (UniqueConstraint("authority", "version"),)
 
 
+class RecordVersion(Base):
+    """One version of one listing, stored once. Snapshots point at record versions, so a
+    daily download that changes ten entries adds ten rows, not a full copy of the list."""
+    __tablename__ = "record_versions"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    authority: Mapped[str] = mapped_column(String(32), index=True)
+    source_ref: Mapped[str] = mapped_column(String(128), index=True)
+    content_hash: Mapped[str] = mapped_column(String(64))
+    record: Mapped[dict] = mapped_column(JSON)
+    first_snapshot_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    __table_args__ = (UniqueConstraint("authority", "content_hash"),)
+
+
 class SourceHealthRow(Base):
     __tablename__ = "source_health"
     authority: Mapped[str] = mapped_column(String(32), primary_key=True)

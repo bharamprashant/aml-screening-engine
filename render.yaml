@@ -1,0 +1,23 @@
+# Render Blueprint: one free web service in Frankfurt. Secrets are entered in the Render
+# dashboard (sync: false), never stored here. See docs/DEPLOYMENT.md.
+services:
+  - type: web
+    name: aml-nexus
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m nexus serve --host 0.0.0.0
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: NEXUS_DEMO
+        value: "0"
+      - key: FORWARDED_ALLOW_IPS
+        value: "*"
+      - key: NEXUS_DATABASE_URL
+        sync: false
+      - key: NEXUS_MASTER_KEY
+        sync: false

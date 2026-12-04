@@ -259,3 +259,20 @@ def test_input_validation(api):
     assert bad.status_code == 422
     bad = api.post("/v1/screenings", json={"customer_ref": "x", "name": "A", "nationality": "Sweden"}, headers=H(ANNA))
     assert bad.status_code == 422
+
+
+# Storage: incremental, so a free 1 GB database lasts
+def test_unchanged_download_adds_no_snapshot_and_changes_store_only_the_delta(db):
+    from sqlalchemy import func
+    from nexus.db import RecordVersion
+    from nexus.fixtures import eu_v1
+    with db.begin() as s:
+        before_rows = s.scalar(select(func.count()).select_from(SnapshotRow))
+        before_recs = s.scalar(select(func.count()).select_from(RecordVersion))
+        again = eu_v1().model_copy(update={"version": "SYN-2026-11-02", "published_at": "2026-11-02T00:00:00Z"})
+        res = sources.ingest(s, again, actor="t")
+        assert res["status"] == "UNCHANGED"
+        assert s.scalar(select(func.count()).select_from(SnapshotRow)) == before_rows
+        res = sources.ingest(s, eu_v2_delisting(), actor="t")
+        assert res["status"] == "PUBLISHED"
+        assert s.scalar(select(func.count()).select_from(RecordVersion)) == before_recs + 1   # only the tombstone

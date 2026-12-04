@@ -16,3 +16,5 @@ R14,Customer records retained per legal basis; deletion propagates,AML Act ch 5 
 R15,Transaction monitoring and duplicate-event handling,AML Act; AMLR,law,—,—,—,—,PLANNED (M3)
 R16,Draft STR/SAR export marked demo; no live filing,AML Act ch 4 (reporting; to verify); goAML,law,—,—,—,—,PLANNED (M3)
 R17,Real list adapters parse official files correctly,design,design,Adapters + daily validation on live files,nexus/adapters/*,test_*_adapter_on_sample; real-lists workflow,docs/evidence (CI artifact),built
+R18,Keys for identifier protection kept outside the database,GDPR Art 32,law,HMAC key derived from NEXUS_MASTER_KEY,nexus/identifiers.py tenant_key(),test_master_key_keeps_identifier_key_out_of_database,CI logs,built
+R19,Abuse resistance on the API,GDPR Art 32; DORA Art 9,law,Rate limit; size cap; security headers,nexus/security.py,test_rate_limit; test_security_headers,CI logs,built

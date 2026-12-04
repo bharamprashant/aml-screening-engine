@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0, 4 Dec 2026: hosting readiness
+- Incremental list storage: record versions stored once, unchanged downloads add no snapshot.
+- Non-Latin names transliterated for matching (anyascii); found by the real-lists job (EU self-retrieval 72.5%).
+- Security: identifier key from NEXUS_MASTER_KEY, no guessable keys when NEXUS_DEMO=0, security headers, rate limit, body cap, secure cookies, pip-audit, CodeQL, Dependabot, SECURITY.md.
+- Free hosting: render.yaml (Render, Frankfurt), Neon Postgres (EU), daily `lists-update` job; docs/DEPLOYMENT.md.
+
 ## 0.2.0, 4 Dec 2026: AML Nexus M1 slice
 - New `nexus/` system on top of the engine: per-authority designations, immutable snapshots with quarantine and named approval, source health (live vs snapshot, freshness, last-known-good), three result axes, evidence features, maker-checker cases, scoped expiring suppressions, list-change monitoring, replay, blind-indexed identifiers, hash-chained audit, Assist summaries.
 - REST API (`/v1`, OpenAPI at `/docs`) and sv/en analyst UI; tenants, API keys, roles.

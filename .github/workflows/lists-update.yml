@@ -1,0 +1,42 @@
+name: lists-update
+# Daily: download the official UN, EU and OFAC lists into the HOSTED database, store only what
+# changed, and re-screen affected monitored customers. Needs repository secrets
+# NEXUS_DATABASE_URL and NEXUS_MASTER_KEY (see docs/DEPLOYMENT.md). Does nothing until they exist.
+on:
+  schedule:
+    - cron: "23 4 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: lists-update
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NEXUS_DATABASE_URL: ${{ secrets.NEXUS_DATABASE_URL }}
+      NEXUS_MASTER_KEY: ${{ secrets.NEXUS_MASTER_KEY }}
+      NEXUS_DEMO: "0"
+    steps:
+      - name: Check secrets are configured
+        id: cfg
+        run: |
+          if [ -z "$NEXUS_DATABASE_URL" ] || [ -z "$NEXUS_MASTER_KEY" ]; then
+            echo "Secrets not configured yet; skipping." && echo "ready=false" >> "$GITHUB_OUTPUT"
+          else echo "ready=true" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v4
+        if: steps.cfg.outputs.ready == 'true'
+      - uses: actions/setup-python@v5
+        if: steps.cfg.outputs.ready == 'true'
+        with: {python-version: "3.12"}
+      - if: steps.cfg.outputs.ready == 'true'
+        run: pip install -r requirements.txt
+      - name: Update lists (counts only in the log; no personal data, no secrets)
+        if: steps.cfg.outputs.ready == 'true'
+        run: |
+          python -m nexus init
+          status=0
+          for a in UN EU OFAC; do echo "== $a"; python -m nexus lists fetch $a || status=1; done
+          exit $status

@@ -70,7 +70,9 @@ def main(argv=None) -> int:
     f = lsub.add_parser("fetch"); f.add_argument("authority", choices=list(ADAPTERS))
     i = lsub.add_parser("import"); i.add_argument("authority", choices=list(ADAPTERS)); i.add_argument("file")
     a = lsub.add_parser("approve"); a.add_argument("snapshot_id", type=int); a.add_argument("--reason", required=True)
-    sv = sub.add_parser("serve"); sv.add_argument("--port", type=int, default=8000); sv.add_argument("--host", default="127.0.0.1")
+    import os
+    sv = sub.add_parser("serve"); sv.add_argument("--port", type=int, default=int(os.environ.get("PORT", "8000")))
+    sv.add_argument("--host", default=os.environ.get("NEXUS_HOST", "127.0.0.1"))
     args = ap.parse_args(argv)
 
     S = make_sessionmaker(make_engine())
@@ -79,7 +81,9 @@ def main(argv=None) -> int:
     elif args.cmd == "seed-demo":
         with S.begin() as s:
             keys = seed_demo(s)
-        print("Demo data loaded (fictional). DEMO keys, never use in production:")
+        from .fixtures import demo_mode
+        print("Demo data loaded (fictional tenants)." + (" Predictable LOCAL DEMO keys:" if demo_mode() else
+              " Random keys, shown ONCE. Store them in a password manager; they cannot be recovered:"))
         for who, key in keys.items():
             print(f"  {who:28} {key}")
     elif args.cmd == "tenant":
@@ -110,7 +114,8 @@ def main(argv=None) -> int:
             print(json.dumps({k: (v if not isinstance(v, (list, dict)) else len(v)) for k, v in res.items()}))
     elif args.cmd == "serve":
         import uvicorn
-        uvicorn.run("nexus.api:create_app", factory=True, host=args.host, port=args.port)
+        uvicorn.run("nexus.api:create_app", factory=True, host=args.host, port=args.port,
+                    proxy_headers=True, forwarded_allow_ips=os.environ.get("FORWARDED_ALLOW_IPS", "127.0.0.1"))
     return 0
 
 

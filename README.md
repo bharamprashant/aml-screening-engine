@@ -30,7 +30,7 @@ Load the **real** official lists (needs internet; files are downloaded, never co
 make lists            # UN, EU FSF, OFAC SDN → parsed, versioned, published or quarantined
 ```
 
-With PostgreSQL in Docker instead of SQLite: `make up`.
+With PostgreSQL in Docker instead of SQLite: `make up`. Hosting on free services (Neon + Render + GitHub Actions): [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Security: [SECURITY.md](SECURITY.md).
 
 ### One API call
 ```bash
@@ -60,7 +60,7 @@ The original name-matching engine and its own CLI are documented in [docs/ENGINE
 
 ## Evidence
 
-- **Tests:** 95 tests (59 engine, 36 system, including the mandatory acceptance tests in [`tests/nexus/test_acceptance.py`](tests/nexus/test_acceptance.py)). CI runs them on Python 3.10 and 3.12, plus the core flow on PostgreSQL 16.
+- **Tests:** 98 tests (59 engine, 39 system, including the mandatory acceptance tests in [`tests/nexus/test_acceptance.py`](tests/nexus/test_acceptance.py)). CI runs them on Python 3.10 and 3.12, plus the core flow on PostgreSQL 16.
 - **Matching eval (synthetic, same author):** exact match 25% recall; whole-name fuzzy 96% recall with 24 false alerts; the engine 100% recall with 3 false alerts on the lender policy. See [eval/RESULTS.md](eval/RESULTS.md) and its caveats.
 - **Real lists:** see the latest [real-lists run](https://github.com/bharamprashant/aml-screening-engine/actions/workflows/real-lists.yml) for parse counts, self-retrieval and latency on the live UN, EU and OFAC files, and [docs/evidence/](docs/evidence/).
 - **Traceability:** requirement → control → code → test in [docs/compliance/traceability.csv](docs/compliance/traceability.csv). This is a register, not a compliance claim.

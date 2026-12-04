@@ -24,7 +24,7 @@ from . import audit, sources
 from .db import Case, Customer, Screening, SnapshotRow, Suppression, Tenant, dumps, scoped, utcnow
 from .domain import (CandidateState, JobHealth, Outcome, ScreeningRequestIn, SourceRecord, SourceStatus)
 from .evidence import ENGINE_VERSION, evaluate
-from .identifiers import blind_index, mask, validate
+from .identifiers import blind_index, mask, tenant_key, validate
 from .policy import TenantPolicy
 
 USABLE = {SourceStatus.OK, SourceStatus.OK_LAST_KNOWN_GOOD, SourceStatus.DATA_STALE}
@@ -77,7 +77,7 @@ def _index_for(rows: list[SnapshotRow]) -> _Index:
 # ---------- customers ----------
 
 def upsert_customer(s: Session, tenant: Tenant, req: ScreeningRequestIn) -> Customer:
-    key = bytes.fromhex(tenant.hmac_key_hex)
+    key = tenant_key(tenant)
     ids = []
     for i in req.identifiers:
         valid, kind = validate(i.type, i.issuer, i.value)
@@ -108,7 +108,7 @@ def run(s: Session, tenant: Tenant, customer: Customer, *, trigger: str, actor: 
         snapshot_ids: dict[str, int] | None = None, only_entities: set[str] | None = None,
         idempotency_key: str | None = None, persist: bool = True, open_case: bool = True) -> Screening:
     policy = policy or TenantPolicy(**tenant.policy)
-    key = bytes.fromhex(tenant.hmac_key_hex)
+    key = tenant_key(tenant)
 
     # 1. Sources: health per required authority (or the exact snapshots, when replaying).
     views, rows = [], []
