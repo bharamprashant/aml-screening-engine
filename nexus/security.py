@@ -45,7 +45,9 @@ def install_security(app: FastAPI) -> None:
         resp.headers["X-Content-Type-Options"] = "nosniff"
         resp.headers["X-Frame-Options"] = "DENY"
         resp.headers["Referrer-Policy"] = "no-referrer"
-        resp.headers["Content-Security-Policy"] = CSP
+        # The OpenAPI pages (/docs, /redoc) need an inline bootstrap script; everything else gets the strict policy.
+        resp.headers["Content-Security-Policy"] = (CSP.replace("script-src 'self'", "script-src 'self' 'unsafe-inline'")
+                                                   if request.url.path in ("/docs", "/redoc") else CSP)
         resp.headers["Cache-Control"] = "no-store"
         if request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https":
             resp.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"

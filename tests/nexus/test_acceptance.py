@@ -116,14 +116,14 @@ def test_verified_delisting_changes_only_that_authority_and_opens_review(api):
     r = api.post("/v1/admin/snapshots", json=eu_v2_delisting().model_dump(mode="json"), headers=H(ADMIN))
     body = r.json()
     assert body["status"] == "PUBLISHED" and body["delisted"] == ["SYN:samir-example"]
-    assert body["monitoring"]["list_change_tasks"], "a LIST_CHANGE review task must be opened"
+    # The customer's case is still open, so the change is added to it as a note (no duplicate task).
+    open_case = api.get(f"/v1/cases/{first['case_id']}", headers=H(ANNA)).json()
+    assert "EU changed the designation" in open_case["note"] and "UN: ACTIVE" in open_case["note"]
+    assert open_case["status"] == "OPEN"                    # nothing closed or released automatically
     again = screen(api, {**SAMIR_VERIFIED})
     des = {d["authority"]: d for d in cand(again)["designations"]}
     assert des["EU"]["status"] == "DELISTED" and des["EU"]["applicable"] is False
     assert des["UN"]["status"] == "ACTIVE" and des["UN"]["applicable"] is True   # other authority stays visible
-    task = next(c for c in api.get("/v1/cases", headers=H(ANNA)).json() if c["kind"] == "LIST_CHANGE")
-    assert task["status"] == "OPEN"                         # nothing closed or released automatically
-    assert first["case_id"]
 
 
 # AT-10
@@ -291,3 +291,34 @@ def test_record_cache_never_mixes_databases(tmp_path):
             out.append({r.source_ref for r in sources.records_of(s.get(SnapshotRow, res["snapshot_id"]))})
     assert out[0] == {r.source_ref for r in un_v1().records}
     assert out[1] == {r.source_ref for r in eu_v1().records}
+
+
+def test_delisting_tasks_only_where_the_bank_treats_the_customer_as_a_match(api):
+    """Found while running the demo: a cleared false positive must not get a LIST_CHANGE task,
+    and its suppression must survive a status-only change (the customer is still someone else)."""
+    other = screen(api, SAMIR_OTHER)
+    api.post(f"/v1/cases/{other['case_id']}/decisions", headers=H(ANNA), json={
+        "entity_ref": "SYN:samir-example", "action": "FALSE_POSITIVE", "reason": "Verified DOB 1994 vs listed 1979"})
+    hit = screen(api, SAMIR_VERIFIED)
+    url = f"/v1/cases/{hit['case_id']}/decisions"
+    ok = {"entity_ref": "SYN:samir-example", "action": "CONFIRMED_MATCH", "reason": "Passport and DOB match the listing"}
+    api.post(url, json=ok, headers=H(ANNA)); api.post(url, json=ok, headers=H(BILAL))
+    body = api.post("/v1/admin/snapshots", json=eu_v2_delisting().model_dump(mode="json"), headers=H(ADMIN)).json()
+    assert len(body["monitoring"]["list_change_tasks"]) == 1                  # only the confirmed customer
+    again = screen(api, SAMIR_OTHER)
+    assert again["outcome"] == "NO_MATCH_FOUND" and cand(again)["suppressed_by"]
+
+
+def test_api_docs_page_allowed_inline_bootstrap_but_ui_stays_strict(api):
+    assert "'unsafe-inline'" in api.get("/docs").headers["Content-Security-Policy"].split("script-src")[1].split(";")[0]
+    assert "'unsafe-inline'" not in api.get("/ui/login").headers["Content-Security-Policy"].split("script-src")[1].split(";")[0]
+
+
+def test_rescreening_a_confirmed_match_links_to_the_existing_case(api):
+    hit = screen(api, SAMIR_VERIFIED)
+    url = f"/v1/cases/{hit['case_id']}/decisions"
+    ok = {"entity_ref": "SYN:samir-example", "action": "CONFIRMED_MATCH", "reason": "Passport and DOB match the listing"}
+    api.post(url, json=ok, headers=H(ANNA)); api.post(url, json=ok, headers=H(BILAL))
+    again = screen(api, SAMIR_VERIFIED)
+    assert again["outcome"] == "ALERT" and again["case_id"] == hit["case_id"]
+    assert len(api.get("/v1/cases", headers=H(ANNA)).json()) == 1

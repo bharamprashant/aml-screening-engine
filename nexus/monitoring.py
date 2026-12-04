@@ -42,19 +42,23 @@ def on_list_change(s: Session, change: dict, authority: str, actor: str = "monit
 
 
 def _delisting_tasks(s, tenant, cust, delisted, authority, actor, policy) -> list[str]:
-    related = set()
+    """A delisting matters where the bank treats the customer as a match (confirmed or escalated):
+    open a LIST_CHANGE review task. Where a case is still open, add a note to it instead of a second
+    task. Where the candidate was cleared as a different person, nothing changes."""
+    confirmed, open_cases = set(), {}
     for c in s.scalars(scoped(Case, tenant.id)).all():
         scr = s.get(Screening, c.screening_id)
-        if scr and scr.customer_id == cust.id:
-            related |= {i["entity_ref"] for i in c.items} & delisted
-    for sup in s.scalars(scoped(Suppression, tenant.id).where(Suppression.customer_id == cust.id,
-                                                             Suppression.invalidated_at.is_(None))).all():
-        if sup.entity_ref in delisted:
-            related.add(sup.entity_ref)
+        if not scr or scr.customer_id != cust.id:
+            continue
+        for i in c.items:
+            if i["entity_ref"] not in delisted:
+                continue
+            if i["final"] in ("CONFIRMED_MATCH", "ESCALATED"):
+                confirmed.add(i["entity_ref"])
+            elif i["final"] is None and c.status in ("OPEN", "PENDING_SECOND_REVIEW"):
+                open_cases[c.id] = c
     tasks = []
-    for ent in sorted(related):
-        scr = run(s, tenant, cust, trigger="list_change", actor=actor, only_entities={ent}, open_case=False)
-        cands = [c for c in _candidates(scr) if c.entity_ref == ent]
+    for ent in sorted(delisted & (confirmed | {i["entity_ref"] for c in open_cases.values() for i in c.items})):
         status = []
         for a in policy.authorities():
             row = latest_published(s, a)
@@ -64,9 +68,15 @@ def _delisting_tasks(s, tenant, cust, delisted, authority, actor, policy) -> lis
         note = (f"{authority} changed the designation of {ent}. Current status per authority: "
                 + (", ".join(status) or "none") + ". Review whether earlier decisions and any restrictions still apply; "
                 "nothing has been released or closed automatically.")
-        if cands:
-            case = open_case_for(s, tenant, scr, cands, actor, policy, kind="LIST_CHANGE", note=note)
-            tasks.append(case.id)
+        if ent in confirmed:
+            scr = run(s, tenant, cust, trigger="list_change", actor=actor, only_entities={ent}, open_case=False)
+            cands = [c for c in _candidates(scr) if c.entity_ref == ent]
+            if cands:
+                tasks.append(open_case_for(s, tenant, scr, cands, actor, policy, kind="LIST_CHANGE", note=note).id)
+        for c in open_cases.values():
+            if any(i["entity_ref"] == ent for i in c.items):
+                c.note = (c.note + "\n" if c.note else "") + note
+                audit.record(s, tenant.id, actor, "case_note_added", {"case_id": c.id, "entity_ref": ent, "reason": "list_change"})
     return tasks
 
 

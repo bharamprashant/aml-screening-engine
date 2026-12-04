@@ -97,7 +97,13 @@ def upsert_customer(s: Session, tenant: Tenant, req: ScreeningRequestIn) -> Cust
 
 
 def designation_fp(tagged: list[tuple[str, SourceRecord]]) -> str:
-    blob = dumps(sorted([a, r.model_dump(mode="json")] for a, r in tagged))
+    """Fingerprint of the listed person's IDENTITY data (names, dates of birth, nationalities,
+    identifiers). A false-positive decision rests on identity evidence, so a change there
+    re-opens the question. A status change (e.g. one authority delisting) does not: the
+    customer is still a different person."""
+    blob = dumps(sorted({dumps([n.full for n in r.names]) + dumps([d.value for d in r.dobs])
+                         + dumps(sorted(r.nationalities)) + dumps([i.model_dump() for i in r.identifiers])
+                         for _, r in tagged}))
     return hashlib.sha256(blob.encode()).hexdigest()[:32]
 
 
@@ -217,11 +223,17 @@ def open_case_for(s: Session, tenant: Tenant, scr: Screening, cands, actor: str,
                   kind: str = "SCREENING_ALERT", note: str = "") -> Case:
     # Dedupe: an open case for the same customer and the same entities is reused.
     ents = sorted(c.entity_ref for c in cands)
-    for existing in s.scalars(scoped(Case, tenant.id).where(Case.status.in_(["OPEN", "PENDING_SECOND_REVIEW"]))).all():
+    for existing in s.scalars(scoped(Case, tenant.id).where(
+            Case.status.in_(["OPEN", "PENDING_SECOND_REVIEW", "ESCALATED", "CLOSED"]))).all():
         prev = s.get(Screening, existing.screening_id)
-        if prev and prev.customer_id == scr.customer_id and sorted(i["entity_ref"] for i in existing.items) == ents \
-                and existing.kind == kind:
-            audit.record(s, tenant.id, actor, "case_deduplicated", {"case_id": existing.id, "screening_id": scr.id})
+        if not (prev and prev.customer_id == scr.customer_id and existing.kind == kind
+                and sorted(i["entity_ref"] for i in existing.items) == ents):
+            continue
+        known_match = existing.status == "CLOSED" and all(i["final"] == "CONFIRMED_MATCH" for i in existing.items)
+        if existing.status != "CLOSED" or known_match:
+            # Open case: reuse it. Confirmed match: already known; point to that case instead of re-alerting.
+            audit.record(s, tenant.id, actor, "case_deduplicated", {"case_id": existing.id, "screening_id": scr.id,
+                                                                    "reason": "known_match" if known_match else "open_case"})
             return existing
     case = Case(id=next_case_id(s, tenant.id), tenant_id=tenant.id, screening_id=scr.id, kind=kind, status="OPEN",
                 items=[{"entity_ref": c.entity_ref, "state": c.state.value,
