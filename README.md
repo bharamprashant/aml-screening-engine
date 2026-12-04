@@ -60,9 +60,9 @@ The original name-matching engine and its own CLI are documented in [docs/ENGINE
 
 ## Evidence
 
-- **Tests:** 98 tests (59 engine, 39 system, including the mandatory acceptance tests in [`tests/nexus/test_acceptance.py`](tests/nexus/test_acceptance.py)). CI runs them on Python 3.10 and 3.12, plus the core flow on PostgreSQL 16.
+- **Tests:** 99 tests (59 engine, 40 system, including the mandatory acceptance tests in [`tests/nexus/test_acceptance.py`](tests/nexus/test_acceptance.py)). CI runs them on Python 3.10 and 3.12, plus the core flow on PostgreSQL 16.
 - **Matching eval (synthetic, same author):** exact match 25% recall; whole-name fuzzy 96% recall with 24 false alerts; the engine 100% recall with 3 false alerts on the lender policy. See [eval/RESULTS.md](eval/RESULTS.md) and its caveats.
-- **Real lists:** see the latest [real-lists run](https://github.com/bharamprashant/aml-screening-engine/actions/workflows/real-lists.yml) for parse counts, self-retrieval and latency on the live UN, EU and OFAC files, and [docs/evidence/](docs/evidence/).
+- **Real lists (4 Dec 2026):** UN 1,008, EU 6,303 and OFAC 17,718 records parsed; screening 200 sampled listed persons by name found the right record 200/200 on each list (median 88–255 ms). This checks parsing and retrieval on real data, not accuracy on misspelled names or false-positive rates ([details](docs/evidence/real-lists-2026-12-04.md)). See the latest [real-lists run](https://github.com/bharamprashant/aml-screening-engine/actions/workflows/real-lists.yml) for parse counts, self-retrieval and latency on the live UN, EU and OFAC files, and [docs/evidence/](docs/evidence/).
 - **Traceability:** requirement → control → code → test in [docs/compliance/traceability.csv](docs/compliance/traceability.csv). This is a register, not a compliance claim.
 
 ## What is not built
