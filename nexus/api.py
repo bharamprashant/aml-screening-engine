@@ -21,7 +21,7 @@ from sqlalchemy import select
 
 import threading
 
-from . import audit, cases as cases_mod, fraud, fraud_demo, fraud_store, monitoring, public, screening, sources
+from . import registry, audit, cases as cases_mod, fraud, fraud_demo, fraud_store, monitoring, public, screening, sources
 from .assist import summarise
 from .db import ApiKey, AuditEvent, Case, Customer, Screening, SnapshotRow, Tenant, make_engine, make_sessionmaker, scoped
 from .domain import Candidate, ScreeningRequestIn, Snapshot
@@ -350,6 +350,17 @@ def create_app(database_url: str | None = None) -> FastAPI:
             need(ctx, "analyst", "reviewer", "mlro", "admin")
             return fraud_store.assess_and_store(s, ctx.tenant, ctx.user, req.model_dump(exclude={"sanctions_outcome"}),
                                                 sanctions_outcome=req.sanctions_outcome)
+
+    @app.get("/v1/companies/{country}/{company_no}", tags=["company lookup"])
+    def company_lookup(country: str, company_no: str, x_api_key: str | None = Header(None)):
+        """Open-register lookup (NO Brreg, FI PRH). Feeds the company-age signal in Fraud Hunter."""
+        with tx() as s:
+            ctx = auth(s, x_api_key)
+            need(ctx, "analyst", "reviewer", "mlro", "admin")
+        try:
+            return registry.lookup(country, company_no)
+        except registry.RegistryError as e:
+            raise HTTPException(422 if "invalid" in str(e) or "supported" in str(e) else 502, str(e))
 
     @app.post("/v1/fraud/applications/{ref}/outcome", tags=["fraud hunter"])
     def fraud_outcome(ref: str, body: FraudOutcomeIn, x_api_key: str | None = Header(None)):
