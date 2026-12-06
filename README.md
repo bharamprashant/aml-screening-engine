@@ -1,5 +1,7 @@
 # AML Nexus
 
+**Live demo: https://aml-nexus.onrender.com** (free tier; first load can take ~50 s)
+
 [![CI](https://github.com/bharamprashant/aml-screening-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/bharamprashant/aml-screening-engine/actions/workflows/ci.yml)
 [![real-lists](https://github.com/bharamprashant/aml-screening-engine/actions/workflows/real-lists.yml/badge.svg)](https://github.com/bharamprashant/aml-screening-engine/actions/workflows/real-lists.yml)
 

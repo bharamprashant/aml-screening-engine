@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.1, 6 Dec 2026: live deployment
+- Live at https://aml-nexus.onrender.com (Render free + Neon free).
+- `postgres://` / `postgresql://` URLs accepted and TLS required for remote Postgres.
+- List import batched (was one DB round trip per record; minutes against Neon).
+
 ## 0.4.0, 4 Dec 2026: public access
 - Landing page; public "Try it" page and `POST /v1/sandbox/screenings` (no key, stores nothing, 10/min per client, identifiers refused).
 - Public playground tenant with published analyst/reviewer/auditor keys, reset nightly (`python -m nexus playground-reset`, run by `lists-update`).
