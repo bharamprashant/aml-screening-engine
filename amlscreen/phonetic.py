@@ -11,6 +11,8 @@ It is a simple, explainable rule set, not a full Double Metaphone.
 
 from __future__ import annotations
 
+from functools import lru_cache
+
 import re
 
 # Applied in order. Multi-letter groups first.
@@ -27,6 +29,7 @@ _VOWELS = set("aeiou")
 _VOWEL_CLASS = {"a": "A", "e": "E", "i": "E", "o": "O", "u": "O"}
 
 
+@lru_cache(maxsize=100000)
 def translit_key(token: str) -> str:
     if not token:
         return ""
@@ -64,6 +67,7 @@ _CONS_REWRITES = [("dzh", "j"), ("zh", "j"), ("dj", "j"), ("kh", "h"), ("gh", "g
                   ("q", "k"), ("w", "v"), ("c", "k"), ("z", "s")]
 
 
+@lru_cache(maxsize=100000)
 def cons_key(token: str, loose: bool = False) -> str:
     """Consonant skeleton. With loose=True also ignores v/w (Arabic waw is a vowel or a consonant) and 'h'
     after a vowel at the end (Allah, Hezbollah): used only when one side is written without vowels."""
@@ -79,10 +83,12 @@ def cons_key(token: str, loose: bool = False) -> str:
     return t
 
 
+@lru_cache(maxsize=100000)
 def has_vowel(token: str) -> bool:
     return any(ch in _VOWELS for ch in token.lower())
 
 
+@lru_cache(maxsize=100000)
 def first_vowel_class(token: str) -> str:
     v = next((ch for ch in token.lower() if ch in _VOWELS), "")
     return _VOWEL_CLASS.get(v, "-")
@@ -92,6 +98,7 @@ _COARSE_CLASS = {"g": "K", "k": "K", "q": "K", "c": "K", "d": "T", "t": "T", "b"
                  "f": "F", "v": "F", "w": "F", "s": "S", "z": "S", "j": "J"}
 
 
+@lru_cache(maxsize=100000)
 def coarse_key(token: str) -> str:
     """Sound-alike skeleton that merges k/g/q, d/t, b/p, f/v and s/z, and ignores vowels and h.
     Catches spellings such as Gaddafi / Khadafy / Qadhafi / Kadhafi. Used only together with the same

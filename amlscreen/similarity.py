@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from functools import lru_cache
+
 
 def jaro(a: str, b: str) -> float:
     if a == b:
@@ -34,6 +36,7 @@ def jaro(a: str, b: str) -> float:
     return (m / la + m / lb + (m - transpositions / 2) / m) / 3
 
 
+@lru_cache(maxsize=100000)
 def jaro_winkler(a: str, b: str, prefix_weight: float = 0.1) -> float:
     j = jaro(a, b)
     prefix = 0
@@ -44,6 +47,7 @@ def jaro_winkler(a: str, b: str, prefix_weight: float = 0.1) -> float:
     return j + prefix * prefix_weight * (1 - j)
 
 
+@lru_cache(maxsize=100000)
 def dl_distance(a: str, b: str, limit: int = 2) -> int:
     """Edit distance with adjacent transpositions (optimal string alignment); returns limit+1 once it exceeds limit."""
     if a == b:

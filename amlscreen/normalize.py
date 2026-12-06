@@ -9,6 +9,8 @@ able to read this file and say whether a rule is right for their market.
 
 from __future__ import annotations
 
+from functools import lru_cache
+
 import re
 import unicodedata
 
@@ -101,6 +103,7 @@ def _romanise_arabic_script(text: str) -> str:
     return " ".join(out)
 
 
+@lru_cache(maxsize=100000)
 def fold(text: str) -> str:
     """Lower-case, strip accents and punctuation, collapse whitespace."""
     if not text:

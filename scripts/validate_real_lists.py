@@ -109,6 +109,8 @@ def check(authority: str) -> dict:
                              "p95_latency_ms": round(sorted(lat)[int(0.95 * (len(lat) - 1))], 1) if lat else None,
                              "median_latency_ms": round(statistics.median(lat), 1) if lat else None}
     out["robustness"] = robustness(S, persons, rng_seed=7)
+    import resource
+    out["peak_rss_mb"] = round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024)
     return out
 
 
