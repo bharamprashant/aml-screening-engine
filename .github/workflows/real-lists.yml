@@ -19,6 +19,6 @@ jobs:
         with: {python-version: "3.12"}
       - run: pip install -r requirements.txt
       - run: python scripts/validate_real_lists.py UN EU OFAC
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with: {name: real-lists-summary, path: docs/evidence/real-lists-latest.json}
