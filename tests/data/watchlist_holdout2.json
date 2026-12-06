@@ -1,0 +1,141 @@
+{
+ "J01": {
+  "type": "person",
+  "names": [
+   "Ibrahim Raisi",
+   "ابراهیم رئیسی"
+  ]
+ },
+ "J02": {
+  "type": "person",
+  "names": [
+   "Mohammad Javad Zarif"
+  ]
+ },
+ "J03": {
+  "type": "person",
+  "names": [
+   "Viktor Fedorovich Yanukovych",
+   "Віктор Федорович Янукович"
+  ]
+ },
+ "J04": {
+  "type": "person",
+  "names": [
+   "Alexander Vladimirovich Zakharchenko"
+  ]
+ },
+ "J05": {
+  "type": "person",
+  "names": [
+   "Abdel Fattah al-Sisi",
+   "عبد الفتاح السيسي"
+  ]
+ },
+ "J06": {
+  "type": "person",
+  "names": [
+   "Teodoro Nguema Obiang Mangue"
+  ]
+ },
+ "J07": {
+  "type": "person",
+  "names": [
+   "Wang Yi",
+   "王毅"
+  ]
+ },
+ "J08": {
+  "type": "person",
+  "names": [
+   "Choe Son Hui",
+   "최선희"
+  ]
+ },
+ "J09": {
+  "type": "person",
+  "names": [
+   "Giorgos Papandreou"
+  ]
+ },
+ "J10": {
+  "type": "person",
+  "names": [
+   "Mahamat Idriss Deby Itno"
+  ]
+ },
+ "J11": {
+  "type": "person",
+  "names": [
+   "Tigran Sargsyan"
+  ]
+ },
+ "J12": {
+  "type": "person",
+  "names": [
+   "Ilham Heydar oglu Aliyev",
+   "Ильхам Гейдар оглы Алиев"
+  ]
+ },
+ "J13": {
+  "type": "person",
+  "names": [
+   "Ahmed Hassan Al-Bakr"
+  ]
+ },
+ "J14": {
+  "type": "person",
+  "names": [
+   "Mikheil Saakashvili"
+  ]
+ },
+ "J15": {
+  "type": "person",
+  "names": [
+   "Joaquin Archivaldo Guzman Loera"
+  ]
+ },
+ "K01": {
+  "type": "organisation",
+  "names": [
+   "Lukoil Oil Company PJSC",
+   "Лукойл"
+  ]
+ },
+ "K02": {
+  "type": "organisation",
+  "names": [
+   "Hizb ut-Tahrir"
+  ]
+ },
+ "K03": {
+  "type": "organisation",
+  "names": [
+   "Tatneft PJSC"
+  ]
+ },
+ "K04": {
+  "type": "organisation",
+  "names": [
+   "Bank of Kunlun Co Ltd"
+  ]
+ },
+ "K05": {
+  "type": "organisation",
+  "names": [
+   "Mahan Air"
+  ]
+ },
+ "K06": {
+  "type": "organisation",
+  "names": [
+   "Sinaloa Cartel"
+  ]
+ },
+ "K07": {
+  "type": "organisation",
+  "names": [
+   "Nordic Offshore Services AS"
+  ]
+ }
+}

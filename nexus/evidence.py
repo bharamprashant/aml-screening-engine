@@ -43,6 +43,9 @@ def compare_dob(subject_dob: str | None, refs: list) -> tuple[Agreement, str, in
             cand = (Agreement.AGREE, f"exact date of birth {r.value} agrees", 3)
         elif sy == ry and (len(subject_dob) == 4 or r.precision == "year"):
             cand = (Agreement.PARTIAL, f"birth year {ry} agrees (only the year can be compared)", 1)
+        elif (len(subject_dob) == 10 and r.precision == "day" and sy == ry
+              and subject_dob[5:7] == r.value[8:10] and subject_dob[8:10] == r.value[5:7]):
+            cand = (Agreement.PARTIAL, f"day and month look swapped ({subject_dob} vs {r.value}); likely a DD/MM versus MM/DD format difference", 1)
         elif sy == ry:
             cand = (Agreement.CONTRADICT, f"same birth year {ry}, different day ({subject_dob} vs {r.value}); possible data error", -2)
         elif abs(sy - ry) == 1:

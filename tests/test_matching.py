@@ -10,7 +10,7 @@ from amlscreen.similarity import jaro_winkler
 
 # ---------- normalisation ----------
 def test_fold_strips_accents_case_punctuation():
-    assert fold("  José-Luis  O'Neill ") == "jose luis o neill"
+    assert fold("  José-Luis  O'Neill ") == "jose luis oneill"   # apostrophes join: O'Neill = ONeill, Qa'ida = Qaida
     assert fold("Grzegorz Wiśniewski") == "grzegorz wisniewski"
     assert fold("Straße") == "strasse"
 
@@ -88,8 +88,10 @@ def test_initial():
 
 
 def test_missing_middle_name_is_half_penalty():
-    r = compare_names("Ivan Petrov", "Ivan Sergeyevich Petrov")
+    r = compare_names("Ivan Sergeyevich", "Ivan Sergeyevich Petrov")      # surname missing: half penalty
     assert r.score == 80 and C.MISSING_TOKEN in r.codes
+    r = compare_names("Ivan Petrov", "Ivan Sergeyevich Petrov")           # first + last name only: lighter penalty
+    assert r.score == 87 and C.MISSING_TOKEN in r.codes
 
 
 def test_single_shared_token_is_capped():

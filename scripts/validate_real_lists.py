@@ -37,6 +37,37 @@ from nexus.policy import SourceRequirement, TenantPolicy  # noqa: E402
 SAMPLE = int(os.environ.get("NEXUS_SAMPLE", "200"))
 
 
+ROBUST_SAMPLE = 100
+
+
+def _perturb(name: str, kind: str, rng: random.Random) -> str | None:
+    """Deterministic, realistic damage to a listed name; None when the kind does not apply."""
+    toks = name.split()
+    if kind == "reversed":
+        return " ".join(reversed(toks)) if len(toks) >= 2 else None
+    if kind == "upper_no_marks":
+        import unicodedata
+        out = "".join(c for c in unicodedata.normalize("NFKD", name) if not unicodedata.combining(c)).upper()
+        return out if out != name else None
+    if kind == "drop_middle":
+        return f"{toks[0]} {toks[-1]}" if len(toks) >= 3 else None
+    cand = [i for i, t in enumerate(toks) if len(t) >= 5 and t.isalpha() and t.isascii()]
+    if not cand:
+        return None
+    i = rng.choice(cand)
+    t = toks[i]
+    m = rng.randint(1, len(t) - 2)
+    if kind == "typo_substitution":
+        t = t[:m] + ("e" if t[m] != "e" else "a") + t[m + 1:]
+    elif kind == "typo_deletion":
+        t = t[:m] + t[m + 1:]
+    elif kind == "typo_transposition":
+        t = t[:m] + t[m + 1] + t[m] + t[m + 2:]
+    else:
+        return None
+    return " ".join(toks[:i] + [t] + toks[i + 1:])
+
+
 def check(authority: str) -> dict:
     t0 = time.time()
     data = download(OFFICIAL_URLS[authority])
@@ -77,7 +108,42 @@ def check(authority: str) -> dict:
                              "median_candidates": statistics.median(cand_counts) if cand_counts else None,
                              "p95_latency_ms": round(sorted(lat)[int(0.95 * (len(lat) - 1))], 1) if lat else None,
                              "median_latency_ms": round(statistics.median(lat), 1) if lat else None}
+    out["robustness"] = robustness(S, persons, rng_seed=7)
     return out
+
+
+def robustness(S, persons, rng_seed: int) -> dict:
+    """Recall under damage on REAL data: each perturbed query must still retrieve the listed person."""
+    rng = random.Random(rng_seed)
+    res = {}
+    with S.begin() as s:
+        t = s.get(Tenant, "v")
+        kinds = ["typo_substitution", "typo_deletion", "typo_transposition", "reversed", "upper_no_marks", "drop_middle"]
+        for kind in kinds:
+            tried = found = 0
+            pool = rng.sample(persons, min(len(persons), 600))
+            for r in pool:
+                if tried >= ROBUST_SAMPLE:
+                    break
+                q = _perturb(r.names[0].full, kind, rng)
+                if not q:
+                    continue
+                tried += 1
+                cust = screening.upsert_customer(s, t, ScreeningRequestIn(customer_ref=f"r{kind}{tried}", name=q[:300]))
+                scr = screening.run(s, t, cust, trigger="validation", actor="validator", persist=False)
+                found += r.entity_ref in [c["entity_ref"] for c in scr.result["candidates"]]
+            res[kind] = {"tried": tried, "found": found}
+        # native-script names: query with the original-script alias itself
+        native = [(r, n) for r in persons for n in r.names if not n.full.isascii()]
+        rng.shuffle(native)
+        tried = found = 0
+        for r, n in native[:ROBUST_SAMPLE]:
+            tried += 1
+            cust = screening.upsert_customer(s, t, ScreeningRequestIn(customer_ref=f"rn{tried}", name=n.full[:300]))
+            scr = screening.run(s, t, cust, trigger="validation", actor="validator", persist=False)
+            found += r.entity_ref in [c["entity_ref"] for c in scr.result["candidates"]]
+        res["native_script_name"] = {"tried": tried, "found": found}
+    return res
 
 
 def main(argv: list[str]) -> int:
@@ -99,7 +165,14 @@ def main(argv: list[str]) -> int:
         lines.append(f"| {r['authority']} | {r['version'][:25]} | {r['records']} | {r['persons']} | {r['organisations']} | "
                      f"{r['with_dob']} | {r['with_nationality']} | {r['with_identifier']} | {r['aliases']} | {r['ingest_status']} | "
                      f"{sr['found']}/{sr['sample']} ({sr['recall']:.1%}) | {sr['median_latency_ms']} / {sr['p95_latency_ms']} |")
-    md = "## Real official lists: adapter validation\n\n" + "\n".join(lines) + "\n"
+    rk = ["typo_substitution", "typo_deletion", "typo_transposition", "reversed", "upper_no_marks", "drop_middle", "native_script_name"]
+    rl = ["| List | " + " | ".join(rk) + " |", "|---|" + "---|" * len(rk)]
+    for r in results:
+        if "robustness" in r:
+            rl.append(f"| {r['authority']} | " + " | ".join(
+                (f"{r['robustness'][k]['found']}/{r['robustness'][k]['tried']}" if k in r["robustness"] else "-") for k in rk) + " |")
+    md = ("## Real official lists: adapter validation\n\n" + "\n".join(lines)
+          + "\n\n### Recall under damage (real names, deterministic perturbations)\n\n" + "\n".join(rl) + "\n")
     print(md)
     print(json.dumps(results, indent=2))
     if os.environ.get("GITHUB_STEP_SUMMARY"):

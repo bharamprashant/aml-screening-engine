@@ -16,6 +16,9 @@ MISSING_TOKEN = "MISSING_TOKEN"
 UNMATCHED_TOKEN = "UNMATCHED_TOKEN"
 SINGLE_TOKEN_ONLY = "SINGLE_TOKEN_ONLY"
 ALIAS = "ALIAS"
+NAME_EQUIVALENT = "NAME_EQUIVALENT"
+UNVOWELLED_MATCH = "UNVOWELLED_MATCH"
+DOB_FORMAT_SWAP = "DOB_FORMAT_SWAP"
 
 # Secondary evidence
 DOB_MATCH = "DOB_MATCH"
@@ -36,6 +39,9 @@ DESCRIPTIONS = {
     TOKEN_REORDER: "Same name parts in a different order (surname first).",
     TRANSLIT_VARIANT: "Different transliteration of the same name (Mohammed / Muhammad).",
     FUZZY_SPELLING: "Close spelling, likely a typo or variant (Jaro-Winkler).",
+    NAME_EQUIVALENT: "Same given name in another language or as a nickname (Bill / William, Pierre / Peter).",
+    UNVOWELLED_MATCH: "Matches on consonants because one side is written without vowels (Arabic, Hebrew, Persian script).",
+    DOB_FORMAT_SWAP: "Day and month look swapped (DD/MM versus MM/DD); treated as a format difference, not a contradiction.",
     INITIAL: "An initial matches a full name part (J. / John).",
     ABBREVIATION: "A known abbreviation was expanded (Mohd -> Muhammad).",
     MISSING_TOKEN: "One name has extra parts, e.g. a middle name or patronymic (half penalty).",

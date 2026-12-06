@@ -15,10 +15,10 @@ import re
 
 # Applied in order. Multi-letter groups first.
 _REWRITES = [
-    ("dzh", "j"), ("zh", "j"), ("dj", "j"),
+    ("tsch", "c"), ("dzh", "j"), ("zh", "j"), ("dj", "j"),
     ("kh", "k"), ("gh", "g"), ("ph", "f"), ("th", "t"),
     ("sch", "s"), ("sh", "s"), ("ch", "c"), ("ck", "k"),
-    ("ts", "c"), ("tz", "c"),
+    ("ts", "s"), ("tz", "s"), ("eu", "u"),
     ("x", "ks"), ("q", "k"), ("w", "v"), ("y", "i"),
     ("c", "k"), ("z", "s"),
 ]
@@ -57,3 +57,47 @@ def translit_key(token: str) -> str:
     # spelling variants (Mohammed / Muhammad: o and u are one class).
     vowel = next((ch for ch in t if ch in _VOWELS), "")
     return f"{skeleton}:{_VOWEL_CLASS.get(vowel, '-')}"
+
+
+_CONS_REWRITES = [("dzh", "j"), ("zh", "j"), ("dj", "j"), ("kh", "h"), ("gh", "g"), ("ph", "f"), ("th", "t"),
+                  ("sch", "s"), ("sh", "s"), ("ch", "c"), ("ck", "k"), ("ts", "s"), ("tz", "s"), ("x", "ks"),
+                  ("q", "k"), ("w", "v"), ("c", "k"), ("z", "s")]
+
+
+def cons_key(token: str, loose: bool = False) -> str:
+    """Consonant skeleton. With loose=True also ignores v/w (Arabic waw is a vowel or a consonant) and 'h'
+    after a vowel at the end (Allah, Hezbollah): used only when one side is written without vowels."""
+    t = token.lower()
+    for src, dst in _CONS_REWRITES:
+        t = t.replace(src, dst)
+    t = re.sub(r"(.)\1+", r"\1", t)
+    if loose:
+        t = re.sub(r"[vw]", "", t)
+    t = re.sub(r"[aeiouy]", "", t)
+    if loose and t.endswith("h") and len(t) > 2:
+        t = t[:-1]
+    return t
+
+
+def has_vowel(token: str) -> bool:
+    return any(ch in _VOWELS for ch in token.lower())
+
+
+def first_vowel_class(token: str) -> str:
+    v = next((ch for ch in token.lower() if ch in _VOWELS), "")
+    return _VOWEL_CLASS.get(v, "-")
+
+
+_COARSE_CLASS = {"g": "K", "k": "K", "q": "K", "c": "K", "d": "T", "t": "T", "b": "P", "p": "P",
+                 "f": "F", "v": "F", "w": "F", "s": "S", "z": "S", "j": "J"}
+
+
+def coarse_key(token: str) -> str:
+    """Sound-alike skeleton that merges k/g/q, d/t, b/p, f/v and s/z, and ignores vowels and h.
+    Catches spellings such as Gaddafi / Khadafy / Qadhafi / Kadhafi. Used only together with the same
+    first vowel class and at least three consonants, so it stays selective."""
+    t = token.lower()
+    for src, dst in (("kh", "k"), ("gh", "g"), ("dh", "d"), ("th", "t"), ("sh", "s"), ("ch", "c"), ("ph", "f"), ("x", "ks")):
+        t = t.replace(src, dst)
+    out = [_COARSE_CLASS.get(ch, ch) for ch in t if ch not in "aeiouyh"]
+    return re.sub(r"(.)\1+", r"\1", "".join(out))

@@ -1,0 +1,211 @@
+{
+ "H01": {
+  "type": "person",
+  "names": [
+   "Ramzan Akhmatovich Kadyrov",
+   "Рамзан Ахматович Кадыров"
+  ]
+ },
+ "H02": {
+  "type": "person",
+  "names": [
+   "Mahmoud Ahmadinejad",
+   "محمود احمدی نژاد"
+  ]
+ },
+ "H03": {
+  "type": "person",
+  "names": [
+   "Recep Tayyip Erdogan"
+  ]
+ },
+ "H04": {
+  "type": "person",
+  "names": [
+   "Aung San Suu Kyi"
+  ]
+ },
+ "H05": {
+  "type": "person",
+  "names": [
+   "Jose Eduardo dos Santos"
+  ]
+ },
+ "H06": {
+  "type": "person",
+  "names": [
+   "Muammar Mohammed Abu Minyar al-Gaddafi"
+  ]
+ },
+ "H07": {
+  "type": "person",
+  "names": [
+   "Sergey Sergeyevich Sobyanin",
+   "Сергей Собянин"
+  ]
+ },
+ "H08": {
+  "type": "person",
+  "names": [
+   "Jean-Claude Duvalier"
+  ]
+ },
+ "H09": {
+  "type": "person",
+  "names": [
+   "Hosni Mubarak",
+   "حسني مبارك"
+  ]
+ },
+ "H10": {
+  "type": "person",
+  "names": [
+   "Thein Sein"
+  ]
+ },
+ "H11": {
+  "type": "person",
+  "names": [
+   "Isabel dos Santos"
+  ]
+ },
+ "H12": {
+  "type": "person",
+  "names": [
+   "Ali Abdullah Saleh",
+   "علي عبدالله صالح"
+  ]
+ },
+ "H13": {
+  "type": "person",
+  "names": [
+   "Olusegun Obasanjo"
+  ]
+ },
+ "H14": {
+  "type": "person",
+  "names": [
+   "Zhang Wei",
+   "张伟"
+  ]
+ },
+ "H15": {
+  "type": "person",
+  "names": [
+   "Park Geun-hye",
+   "박근혜"
+  ]
+ },
+ "H16": {
+  "type": "person",
+  "names": [
+   "Nursultan Abishuly Nazarbayev",
+   "Нурсултан Назарбаев"
+  ]
+ },
+ "H17": {
+  "type": "person",
+  "names": [
+   "Alisher Burkhanovich Usmanov",
+   "Алишер Усманов"
+  ]
+ },
+ "H18": {
+  "type": "person",
+  "names": [
+   "Roman Arkadyevich Abramovich"
+  ]
+ },
+ "H19": {
+  "type": "person",
+  "names": [
+   "Sheikh Hamad bin Khalifa Al Thani"
+  ]
+ },
+ "H20": {
+  "type": "person",
+  "names": [
+   "Yevgeniya Petrovna Smirnova",
+   "Евгения Петровна Смирнова"
+  ]
+ },
+ "H21": {
+  "type": "person",
+  "names": [
+   "Mehmet Ali Aydin"
+  ]
+ },
+ "H22": {
+  "type": "person",
+  "names": [
+   "Juan Carlos Garcia Lopez"
+  ]
+ },
+ "H23": {
+  "type": "person",
+  "names": [
+   "Hendrik van der Merwe"
+  ]
+ },
+ "H24": {
+  "type": "person",
+  "names": [
+   "Tadeusz Wiśniewski"
+  ]
+ },
+ "H25": {
+  "type": "person",
+  "names": [
+   "Rahim Karimov",
+   "Рахим Каримов"
+  ]
+ },
+ "HO1": {
+  "type": "organisation",
+  "names": [
+   "Gazprom Neft PJSC",
+   "Газпром нефть"
+  ]
+ },
+ "HO2": {
+  "type": "organisation",
+  "names": [
+   "Kaspersky Lab"
+  ]
+ },
+ "HO3": {
+  "type": "organisation",
+  "names": [
+   "Islamic State of Iraq and the Levant",
+   "ISIL",
+   "ISIS",
+   "Daesh"
+  ]
+ },
+ "HO4": {
+  "type": "organisation",
+  "names": [
+   "Bank Rossiya",
+   "Банк Россия"
+  ]
+ },
+ "HO5": {
+  "type": "organisation",
+  "names": [
+   "VTB Bank PJSC",
+   "Банк ВТБ"
+  ]
+ },
+ "HO6": {
+  "type": "organisation",
+  "names": [
+   "Baltic Shipping Services Ltd"
+  ]
+ },
+ "HO7": {
+  "type": "organisation",
+  "names": [
+   "Dubai Gold Trading LLC"
+  ]
+ }
+}

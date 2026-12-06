@@ -11,14 +11,17 @@ from __future__ import annotations
 
 import hashlib
 import uuid
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import timedelta
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from amlscreen import names as given_names
+from amlscreen.matcher import _PARTICLE_PREFIXES
 from amlscreen.normalize import core_tokens
-from amlscreen.phonetic import translit_key
+from amlscreen.phonetic import coarse_key, cons_key, translit_key
+from amlscreen.similarity import dl_distance
 
 from . import audit, sources
 from .db import Case, Customer, Screening, SnapshotRow, Suppression, Tenant, dumps, scoped, utcnow
@@ -33,18 +36,39 @@ _ETYPE = {"person": "individual", "organisation": "entity"}
 
 # ---------- candidate index over published snapshots (cached per snapshot set) ----------
 
+MAX_CANDIDATES = 2000       # per query
+MAX_QUERY_TOKENS = 12       # name parts considered per query
+
+
 class _Index:
     def __init__(self, rows: list[SnapshotRow]):
         self.entities: dict[str, list[tuple[str, SourceRecord]]] = defaultdict(list)
         self.keys: dict[str, set[str]] = defaultdict(set)
+        self.tok: dict[str, set[str]] = defaultdict(set)      # normalised name part -> entities that have it
+        self._halves = None
         self.versions = {r.authority: r.version for r in rows}
         for row in rows:
             for rec in sources.records_of(row):
-                self.entities[rec.entity_ref].append((row.authority, rec))
-                et = _ETYPE.get(rec.entity_type, "individual")
-                for n in rec.names:
-                    for k in self._keys(n.full, et):
-                        self.keys[k].add(rec.entity_ref)
+                self._add(row.authority, rec)
+
+    @classmethod
+    def from_records(cls, tagged: list[tuple[str, SourceRecord]]) -> "_Index":
+        """Build an index from plain (authority, record) pairs; used by the evaluation harness."""
+        self = cls([])
+        for authority, rec in tagged:
+            self._add(authority, rec)
+        return self
+
+    def _add(self, authority: str, rec: SourceRecord) -> None:
+        self.entities[rec.entity_ref].append((authority, rec))
+        et = _ETYPE.get(rec.entity_type, "individual")
+        for n in rec.names:
+            for k in self._keys(n.full, et):
+                self.keys[k].add(rec.entity_ref)
+            for t in core_tokens(n.full, et):
+                if len(t) >= 2:
+                    self.tok[t].add(rec.entity_ref)
+        self._halves = None
 
     @staticmethod
     def _keys(name: str, et: str) -> set[str]:
@@ -53,13 +77,64 @@ class _Index:
             if len(t) >= 2:
                 out.add("k:" + translit_key(t))
                 out.add("p:" + t[:3])
+                c = cons_key(t, True)       # consonant skeleton: finds names written without vowels
+                if len(c) >= 2:
+                    out.add("c:" + c)
+                cs = coarse_key(t)           # k/g/q, d/t, b/p, f/v, s/z merged: Gaddafi ~ Qadhafi ~ Kadhafi
+                if len(cs) >= 3:
+                    out.add("s:" + cs)
+        return out
+
+    def _near(self, token: str) -> list[str]:
+        """Known tokens within one typo of a token the lists have never seen.
+
+        One edit can only damage one half of a word, so the other half still matches exactly. Every listed
+        token is indexed by its first half and its second half; a lookup is a few dictionary reads and the
+        survivors are checked with the real edit distance. No scan over all tokens.
+        """
+        if self._halves is None:
+            self._halves = defaultdict(list)
+            for u in self.tok:
+                if len(u) >= 4:
+                    h = len(u) // 2
+                    self._halves["P" + u[:h]].append(u)
+                    self._halves["S" + u[h:]].append(u)
+        n = len(token)
+        probes = set()
+        for ln in {n // 2, (n + 1) // 2, (n - 1) // 2, n // 2 + 1}:
+            if ln >= 2:
+                probes.add("P" + token[:ln])
+                probes.add("S" + token[n - ln:])
+        seen, out = set(), []
+        for k in probes:
+            for u in self._halves.get(k, ()):
+                if u not in seen:
+                    seen.add(u)
+                    if abs(len(u) - n) <= 1 and dl_distance(token, u, 1) <= 1:
+                        out.append(u)
         return out
 
     def candidates(self, name: str, entity_type: str) -> list[str]:
-        hits: set[str] = set()
-        for k in self._keys(name, _ETYPE.get(entity_type, "individual")):
-            hits |= self.keys.get(k, set())
-        return sorted(hits)
+        """Entities worth scoring, most key hits first, capped so one pathological query cannot cost seconds."""
+        et = _ETYPE.get(entity_type, "individual")
+        hits: Counter[str] = Counter()
+        for k in self._keys(name, et):
+            for ref in self.keys.get(k, ()):
+                hits[ref] += 1
+        for t in core_tokens(name, et)[:MAX_QUERY_TOKENS]:
+            for m in given_names.members(t):                    # Bill -> William, Pierre -> Peter ...
+                for ref in self.tok.get(m, ()):
+                    hits[ref] += 1
+            for pre in _PARTICLE_PREFIXES:                      # Alshabaab -> Shabaab, Benali -> Ali, vanderMerwe -> Merwe
+                if t.startswith(pre) and len(t) - len(pre) >= 3:
+                    for ref in self.tok.get(t[len(pre):], ()):
+                        hits[ref] += 1
+            if t not in self.tok and len(t) >= 4:               # unseen token: maybe a typo of a listed one
+                for u in self._near(t):
+                    for ref in self.tok[u]:
+                        hits[ref] += 1
+        ranked = sorted(hits, key=lambda r: (-hits[r], r))
+        return ranked[:MAX_CANDIDATES]
 
 
 _INDEX_CACHE: dict[tuple, _Index] = {}

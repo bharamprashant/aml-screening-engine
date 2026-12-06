@@ -1,0 +1,395 @@
+{
+ "P01": {
+  "type": "person",
+  "names": [
+   "Osama bin Laden",
+   "Usama bin Ladin",
+   "أسامة بن لادن"
+  ]
+ },
+ "P02": {
+  "type": "person",
+  "names": [
+   "Ayman al-Zawahiri",
+   "أيمن الظواهري"
+  ]
+ },
+ "P03": {
+  "type": "person",
+  "names": [
+   "Hafiz Muhammad Saeed",
+   "حافظ محمد سعید"
+  ]
+ },
+ "P04": {
+  "type": "person",
+  "names": [
+   "Vladimir Putin",
+   "Владимир Путин"
+  ]
+ },
+ "P05": {
+  "type": "person",
+  "names": [
+   "Kim Jong Un",
+   "김정은",
+   "金正恩"
+  ]
+ },
+ "P06": {
+  "type": "person",
+  "names": [
+   "Xi Jinping",
+   "习近平"
+  ]
+ },
+ "P07": {
+  "type": "person",
+  "names": [
+   "Nicolas Maduro Moros"
+  ]
+ },
+ "P08": {
+  "type": "person",
+  "names": [
+   "Alexander Lukashenko",
+   "Aliaksandr Lukashenka",
+   "Александр Лукашенко"
+  ]
+ },
+ "P09": {
+  "type": "person",
+  "names": [
+   "Sergei Lavrov",
+   "Сергей Лавров"
+  ]
+ },
+ "P10": {
+  "type": "person",
+  "names": [
+   "Bashar al-Assad",
+   "بشار الأسد"
+  ]
+ },
+ "P11": {
+  "type": "person",
+  "names": [
+   "Ali Hosseini Khamenei",
+   "علی خامنه‌ای"
+  ]
+ },
+ "P12": {
+  "type": "person",
+  "names": [
+   "Dmitry Medvedev",
+   "Дмитрий Медведев"
+  ]
+ },
+ "P13": {
+  "type": "person",
+  "names": [
+   "Yevgeny Prigozhin",
+   "Евгений Пригожин"
+  ]
+ },
+ "P14": {
+  "type": "person",
+  "names": [
+   "Hassan Nasrallah",
+   "حسن نصر الله"
+  ]
+ },
+ "P15": {
+  "type": "person",
+  "names": [
+   "Mohamed Abdelrahman Hassan Ali",
+   "محمد عبد الرحمن حسن علي"
+  ]
+ },
+ "P16": {
+  "type": "person",
+  "names": [
+   "Fatima Zahra Benali"
+  ]
+ },
+ "P17": {
+  "type": "person",
+  "names": [
+   "Jose Luis Rodriguez Garcia"
+  ]
+ },
+ "P18": {
+  "type": "person",
+  "names": [
+   "Giovanni Battista Rossi"
+  ]
+ },
+ "P19": {
+  "type": "person",
+  "names": [
+   "Jean-Pierre Dubois"
+  ]
+ },
+ "P20": {
+  "type": "person",
+  "names": [
+   "Hans-Joachim Müller"
+  ]
+ },
+ "P21": {
+  "type": "person",
+  "names": [
+   "Nguyen Van An"
+  ]
+ },
+ "P22": {
+  "type": "person",
+  "names": [
+   "Tran Thi Hoa"
+  ]
+ },
+ "P23": {
+  "type": "person",
+  "names": [
+   "Rajesh Kumar Sharma",
+   "राजेश कुमार शर्मा"
+  ]
+ },
+ "P24": {
+  "type": "person",
+  "names": [
+   "Ahmet Yilmaz"
+  ]
+ },
+ "P25": {
+  "type": "person",
+  "names": [
+   "Oleksandr Kovalenko",
+   "Олександр Коваленко"
+  ]
+ },
+ "P26": {
+  "type": "person",
+  "names": [
+   "Ioannis Papadopoulos",
+   "Ιωάννης Παπαδόπουλος"
+  ]
+ },
+ "P27": {
+  "type": "person",
+  "names": [
+   "Sven Eriksson"
+  ]
+ },
+ "P28": {
+  "type": "person",
+  "names": [
+   "Björn Åkesson"
+  ]
+ },
+ "P29": {
+  "type": "person",
+  "names": [
+   "Aleksandar Petrovic",
+   "Александар Петровић"
+  ]
+ },
+ "P30": {
+  "type": "person",
+  "names": [
+   "Chen Wei",
+   "陈伟"
+  ]
+ },
+ "P31": {
+  "type": "person",
+  "names": [
+   "Takeshi Yamamoto",
+   "山本 武"
+  ]
+ },
+ "P32": {
+  "type": "person",
+  "names": [
+   "Min Aung Hlaing"
+  ]
+ },
+ "P33": {
+  "type": "person",
+  "names": [
+   "William Thompson"
+  ]
+ },
+ "P34": {
+  "type": "person",
+  "names": [
+   "Michael Petrov"
+  ]
+ },
+ "P35": {
+  "type": "person",
+  "names": [
+   "Peter Ivanov"
+  ]
+ },
+ "P36": {
+  "type": "person",
+  "names": [
+   "Mikhail Gorbachev"
+  ]
+ },
+ "P37": {
+  "type": "person",
+  "names": [
+   "Mehmet Ozturk"
+  ]
+ },
+ "P38": {
+  "type": "person",
+  "names": [
+   "Yusuf Ibrahim Al-Masri"
+  ]
+ },
+ "P39": {
+  "type": "person",
+  "names": [
+   "Dariusz Wójcik"
+  ]
+ },
+ "P40": {
+  "type": "person",
+  "names": [
+   "Ngozi Okonkwo-Eze"
+  ]
+ },
+ "P41": {
+  "type": "person",
+  "names": [
+   "Carlos Alberto Fernandez de la Vega"
+  ]
+ },
+ "P42": {
+  "type": "person",
+  "names": [
+   "Anders Jensen"
+  ]
+ },
+ "P43": {
+  "type": "person",
+  "names": [
+   "Svetlana Ivanovna Kuznetsova",
+   "Светлана Ивановна Кузнецова"
+  ]
+ },
+ "P44": {
+  "type": "person",
+  "names": [
+   "Abdullah bin Abdulaziz Al Saud",
+   "عبدالله بن عبدالعزيز آل سعود"
+  ]
+ },
+ "P45": {
+  "type": "person",
+  "names": [
+   "Kwame Nkrumah Mensah"
+  ]
+ },
+ "O01": {
+  "type": "organisation",
+  "names": [
+   "Wagner Group",
+   "PMC Wagner"
+  ]
+ },
+ "O02": {
+  "type": "organisation",
+  "names": [
+   "Islamic Revolutionary Guard Corps",
+   "IRGC",
+   "سپاه پاسداران انقلاب اسلامی"
+  ]
+ },
+ "O03": {
+  "type": "organisation",
+  "names": [
+   "Al-Qaida",
+   "Al Qaeda",
+   "القاعدة"
+  ]
+ },
+ "O04": {
+  "type": "organisation",
+  "names": [
+   "Rosneft Oil Company",
+   "Роснефть"
+  ]
+ },
+ "O05": {
+  "type": "organisation",
+  "names": [
+   "Huawei Technologies Co., Ltd.",
+   "华为技术有限公司"
+  ]
+ },
+ "O06": {
+  "type": "organisation",
+  "names": [
+   "Bank Melli Iran",
+   "بانک ملی ایران"
+  ]
+ },
+ "O07": {
+  "type": "organisation",
+  "names": [
+   "Hizballah",
+   "Hezbollah",
+   "حزب الله"
+  ]
+ },
+ "O08": {
+  "type": "organisation",
+  "names": [
+   "Sberbank of Russia PJSC",
+   "Сбербанк России ПАО"
+  ]
+ },
+ "O09": {
+  "type": "organisation",
+  "names": [
+   "Petroleos de Venezuela, S.A.",
+   "PDVSA"
+  ]
+ },
+ "O10": {
+  "type": "organisation",
+  "names": [
+   "Al-Shabaab",
+   "حركة الشباب"
+  ]
+ },
+ "O11": {
+  "type": "organisation",
+  "names": [
+   "Korea Mining Development Trading Corporation",
+   "KOMID"
+  ]
+ },
+ "O12": {
+  "type": "organisation",
+  "names": [
+   "Nordic Marine Trading AB"
+  ]
+ },
+ "O13": {
+  "type": "organisation",
+  "names": [
+   "Global Star Shipping FZE"
+  ]
+ },
+ "O14": {
+  "type": "organisation",
+  "names": [
+   "Tehran Petrochemical Holding Company"
+  ]
+ }
+}

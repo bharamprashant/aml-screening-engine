@@ -15,8 +15,9 @@ from dataclasses import dataclass
 from . import codes as C
 from .models import MatchResult, Subject, WatchlistEntry
 from .normalize import core_tokens, fold, tokens, was_abbreviated
-from .phonetic import translit_key
-from .similarity import jaro_winkler
+from . import names as given_names
+from .phonetic import coarse_key, cons_key, first_vowel_class, has_vowel, translit_key
+from .similarity import dl_distance, jaro_winkler
 
 TOKEN_MATCH_FLOOR = 0.85     # a token pair below this is not counted as matched
 FUZZY_FLOOR = 0.88           # Jaro-Winkler needed for a spelling variant
@@ -31,14 +32,51 @@ class NameComparison:
     explanation: list[str]
 
 
-def _token_similarity(a: str, b: str) -> tuple[float, str | None]:
+_PARTICLE_PREFIXES = ("bin", "ben", "ibn", "bint", "al", "el", "vander", "vanden", "vonder", "dela", "del", "de", "la", "van", "von", "der", "ten", "ter", "di", "da")
+
+
+def _length_ok(a: str, b: str) -> bool:
+    """A prefix is not a spelling variant: 'lukas' is not 'lukashenko', 'vlad' is not 'vladimir'."""
+    return min(len(a), len(b)) / max(len(a), len(b)) >= 0.72
+
+
+def _token_similarity(a: str, b: str, entity: bool = False) -> tuple[float, str | None]:
     if a == b:
         return 1.0, None
     if (len(a) == 1 or len(b) == 1) and a[0] == b[0]:
         return 0.85, C.INITIAL
+    if given_names.equivalent(a, b):
+        return 0.90, C.NAME_EQUIVALENT
     ka, kb = translit_key(a), translit_key(b)
     if ka == kb and len(ka.split(":")[0]) >= 2:
         return 0.90, C.TRANSLIT_VARIANT
+    if entity and min(len(a), len(b)) >= 4 and (a.startswith(b) or b.startswith(a)):   # Tech / Technologies, Corp / Corporation
+        return 0.85, C.ABBREVIATION
+    # Particle written joined to the name: Benali / Bin Ali, Almasri / Masri.
+    for x, y in ((a, b), (b, a)):
+        for p in _PARTICLE_PREFIXES:
+            if x.startswith(p) and len(x) - len(p) >= 3 and (x[len(p):] == y or translit_key(x[len(p):]) == translit_key(y)):
+                return 0.92, C.SPACING
+    # One side written without vowels (Arabic, Persian, Hebrew script): compare consonants.
+    if (not has_vowel(a) or not has_vowel(b)) and min(len(a), len(b)) >= 2:
+        ca, cb = cons_key(a, loose=True), cons_key(b, loose=True)
+        if len(ca) >= 2 and ca == cb:
+            return 0.88, C.UNVOWELLED_MATCH
+    # Same consonants and same first vowel: Russian/German/Arabic renderings of one name (Zavakhiri / Zawahiri).
+    if len(a) >= 4 and len(b) >= 4 and cons_key(a) == cons_key(b) and len(cons_key(a)) >= 3 \
+            and first_vowel_class(a) == first_vowel_class(b):
+        return 0.88, C.TRANSLIT_VARIANT
+    if len(a) >= 4 and len(b) >= 4 and len(coarse_key(a)) >= 3 and coarse_key(a) == coarse_key(b) \
+            and first_vowel_class(a) == first_vowel_class(b):
+        return 0.86, C.TRANSLIT_VARIANT         # Gaddafi / Khadafy / Qadhafi
+    if not _length_ok(a, b):
+        return 0.0, None
+    # One typo (substitution, insertion, deletion or swap) in a name of five letters or more; two in nine or more.
+    longest = max(len(a), len(b))
+    if longest >= 5:
+        d = dl_distance(a, b, 2)
+        if d == 1 or (d == 2 and longest >= 9):
+            return 0.90 if d == 1 else 0.88, C.FUZZY_SPELLING
     jw = jaro_winkler(a, b)
     floor = SHORT_FUZZY_FLOOR if min(len(a), len(b)) <= 4 else FUZZY_FLOOR
     if jw >= floor:
@@ -53,13 +91,17 @@ def _merge_split_tokens(q: list[str], c: list[str]) -> tuple[list[str], list[str
 
     def merge(side: list[str], other: list[str]) -> list[str]:
         nonlocal merged
-        other_keys = {translit_key(t) for t in other} | set(other)
         long_other = [t for t in other if len(t) >= 8]
         out, i = [], 0
         while i < len(side):
             if i + 1 < len(side):
                 joined = side[i] + side[i + 1]
-                if (joined in other_keys or translit_key(joined) in other_keys
+                near = [t for t in other if abs(len(joined) - len(t)) <= 1]      # same length: a join, not a different word
+                jk = translit_key(joined)
+                parts_long = min(len(side[i]), len(side[i + 1])) >= 3             # "Yi" + "Wang" is two names, not one
+                if (any(joined == t or (parts_long and jk == translit_key(t)) for t in near)
+                        or (len(joined) >= 5 and any(not has_vowel(t) and cons_key(joined, True) == cons_key(t, True)
+                                                     for t in other if abs(len(joined) - len(t)) <= 4))
                         or any(abs(len(joined) - len(t)) <= 2 and jaro_winkler(joined, t) >= 0.92
                                for t in long_other)):
                     out.append(joined)
@@ -92,6 +134,8 @@ def compare_names(query: str, candidate: str, entity_type: str = "individual") -
     if "".join(q) == "".join(c) or "".join(tokens(query, entity_type)) == "".join(tokens(candidate, entity_type)):
         return NameComparison(98.0, [C.SPACING] + ([C.ABBREVIATION] if abbreviated else []),
                               ["same letters, different spacing or particles (al-, bin, van der)"])
+    if sorted(q) == sorted(c):
+        return NameComparison(97.0, [C.TOKEN_REORDER], ["same tokens in a different order"])
     q, c, merged = _merge_split_tokens(q, c)
     if sorted(q) == sorted(c):
         if merged:
@@ -102,7 +146,7 @@ def compare_names(query: str, candidate: str, entity_type: str = "individual") -
     pairs = []
     for i, a in enumerate(q):
         for j, b in enumerate(c):
-            sim, code = _token_similarity(a, b)
+            sim, code = _token_similarity(a, b, entity_type == "entity")
             pairs.append((sim, i, j, code))
     pairs.sort(key=lambda p: -p[0])
     used_q, used_c, matched = set(), set(), []
@@ -114,7 +158,19 @@ def compare_names(query: str, candidate: str, entity_type: str = "individual") -
         matched.append((sim, i, j, code))
 
     short_len, long_len = min(len(q), len(c)), max(len(q), len(c))
-    denom = short_len + 0.5 * (long_len - short_len)
+    extra_w, cap = 0.5, None
+    # Penalty for the longer name's extra parts is lighter when
+    #  - an organisation is searched by its short form ("Sberbank" for "Sberbank of Russia"), or
+    #  - the match is first + last name of a longer personal name (given name + one surname of two).
+    if long_len > short_len and len(matched) == short_len:
+        longer_is_candidate = len(c) >= len(q)
+        long_idx = {m[2] if longer_is_candidate else m[1] for m in matched}
+        if entity_type == "entity" and longer_is_candidate:
+            extra_w = 0.25
+        elif entity_type != "entity" and short_len >= 2 and 0 in long_idx and (long_len - 1 in long_idx or long_len >= 4):
+            extra_w, cap = 0.3, 0.3          # long personal names (Arabic, Spanish, Russian): total penalty capped
+    penalty = extra_w * (long_len - short_len)
+    denom = short_len + (min(penalty, cap) if cap else penalty)
     score = 100.0 * sum(m[0] for m in matched) / denom
 
     codes: list[str] = []
@@ -129,7 +185,7 @@ def compare_names(query: str, candidate: str, entity_type: str = "individual") -
         explanation.append(f"{short_len - len(matched)} token(s) of the shorter name have no counterpart")
     if long_len > short_len:
         codes.append(C.MISSING_TOKEN)
-        explanation.append(f"{long_len - short_len} extra token(s) in the longer name (half penalty)")
+        explanation.append(f"{long_len - short_len} extra token(s) in the longer name (penalty {extra_w})")
     order_q = [m[1] for m in sorted(matched, key=lambda m: m[2])]
     if order_q != sorted(order_q):
         codes.append(C.TOKEN_REORDER)

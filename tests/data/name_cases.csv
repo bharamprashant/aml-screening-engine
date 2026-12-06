@@ -1,0 +1,1600 @@
+id,category,query,entity,expect,note
+C0001,typo_substitution,Osema bin Laden,P01,Y,token 'Osama'
+C0002,typo_deletion,Osma bin Laden,P01,Y,token 'Osama'
+C0003,typo_insertion,Osaama bin Laden,P01,Y,token 'Osama'
+C0004,typo_transposition,Osmaa bin Laden,P01,Y,token 'Osama'
+C0005,typo_first_letter,xsama bin Laden,P01,Y,token 'Osama'
+C0006,typo_last_letter,Osams bin Laden,P01,Y,token 'Osama'
+C0007,typo_substitution,Osama bin Laten,P01,Y,token 'Laden'
+C0008,typo_deletion,Osama bin Laen,P01,Y,token 'Laden'
+C0009,typo_insertion,Osama bin Ladden,P01,Y,token 'Laden'
+C0010,typo_transposition,Osama bin Laedn,P01,Y,token 'Laden'
+C0011,typo_first_letter,Osama bin xaden,P01,Y,token 'Laden'
+C0012,typo_last_letter,Osama bin Lades,P01,Y,token 'Laden'
+C0013,exact,Osama bin Laden,P01,Y,
+C0014,exact_alias_or_native_script,Usama bin Ladin,P01,Y,
+C0015,exact_alias_or_native_script,أسامة بن لادن,P01,Y,
+C0016,case_punct,OSAMA BIN LADEN,P01,Y,
+C0017,case_punct,osama  bin  laden,P01,Y,
+C0018,case_punct,"  Osama bin , Laden ",P01,Y,
+C0019,word_order_reversed,Laden bin Osama,P01,Y,
+C0020,surname_comma_given,"Laden, Osama bin",P01,Y,
+C0021,title_prefix,Dr. Osama bin Laden,P01,Y,
+C0022,title_prefix,Mr Osama bin Laden,P01,Y,
+C0023,title_prefix,President Osama bin Laden,P01,Y,
+C0024,middle_name_dropped,Osama Laden,P01,Y,first + last only
+C0025,given_initial,O. bin Laden,P01,Y,given name as an initial
+C0026,typo_substitution,Aynan al-Zawahiri,P02,Y,token 'Ayman'
+C0027,typo_deletion,Ayan al-Zawahiri,P02,Y,token 'Ayman'
+C0028,typo_insertion,Aymman al-Zawahiri,P02,Y,token 'Ayman'
+C0029,typo_transposition,Ayamn al-Zawahiri,P02,Y,token 'Ayman'
+C0030,typo_first_letter,xyman al-Zawahiri,P02,Y,token 'Ayman'
+C0031,typo_last_letter,Aymas al-Zawahiri,P02,Y,token 'Ayman'
+C0032,typo_substitution,Ayman al-Zawaniri,P02,Y,token 'al-Zawahiri'
+C0033,typo_deletion,Ayman al-Zawairi,P02,Y,token 'al-Zawahiri'
+C0034,typo_insertion,Ayman al-Zawahhiri,P02,Y,token 'al-Zawahiri'
+C0035,typo_transposition,Ayman al-Zawaihri,P02,Y,token 'al-Zawahiri'
+C0036,typo_first_letter,Ayman al-xawahiri,P02,Y,token 'al-Zawahiri'
+C0037,typo_last_letter,Ayman al-Zawahirs,P02,Y,token 'al-Zawahiri'
+C0038,exact,Ayman al-Zawahiri,P02,Y,
+C0039,exact_alias_or_native_script,أيمن الظواهري,P02,Y,
+C0040,case_punct,AYMAN AL-ZAWAHIRI,P02,Y,
+C0041,case_punct,ayman  al-zawahiri,P02,Y,
+C0042,case_punct,  Ayman al-Zawahiri ,P02,Y,
+C0043,word_order_reversed,al-Zawahiri Ayman,P02,Y,
+C0044,surname_comma_given,"al-Zawahiri, Ayman",P02,Y,
+C0045,title_prefix,Dr. Ayman al-Zawahiri,P02,Y,
+C0046,title_prefix,Mr Ayman al-Zawahiri,P02,Y,
+C0047,title_prefix,President Ayman al-Zawahiri,P02,Y,
+C0048,typo_substitution,Haxiz Muhammad Saeed,P03,Y,token 'Hafiz'
+C0049,typo_deletion,Haiz Muhammad Saeed,P03,Y,token 'Hafiz'
+C0050,typo_insertion,Haffiz Muhammad Saeed,P03,Y,token 'Hafiz'
+C0051,typo_transposition,Haifz Muhammad Saeed,P03,Y,token 'Hafiz'
+C0052,typo_first_letter,xafiz Muhammad Saeed,P03,Y,token 'Hafiz'
+C0053,typo_last_letter,Hafis Muhammad Saeed,P03,Y,token 'Hafiz'
+C0054,typo_substitution,Hafiz Muhammad Saaed,P03,Y,token 'Saeed'
+C0055,typo_deletion,Hafiz Muhammad Saed,P03,Y,token 'Saeed'
+C0056,typo_insertion,Hafiz Muhammad Saeeed,P03,Y,token 'Saeed'
+C0057,typo_transposition,Hafiz Muhammad Saeed,P03,Y,token 'Saeed'
+C0058,typo_first_letter,Hafiz Muhammad xaeed,P03,Y,token 'Saeed'
+C0059,typo_last_letter,Hafiz Muhammad Saees,P03,Y,token 'Saeed'
+C0060,exact,Hafiz Muhammad Saeed,P03,Y,
+C0061,exact_alias_or_native_script,حافظ محمد سعید,P03,Y,
+C0062,case_punct,HAFIZ MUHAMMAD SAEED,P03,Y,
+C0063,case_punct,hafiz  muhammad  saeed,P03,Y,
+C0064,case_punct,"  Hafiz Muhammad , Saeed ",P03,Y,
+C0065,word_order_reversed,Saeed Muhammad Hafiz,P03,Y,
+C0066,surname_comma_given,"Saeed, Hafiz Muhammad",P03,Y,
+C0067,title_prefix,Dr. Hafiz Muhammad Saeed,P03,Y,
+C0068,title_prefix,Mr Hafiz Muhammad Saeed,P03,Y,
+C0069,title_prefix,President Hafiz Muhammad Saeed,P03,Y,
+C0070,middle_name_dropped,Hafiz Saeed,P03,Y,first + last only
+C0071,given_initial,H. Muhammad Saeed,P03,Y,given name as an initial
+C0072,typo_substitution,Vlademir Putin,P04,Y,token 'Vladimir'
+C0073,typo_deletion,Vladmir Putin,P04,Y,token 'Vladimir'
+C0074,typo_insertion,Vladiimir Putin,P04,Y,token 'Vladimir'
+C0075,typo_transposition,Vladmiir Putin,P04,Y,token 'Vladimir'
+C0076,typo_first_letter,xladimir Putin,P04,Y,token 'Vladimir'
+C0077,typo_last_letter,Vladimis Putin,P04,Y,token 'Vladimir'
+C0078,typo_substitution,Vladimir Pudin,P04,Y,token 'Putin'
+C0079,typo_deletion,Vladimir Puin,P04,Y,token 'Putin'
+C0080,typo_insertion,Vladimir Puttin,P04,Y,token 'Putin'
+C0081,typo_transposition,Vladimir Puitn,P04,Y,token 'Putin'
+C0082,typo_first_letter,Vladimir xutin,P04,Y,token 'Putin'
+C0083,typo_last_letter,Vladimir Putis,P04,Y,token 'Putin'
+C0084,exact,Vladimir Putin,P04,Y,
+C0085,exact_alias_or_native_script,Владимир Путин,P04,Y,
+C0086,case_punct,VLADIMIR PUTIN,P04,Y,
+C0087,case_punct,vladimir  putin,P04,Y,
+C0088,case_punct,  Vladimir Putin ,P04,Y,
+C0089,word_order_reversed,Putin Vladimir,P04,Y,
+C0090,surname_comma_given,"Putin, Vladimir",P04,Y,
+C0091,title_prefix,Dr. Vladimir Putin,P04,Y,
+C0092,title_prefix,Mr Vladimir Putin,P04,Y,
+C0093,title_prefix,President Vladimir Putin,P04,Y,
+C0094,exact,Kim Jong Un,P05,Y,
+C0095,exact_alias_or_native_script,김정은,P05,Y,
+C0096,exact_alias_or_native_script,金正恩,P05,Y,
+C0097,case_punct,KIM JONG UN,P05,Y,
+C0098,case_punct,kim  jong  un,P05,Y,
+C0099,case_punct,"  Kim Jong , Un ",P05,Y,
+C0100,word_order_reversed,Un Jong Kim,P05,Y,
+C0101,surname_comma_given,"Un, Kim Jong",P05,Y,
+C0102,title_prefix,Dr. Kim Jong Un,P05,Y,
+C0103,title_prefix,Mr Kim Jong Un,P05,Y,
+C0104,title_prefix,President Kim Jong Un,P05,Y,
+C0105,middle_name_dropped,Kim Un,P05,Y,first + last only
+C0106,given_initial,K. Jong Un,P05,Y,given name as an initial
+C0107,typo_substitution,Xi Jinbing,P06,Y,token 'Jinping'
+C0108,typo_deletion,Xi Jining,P06,Y,token 'Jinping'
+C0109,typo_insertion,Xi Jinpping,P06,Y,token 'Jinping'
+C0110,typo_transposition,Xi Jinipng,P06,Y,token 'Jinping'
+C0111,typo_first_letter,Xi xinping,P06,Y,token 'Jinping'
+C0112,typo_last_letter,Xi Jinpins,P06,Y,token 'Jinping'
+C0113,typo_substitution,Xi Jinbing,P06,Y,token 'Jinping'
+C0114,typo_deletion,Xi Jining,P06,Y,token 'Jinping'
+C0115,typo_insertion,Xi Jinpping,P06,Y,token 'Jinping'
+C0116,typo_transposition,Xi Jinipng,P06,Y,token 'Jinping'
+C0117,typo_first_letter,Xi xinping,P06,Y,token 'Jinping'
+C0118,typo_last_letter,Xi Jinpins,P06,Y,token 'Jinping'
+C0119,exact,Xi Jinping,P06,Y,
+C0120,exact_alias_or_native_script,习近平,P06,Y,
+C0121,case_punct,XI JINPING,P06,Y,
+C0122,case_punct,xi  jinping,P06,Y,
+C0123,case_punct,  Xi Jinping ,P06,Y,
+C0124,word_order_reversed,Jinping Xi,P06,Y,
+C0125,surname_comma_given,"Jinping, Xi",P06,Y,
+C0126,title_prefix,Dr. Xi Jinping,P06,Y,
+C0127,title_prefix,Mr Xi Jinping,P06,Y,
+C0128,title_prefix,President Xi Jinping,P06,Y,
+C0129,typo_substitution,Niculas Maduro Moros,P07,Y,token 'Nicolas'
+C0130,typo_deletion,Niclas Maduro Moros,P07,Y,token 'Nicolas'
+C0131,typo_insertion,Nicoolas Maduro Moros,P07,Y,token 'Nicolas'
+C0132,typo_transposition,Nicloas Maduro Moros,P07,Y,token 'Nicolas'
+C0133,typo_first_letter,xicolas Maduro Moros,P07,Y,token 'Nicolas'
+C0134,typo_last_letter,Nicolaa Maduro Moros,P07,Y,token 'Nicolas'
+C0135,typo_substitution,Nicolas Maduro Molos,P07,Y,token 'Moros'
+C0136,typo_deletion,Nicolas Maduro Moos,P07,Y,token 'Moros'
+C0137,typo_insertion,Nicolas Maduro Morros,P07,Y,token 'Moros'
+C0138,typo_transposition,Nicolas Maduro Moors,P07,Y,token 'Moros'
+C0139,typo_first_letter,Nicolas Maduro xoros,P07,Y,token 'Moros'
+C0140,typo_last_letter,Nicolas Maduro Moroa,P07,Y,token 'Moros'
+C0141,exact,Nicolas Maduro Moros,P07,Y,
+C0142,case_punct,NICOLAS MADURO MOROS,P07,Y,
+C0143,case_punct,nicolas  maduro  moros,P07,Y,
+C0144,case_punct,"  Nicolas Maduro , Moros ",P07,Y,
+C0145,word_order_reversed,Moros Maduro Nicolas,P07,Y,
+C0146,surname_comma_given,"Moros, Nicolas Maduro",P07,Y,
+C0147,title_prefix,Dr. Nicolas Maduro Moros,P07,Y,
+C0148,title_prefix,Mr Nicolas Maduro Moros,P07,Y,
+C0149,title_prefix,President Nicolas Maduro Moros,P07,Y,
+C0150,middle_name_dropped,Nicolas Moros,P07,Y,first + last only
+C0151,given_initial,N. Maduro Moros,P07,Y,given name as an initial
+C0152,typo_substitution,Alexender Lukashenko,P08,Y,token 'Alexander'
+C0153,typo_deletion,Alexnder Lukashenko,P08,Y,token 'Alexander'
+C0154,typo_insertion,Alexaander Lukashenko,P08,Y,token 'Alexander'
+C0155,typo_transposition,Alexnader Lukashenko,P08,Y,token 'Alexander'
+C0156,typo_first_letter,xlexander Lukashenko,P08,Y,token 'Alexander'
+C0157,typo_last_letter,Alexandes Lukashenko,P08,Y,token 'Alexander'
+C0158,typo_substitution,Alexander Lukasnenko,P08,Y,token 'Lukashenko'
+C0159,typo_deletion,Alexander Lukasenko,P08,Y,token 'Lukashenko'
+C0160,typo_insertion,Alexander Lukashhenko,P08,Y,token 'Lukashenko'
+C0161,typo_transposition,Alexander Lukasehnko,P08,Y,token 'Lukashenko'
+C0162,typo_first_letter,Alexander xukashenko,P08,Y,token 'Lukashenko'
+C0163,typo_last_letter,Alexander Lukashenks,P08,Y,token 'Lukashenko'
+C0164,exact,Alexander Lukashenko,P08,Y,
+C0165,exact_alias_or_native_script,Aliaksandr Lukashenka,P08,Y,
+C0166,exact_alias_or_native_script,Александр Лукашенко,P08,Y,
+C0167,case_punct,ALEXANDER LUKASHENKO,P08,Y,
+C0168,case_punct,alexander  lukashenko,P08,Y,
+C0169,case_punct,  Alexander Lukashenko ,P08,Y,
+C0170,word_order_reversed,Lukashenko Alexander,P08,Y,
+C0171,surname_comma_given,"Lukashenko, Alexander",P08,Y,
+C0172,title_prefix,Dr. Alexander Lukashenko,P08,Y,
+C0173,title_prefix,Mr Alexander Lukashenko,P08,Y,
+C0174,title_prefix,President Alexander Lukashenko,P08,Y,
+C0175,typo_substitution,Serjei Lavrov,P09,Y,token 'Sergei'
+C0176,typo_deletion,Serei Lavrov,P09,Y,token 'Sergei'
+C0177,typo_insertion,Serggei Lavrov,P09,Y,token 'Sergei'
+C0178,typo_transposition,Seregi Lavrov,P09,Y,token 'Sergei'
+C0179,typo_first_letter,xergei Lavrov,P09,Y,token 'Sergei'
+C0180,typo_last_letter,Serges Lavrov,P09,Y,token 'Sergei'
+C0181,typo_substitution,Sergei Lavlov,P09,Y,token 'Lavrov'
+C0182,typo_deletion,Sergei Lavov,P09,Y,token 'Lavrov'
+C0183,typo_insertion,Sergei Lavrrov,P09,Y,token 'Lavrov'
+C0184,typo_transposition,Sergei Lavorv,P09,Y,token 'Lavrov'
+C0185,typo_first_letter,Sergei xavrov,P09,Y,token 'Lavrov'
+C0186,typo_last_letter,Sergei Lavros,P09,Y,token 'Lavrov'
+C0187,exact,Sergei Lavrov,P09,Y,
+C0188,exact_alias_or_native_script,Сергей Лавров,P09,Y,
+C0189,case_punct,SERGEI LAVROV,P09,Y,
+C0190,case_punct,sergei  lavrov,P09,Y,
+C0191,case_punct,  Sergei Lavrov ,P09,Y,
+C0192,word_order_reversed,Lavrov Sergei,P09,Y,
+C0193,surname_comma_given,"Lavrov, Sergei",P09,Y,
+C0194,title_prefix,Dr. Sergei Lavrov,P09,Y,
+C0195,title_prefix,Mr Sergei Lavrov,P09,Y,
+C0196,title_prefix,President Sergei Lavrov,P09,Y,
+C0197,typo_substitution,Basnar al-Assad,P10,Y,token 'Bashar'
+C0198,typo_deletion,Basar al-Assad,P10,Y,token 'Bashar'
+C0199,typo_insertion,Bashhar al-Assad,P10,Y,token 'Bashar'
+C0200,typo_transposition,Basahr al-Assad,P10,Y,token 'Bashar'
+C0201,typo_first_letter,xashar al-Assad,P10,Y,token 'Bashar'
+C0202,typo_last_letter,Bashas al-Assad,P10,Y,token 'Bashar'
+C0203,typo_substitution,Bashar al-Aszad,P10,Y,token 'al-Assad'
+C0204,typo_deletion,Bashar al-Asad,P10,Y,token 'al-Assad'
+C0205,typo_insertion,Bashar al-Asssad,P10,Y,token 'al-Assad'
+C0206,typo_transposition,Bashar al-Asasd,P10,Y,token 'al-Assad'
+C0207,typo_first_letter,Bashar al-xssad,P10,Y,token 'al-Assad'
+C0208,typo_last_letter,Bashar al-Assas,P10,Y,token 'al-Assad'
+C0209,exact,Bashar al-Assad,P10,Y,
+C0210,exact_alias_or_native_script,بشار الأسد,P10,Y,
+C0211,case_punct,BASHAR AL-ASSAD,P10,Y,
+C0212,case_punct,bashar  al-assad,P10,Y,
+C0213,case_punct,  Bashar al-Assad ,P10,Y,
+C0214,word_order_reversed,al-Assad Bashar,P10,Y,
+C0215,surname_comma_given,"al-Assad, Bashar",P10,Y,
+C0216,title_prefix,Dr. Bashar al-Assad,P10,Y,
+C0217,title_prefix,Mr Bashar al-Assad,P10,Y,
+C0218,title_prefix,President Bashar al-Assad,P10,Y,
+C0219,typo_substitution,Ali Hossaini Khamenei,P11,Y,token 'Hosseini'
+C0220,typo_deletion,Ali Hossini Khamenei,P11,Y,token 'Hosseini'
+C0221,typo_insertion,Ali Hosseeini Khamenei,P11,Y,token 'Hosseini'
+C0222,typo_transposition,Ali Hossieni Khamenei,P11,Y,token 'Hosseini'
+C0223,typo_first_letter,Ali xosseini Khamenei,P11,Y,token 'Hosseini'
+C0224,typo_last_letter,Ali Hosseins Khamenei,P11,Y,token 'Hosseini'
+C0225,typo_substitution,Ali Hosseini Khamanei,P11,Y,token 'Khamenei'
+C0226,typo_deletion,Ali Hosseini Khamnei,P11,Y,token 'Khamenei'
+C0227,typo_insertion,Ali Hosseini Khameenei,P11,Y,token 'Khamenei'
+C0228,typo_transposition,Ali Hosseini Khamneei,P11,Y,token 'Khamenei'
+C0229,typo_first_letter,Ali Hosseini xhamenei,P11,Y,token 'Khamenei'
+C0230,typo_last_letter,Ali Hosseini Khamenes,P11,Y,token 'Khamenei'
+C0231,exact,Ali Hosseini Khamenei,P11,Y,
+C0232,exact_alias_or_native_script,علی خامنه‌ای,P11,Y,
+C0233,case_punct,ALI HOSSEINI KHAMENEI,P11,Y,
+C0234,case_punct,ali  hosseini  khamenei,P11,Y,
+C0235,case_punct,"  Ali Hosseini , Khamenei ",P11,Y,
+C0236,word_order_reversed,Khamenei Hosseini Ali,P11,Y,
+C0237,surname_comma_given,"Khamenei, Ali Hosseini",P11,Y,
+C0238,title_prefix,Dr. Ali Hosseini Khamenei,P11,Y,
+C0239,title_prefix,Mr Ali Hosseini Khamenei,P11,Y,
+C0240,title_prefix,President Ali Hosseini Khamenei,P11,Y,
+C0241,middle_name_dropped,Ali Khamenei,P11,Y,first + last only
+C0242,given_initial,A. Hosseini Khamenei,P11,Y,given name as an initial
+C0243,typo_substitution,Dmidry Medvedev,P12,Y,token 'Dmitry'
+C0244,typo_deletion,Dmiry Medvedev,P12,Y,token 'Dmitry'
+C0245,typo_insertion,Dmittry Medvedev,P12,Y,token 'Dmitry'
+C0246,typo_transposition,Dmirty Medvedev,P12,Y,token 'Dmitry'
+C0247,typo_first_letter,xmitry Medvedev,P12,Y,token 'Dmitry'
+C0248,typo_last_letter,Dmitrs Medvedev,P12,Y,token 'Dmitry'
+C0249,typo_substitution,Dmitry Medvadev,P12,Y,token 'Medvedev'
+C0250,typo_deletion,Dmitry Medvdev,P12,Y,token 'Medvedev'
+C0251,typo_insertion,Dmitry Medveedev,P12,Y,token 'Medvedev'
+C0252,typo_transposition,Dmitry Medvdeev,P12,Y,token 'Medvedev'
+C0253,typo_first_letter,Dmitry xedvedev,P12,Y,token 'Medvedev'
+C0254,typo_last_letter,Dmitry Medvedes,P12,Y,token 'Medvedev'
+C0255,exact,Dmitry Medvedev,P12,Y,
+C0256,exact_alias_or_native_script,Дмитрий Медведев,P12,Y,
+C0257,case_punct,DMITRY MEDVEDEV,P12,Y,
+C0258,case_punct,dmitry  medvedev,P12,Y,
+C0259,case_punct,  Dmitry Medvedev ,P12,Y,
+C0260,word_order_reversed,Medvedev Dmitry,P12,Y,
+C0261,surname_comma_given,"Medvedev, Dmitry",P12,Y,
+C0262,title_prefix,Dr. Dmitry Medvedev,P12,Y,
+C0263,title_prefix,Mr Dmitry Medvedev,P12,Y,
+C0264,title_prefix,President Dmitry Medvedev,P12,Y,
+C0265,typo_substitution,Yevjeny Prigozhin,P13,Y,token 'Yevgeny'
+C0266,typo_deletion,Yeveny Prigozhin,P13,Y,token 'Yevgeny'
+C0267,typo_insertion,Yevggeny Prigozhin,P13,Y,token 'Yevgeny'
+C0268,typo_transposition,Yevegny Prigozhin,P13,Y,token 'Yevgeny'
+C0269,typo_first_letter,xevgeny Prigozhin,P13,Y,token 'Yevgeny'
+C0270,typo_last_letter,Yevgens Prigozhin,P13,Y,token 'Yevgeny'
+C0271,typo_substitution,Yevgeny Priguzhin,P13,Y,token 'Prigozhin'
+C0272,typo_deletion,Yevgeny Prigzhin,P13,Y,token 'Prigozhin'
+C0273,typo_insertion,Yevgeny Prigoozhin,P13,Y,token 'Prigozhin'
+C0274,typo_transposition,Yevgeny Prigzohin,P13,Y,token 'Prigozhin'
+C0275,typo_first_letter,Yevgeny xrigozhin,P13,Y,token 'Prigozhin'
+C0276,typo_last_letter,Yevgeny Prigozhis,P13,Y,token 'Prigozhin'
+C0277,exact,Yevgeny Prigozhin,P13,Y,
+C0278,exact_alias_or_native_script,Евгений Пригожин,P13,Y,
+C0279,case_punct,YEVGENY PRIGOZHIN,P13,Y,
+C0280,case_punct,yevgeny  prigozhin,P13,Y,
+C0281,case_punct,  Yevgeny Prigozhin ,P13,Y,
+C0282,word_order_reversed,Prigozhin Yevgeny,P13,Y,
+C0283,surname_comma_given,"Prigozhin, Yevgeny",P13,Y,
+C0284,title_prefix,Dr. Yevgeny Prigozhin,P13,Y,
+C0285,title_prefix,Mr Yevgeny Prigozhin,P13,Y,
+C0286,title_prefix,President Yevgeny Prigozhin,P13,Y,
+C0287,typo_substitution,Haszan Nasrallah,P14,Y,token 'Hassan'
+C0288,typo_deletion,Hasan Nasrallah,P14,Y,token 'Hassan'
+C0289,typo_insertion,Hasssan Nasrallah,P14,Y,token 'Hassan'
+C0290,typo_transposition,Hasasn Nasrallah,P14,Y,token 'Hassan'
+C0291,typo_first_letter,xassan Nasrallah,P14,Y,token 'Hassan'
+C0292,typo_last_letter,Hassas Nasrallah,P14,Y,token 'Hassan'
+C0293,typo_substitution,Hassan Nasrellah,P14,Y,token 'Nasrallah'
+C0294,typo_deletion,Hassan Nasrllah,P14,Y,token 'Nasrallah'
+C0295,typo_insertion,Hassan Nasraallah,P14,Y,token 'Nasrallah'
+C0296,typo_transposition,Hassan Nasrlalah,P14,Y,token 'Nasrallah'
+C0297,typo_first_letter,Hassan xasrallah,P14,Y,token 'Nasrallah'
+C0298,typo_last_letter,Hassan Nasrallas,P14,Y,token 'Nasrallah'
+C0299,exact,Hassan Nasrallah,P14,Y,
+C0300,exact_alias_or_native_script,حسن نصر الله,P14,Y,
+C0301,case_punct,HASSAN NASRALLAH,P14,Y,
+C0302,case_punct,hassan  nasrallah,P14,Y,
+C0303,case_punct,  Hassan Nasrallah ,P14,Y,
+C0304,word_order_reversed,Nasrallah Hassan,P14,Y,
+C0305,surname_comma_given,"Nasrallah, Hassan",P14,Y,
+C0306,title_prefix,Dr. Hassan Nasrallah,P14,Y,
+C0307,title_prefix,Mr Hassan Nasrallah,P14,Y,
+C0308,title_prefix,President Hassan Nasrallah,P14,Y,
+C0309,typo_substitution,Mohemed Abdelrahman Hassan Ali,P15,Y,token 'Mohamed'
+C0310,typo_deletion,Mohmed Abdelrahman Hassan Ali,P15,Y,token 'Mohamed'
+C0311,typo_insertion,Mohaamed Abdelrahman Hassan Ali,P15,Y,token 'Mohamed'
+C0312,typo_transposition,Mohmaed Abdelrahman Hassan Ali,P15,Y,token 'Mohamed'
+C0313,typo_first_letter,xohamed Abdelrahman Hassan Ali,P15,Y,token 'Mohamed'
+C0314,typo_last_letter,Mohames Abdelrahman Hassan Ali,P15,Y,token 'Mohamed'
+C0315,typo_substitution,Mohamed Abdelrahman Haszan Ali,P15,Y,token 'Hassan'
+C0316,typo_deletion,Mohamed Abdelrahman Hasan Ali,P15,Y,token 'Hassan'
+C0317,typo_insertion,Mohamed Abdelrahman Hasssan Ali,P15,Y,token 'Hassan'
+C0318,typo_transposition,Mohamed Abdelrahman Hasasn Ali,P15,Y,token 'Hassan'
+C0319,typo_first_letter,Mohamed Abdelrahman xassan Ali,P15,Y,token 'Hassan'
+C0320,typo_last_letter,Mohamed Abdelrahman Hassas Ali,P15,Y,token 'Hassan'
+C0321,exact,Mohamed Abdelrahman Hassan Ali,P15,Y,
+C0322,exact_alias_or_native_script,محمد عبد الرحمن حسن علي,P15,Y,
+C0323,case_punct,MOHAMED ABDELRAHMAN HASSAN ALI,P15,Y,
+C0324,case_punct,mohamed  abdelrahman  hassan  ali,P15,Y,
+C0325,case_punct,"  Mohamed Abdelrahman , Hassan , Ali ",P15,Y,
+C0326,word_order_reversed,Ali Hassan Abdelrahman Mohamed,P15,Y,
+C0327,surname_comma_given,"Ali, Mohamed Abdelrahman Hassan",P15,Y,
+C0328,title_prefix,Dr. Mohamed Abdelrahman Hassan Ali,P15,Y,
+C0329,title_prefix,Mr Mohamed Abdelrahman Hassan Ali,P15,Y,
+C0330,title_prefix,President Mohamed Abdelrahman Hassan Ali,P15,Y,
+C0331,middle_name_dropped,Mohamed Ali,P15,Y,first + last only
+C0332,given_initial,M. Abdelrahman Hassan Ali,P15,Y,given name as an initial
+C0333,typo_substitution,Fatema Zahra Benali,P16,Y,token 'Fatima'
+C0334,typo_deletion,Fatma Zahra Benali,P16,Y,token 'Fatima'
+C0335,typo_insertion,Fatiima Zahra Benali,P16,Y,token 'Fatima'
+C0336,typo_transposition,Fatmia Zahra Benali,P16,Y,token 'Fatima'
+C0337,typo_first_letter,xatima Zahra Benali,P16,Y,token 'Fatima'
+C0338,typo_last_letter,Fatims Zahra Benali,P16,Y,token 'Fatima'
+C0339,typo_substitution,Fatima Zahra Beneli,P16,Y,token 'Benali'
+C0340,typo_deletion,Fatima Zahra Benli,P16,Y,token 'Benali'
+C0341,typo_insertion,Fatima Zahra Benaali,P16,Y,token 'Benali'
+C0342,typo_transposition,Fatima Zahra Benlai,P16,Y,token 'Benali'
+C0343,typo_first_letter,Fatima Zahra xenali,P16,Y,token 'Benali'
+C0344,typo_last_letter,Fatima Zahra Benals,P16,Y,token 'Benali'
+C0345,exact,Fatima Zahra Benali,P16,Y,
+C0346,case_punct,FATIMA ZAHRA BENALI,P16,Y,
+C0347,case_punct,fatima  zahra  benali,P16,Y,
+C0348,case_punct,"  Fatima Zahra , Benali ",P16,Y,
+C0349,word_order_reversed,Benali Zahra Fatima,P16,Y,
+C0350,surname_comma_given,"Benali, Fatima Zahra",P16,Y,
+C0351,title_prefix,Dr. Fatima Zahra Benali,P16,Y,
+C0352,title_prefix,Mr Fatima Zahra Benali,P16,Y,
+C0353,title_prefix,President Fatima Zahra Benali,P16,Y,
+C0354,middle_name_dropped,Fatima Benali,P16,Y,first + last only
+C0355,given_initial,F. Zahra Benali,P16,Y,given name as an initial
+C0356,typo_substitution,Jose Luis Rodreguez Garcia,P17,Y,token 'Rodriguez'
+C0357,typo_deletion,Jose Luis Rodrguez Garcia,P17,Y,token 'Rodriguez'
+C0358,typo_insertion,Jose Luis Rodriiguez Garcia,P17,Y,token 'Rodriguez'
+C0359,typo_transposition,Jose Luis Rodrgiuez Garcia,P17,Y,token 'Rodriguez'
+C0360,typo_first_letter,Jose Luis xodriguez Garcia,P17,Y,token 'Rodriguez'
+C0361,typo_last_letter,Jose Luis Rodrigues Garcia,P17,Y,token 'Rodriguez'
+C0362,typo_substitution,Jose Luis Rodriguez Garkia,P17,Y,token 'Garcia'
+C0363,typo_deletion,Jose Luis Rodriguez Garia,P17,Y,token 'Garcia'
+C0364,typo_insertion,Jose Luis Rodriguez Garccia,P17,Y,token 'Garcia'
+C0365,typo_transposition,Jose Luis Rodriguez Garica,P17,Y,token 'Garcia'
+C0366,typo_first_letter,Jose Luis Rodriguez xarcia,P17,Y,token 'Garcia'
+C0367,typo_last_letter,Jose Luis Rodriguez Garcis,P17,Y,token 'Garcia'
+C0368,exact,Jose Luis Rodriguez Garcia,P17,Y,
+C0369,case_punct,JOSE LUIS RODRIGUEZ GARCIA,P17,Y,
+C0370,case_punct,jose  luis  rodriguez  garcia,P17,Y,
+C0371,case_punct,"  Jose Luis , Rodriguez , Garcia ",P17,Y,
+C0372,word_order_reversed,Garcia Rodriguez Luis Jose,P17,Y,
+C0373,surname_comma_given,"Garcia, Jose Luis Rodriguez",P17,Y,
+C0374,title_prefix,Dr. Jose Luis Rodriguez Garcia,P17,Y,
+C0375,title_prefix,Mr Jose Luis Rodriguez Garcia,P17,Y,
+C0376,title_prefix,President Jose Luis Rodriguez Garcia,P17,Y,
+C0377,middle_name_dropped,Jose Garcia,P17,Y,first + last only
+C0378,given_initial,J. Luis Rodriguez Garcia,P17,Y,given name as an initial
+C0379,typo_substitution,Giovenni Battista Rossi,P18,Y,token 'Giovanni'
+C0380,typo_deletion,Giovnni Battista Rossi,P18,Y,token 'Giovanni'
+C0381,typo_insertion,Giovaanni Battista Rossi,P18,Y,token 'Giovanni'
+C0382,typo_transposition,Giovnani Battista Rossi,P18,Y,token 'Giovanni'
+C0383,typo_first_letter,xiovanni Battista Rossi,P18,Y,token 'Giovanni'
+C0384,typo_last_letter,Giovanns Battista Rossi,P18,Y,token 'Giovanni'
+C0385,typo_substitution,Giovanni Battista Rozsi,P18,Y,token 'Rossi'
+C0386,typo_deletion,Giovanni Battista Rosi,P18,Y,token 'Rossi'
+C0387,typo_insertion,Giovanni Battista Rosssi,P18,Y,token 'Rossi'
+C0388,typo_transposition,Giovanni Battista Rossi,P18,Y,token 'Rossi'
+C0389,typo_first_letter,Giovanni Battista xossi,P18,Y,token 'Rossi'
+C0390,typo_last_letter,Giovanni Battista Rosss,P18,Y,token 'Rossi'
+C0391,exact,Giovanni Battista Rossi,P18,Y,
+C0392,case_punct,GIOVANNI BATTISTA ROSSI,P18,Y,
+C0393,case_punct,giovanni  battista  rossi,P18,Y,
+C0394,case_punct,"  Giovanni Battista , Rossi ",P18,Y,
+C0395,word_order_reversed,Rossi Battista Giovanni,P18,Y,
+C0396,surname_comma_given,"Rossi, Giovanni Battista",P18,Y,
+C0397,title_prefix,Dr. Giovanni Battista Rossi,P18,Y,
+C0398,title_prefix,Mr Giovanni Battista Rossi,P18,Y,
+C0399,title_prefix,President Giovanni Battista Rossi,P18,Y,
+C0400,middle_name_dropped,Giovanni Rossi,P18,Y,first + last only
+C0401,given_initial,G. Battista Rossi,P18,Y,given name as an initial
+C0402,typo_substitution,Jean-Pielre Dubois,P19,Y,token 'Jean-Pierre'
+C0403,typo_deletion,Jean-Piere Dubois,P19,Y,token 'Jean-Pierre'
+C0404,typo_insertion,Jean-Pierrre Dubois,P19,Y,token 'Jean-Pierre'
+C0405,typo_transposition,Jean-Pierre Dubois,P19,Y,token 'Jean-Pierre'
+C0406,typo_first_letter,Jean-xierre Dubois,P19,Y,token 'Jean-Pierre'
+C0407,typo_last_letter,Jean-Pierrs Dubois,P19,Y,token 'Jean-Pierre'
+C0408,typo_substitution,Jean-Pierre Dubuis,P19,Y,token 'Dubois'
+C0409,typo_deletion,Jean-Pierre Dubis,P19,Y,token 'Dubois'
+C0410,typo_insertion,Jean-Pierre Duboois,P19,Y,token 'Dubois'
+C0411,typo_transposition,Jean-Pierre Dubios,P19,Y,token 'Dubois'
+C0412,typo_first_letter,Jean-Pierre xubois,P19,Y,token 'Dubois'
+C0413,typo_last_letter,Jean-Pierre Duboia,P19,Y,token 'Dubois'
+C0414,exact,Jean-Pierre Dubois,P19,Y,
+C0415,case_punct,JEAN-PIERRE DUBOIS,P19,Y,
+C0416,case_punct,jean-pierre  dubois,P19,Y,
+C0417,case_punct,  Jean-Pierre Dubois ,P19,Y,
+C0418,word_order_reversed,Dubois Jean-Pierre,P19,Y,
+C0419,surname_comma_given,"Dubois, Jean-Pierre",P19,Y,
+C0420,title_prefix,Dr. Jean-Pierre Dubois,P19,Y,
+C0421,title_prefix,Mr Jean-Pierre Dubois,P19,Y,
+C0422,title_prefix,President Jean-Pierre Dubois,P19,Y,
+C0423,typo_substitution,Hans-Joakhim Müller,P20,Y,token 'Hans-Joachim'
+C0424,typo_deletion,Hans-Joahim Müller,P20,Y,token 'Hans-Joachim'
+C0425,typo_insertion,Hans-Joacchim Müller,P20,Y,token 'Hans-Joachim'
+C0426,typo_transposition,Hans-Joahcim Müller,P20,Y,token 'Hans-Joachim'
+C0427,typo_first_letter,Hans-xoachim Müller,P20,Y,token 'Hans-Joachim'
+C0428,typo_last_letter,Hans-Joachis Müller,P20,Y,token 'Hans-Joachim'
+C0429,typo_substitution,Hans-Joachim Mülrer,P20,Y,token 'Müller'
+C0430,typo_deletion,Hans-Joachim Müler,P20,Y,token 'Müller'
+C0431,typo_insertion,Hans-Joachim Mülller,P20,Y,token 'Müller'
+C0432,typo_transposition,Hans-Joachim Mülelr,P20,Y,token 'Müller'
+C0433,typo_first_letter,Hans-Joachim xüller,P20,Y,token 'Müller'
+C0434,typo_last_letter,Hans-Joachim Mülles,P20,Y,token 'Müller'
+C0435,exact,Hans-Joachim Müller,P20,Y,
+C0436,case_punct,HANS-JOACHIM MÜLLER,P20,Y,
+C0437,case_punct,hans-joachim  müller,P20,Y,
+C0438,case_punct,  Hans-Joachim Müller ,P20,Y,
+C0439,diacritics_removed,Hans-Joachim Muller,P20,Y,
+C0440,diacritics_added_back,Hans-Joachim Müller,P20,Y,
+C0441,word_order_reversed,Müller Hans-Joachim,P20,Y,
+C0442,surname_comma_given,"Müller, Hans-Joachim",P20,Y,
+C0443,title_prefix,Dr. Hans-Joachim Müller,P20,Y,
+C0444,title_prefix,Mr Hans-Joachim Müller,P20,Y,
+C0445,title_prefix,President Hans-Joachim Müller,P20,Y,
+C0446,typo_substitution,Nguien Van An,P21,Y,token 'Nguyen'
+C0447,typo_deletion,Nguen Van An,P21,Y,token 'Nguyen'
+C0448,typo_insertion,Nguyyen Van An,P21,Y,token 'Nguyen'
+C0449,typo_transposition,Ngueyn Van An,P21,Y,token 'Nguyen'
+C0450,typo_first_letter,xguyen Van An,P21,Y,token 'Nguyen'
+C0451,typo_last_letter,Nguyes Van An,P21,Y,token 'Nguyen'
+C0452,typo_substitution,Nguien Van An,P21,Y,token 'Nguyen'
+C0453,typo_deletion,Nguen Van An,P21,Y,token 'Nguyen'
+C0454,typo_insertion,Nguyyen Van An,P21,Y,token 'Nguyen'
+C0455,typo_transposition,Ngueyn Van An,P21,Y,token 'Nguyen'
+C0456,typo_first_letter,xguyen Van An,P21,Y,token 'Nguyen'
+C0457,typo_last_letter,Nguyes Van An,P21,Y,token 'Nguyen'
+C0458,exact,Nguyen Van An,P21,Y,
+C0459,case_punct,NGUYEN VAN AN,P21,Y,
+C0460,case_punct,nguyen  van  an,P21,Y,
+C0461,case_punct,"  Nguyen Van , An ",P21,Y,
+C0462,word_order_reversed,An Van Nguyen,P21,Y,
+C0463,surname_comma_given,"An, Nguyen Van",P21,Y,
+C0464,title_prefix,Dr. Nguyen Van An,P21,Y,
+C0465,title_prefix,Mr Nguyen Van An,P21,Y,
+C0466,title_prefix,President Nguyen Van An,P21,Y,
+C0467,middle_name_dropped,Nguyen An,P21,Y,first + last only
+C0468,given_initial,N. Van An,P21,Y,given name as an initial
+C0469,exact,Tran Thi Hoa,P22,Y,
+C0470,case_punct,TRAN THI HOA,P22,Y,
+C0471,case_punct,tran  thi  hoa,P22,Y,
+C0472,case_punct,"  Tran Thi , Hoa ",P22,Y,
+C0473,word_order_reversed,Hoa Thi Tran,P22,Y,
+C0474,surname_comma_given,"Hoa, Tran Thi",P22,Y,
+C0475,title_prefix,Dr. Tran Thi Hoa,P22,Y,
+C0476,title_prefix,Mr Tran Thi Hoa,P22,Y,
+C0477,title_prefix,President Tran Thi Hoa,P22,Y,
+C0478,middle_name_dropped,Tran Hoa,P22,Y,first + last only
+C0479,given_initial,T. Thi Hoa,P22,Y,given name as an initial
+C0480,typo_substitution,Rajash Kumar Sharma,P23,Y,token 'Rajesh'
+C0481,typo_deletion,Rajsh Kumar Sharma,P23,Y,token 'Rajesh'
+C0482,typo_insertion,Rajeesh Kumar Sharma,P23,Y,token 'Rajesh'
+C0483,typo_transposition,Rajseh Kumar Sharma,P23,Y,token 'Rajesh'
+C0484,typo_first_letter,xajesh Kumar Sharma,P23,Y,token 'Rajesh'
+C0485,typo_last_letter,Rajess Kumar Sharma,P23,Y,token 'Rajesh'
+C0486,typo_substitution,Rajesh Kumar Shalma,P23,Y,token 'Sharma'
+C0487,typo_deletion,Rajesh Kumar Shama,P23,Y,token 'Sharma'
+C0488,typo_insertion,Rajesh Kumar Sharrma,P23,Y,token 'Sharma'
+C0489,typo_transposition,Rajesh Kumar Shamra,P23,Y,token 'Sharma'
+C0490,typo_first_letter,Rajesh Kumar xharma,P23,Y,token 'Sharma'
+C0491,typo_last_letter,Rajesh Kumar Sharms,P23,Y,token 'Sharma'
+C0492,exact,Rajesh Kumar Sharma,P23,Y,
+C0493,exact_alias_or_native_script,राजेश कुमार शर्मा,P23,Y,
+C0494,case_punct,RAJESH KUMAR SHARMA,P23,Y,
+C0495,case_punct,rajesh  kumar  sharma,P23,Y,
+C0496,case_punct,"  Rajesh Kumar , Sharma ",P23,Y,
+C0497,word_order_reversed,Sharma Kumar Rajesh,P23,Y,
+C0498,surname_comma_given,"Sharma, Rajesh Kumar",P23,Y,
+C0499,title_prefix,Dr. Rajesh Kumar Sharma,P23,Y,
+C0500,title_prefix,Mr Rajesh Kumar Sharma,P23,Y,
+C0501,title_prefix,President Rajesh Kumar Sharma,P23,Y,
+C0502,middle_name_dropped,Rajesh Sharma,P23,Y,first + last only
+C0503,given_initial,R. Kumar Sharma,P23,Y,given name as an initial
+C0504,typo_substitution,Ahnet Yilmaz,P24,Y,token 'Ahmet'
+C0505,typo_deletion,Ahet Yilmaz,P24,Y,token 'Ahmet'
+C0506,typo_insertion,Ahmmet Yilmaz,P24,Y,token 'Ahmet'
+C0507,typo_transposition,Ahemt Yilmaz,P24,Y,token 'Ahmet'
+C0508,typo_first_letter,xhmet Yilmaz,P24,Y,token 'Ahmet'
+C0509,typo_last_letter,Ahmes Yilmaz,P24,Y,token 'Ahmet'
+C0510,typo_substitution,Ahmet Yilnaz,P24,Y,token 'Yilmaz'
+C0511,typo_deletion,Ahmet Yilaz,P24,Y,token 'Yilmaz'
+C0512,typo_insertion,Ahmet Yilmmaz,P24,Y,token 'Yilmaz'
+C0513,typo_transposition,Ahmet Yilamz,P24,Y,token 'Yilmaz'
+C0514,typo_first_letter,Ahmet xilmaz,P24,Y,token 'Yilmaz'
+C0515,typo_last_letter,Ahmet Yilmas,P24,Y,token 'Yilmaz'
+C0516,exact,Ahmet Yilmaz,P24,Y,
+C0517,case_punct,AHMET YILMAZ,P24,Y,
+C0518,case_punct,ahmet  yilmaz,P24,Y,
+C0519,case_punct,  Ahmet Yilmaz ,P24,Y,
+C0520,word_order_reversed,Yilmaz Ahmet,P24,Y,
+C0521,surname_comma_given,"Yilmaz, Ahmet",P24,Y,
+C0522,title_prefix,Dr. Ahmet Yilmaz,P24,Y,
+C0523,title_prefix,Mr Ahmet Yilmaz,P24,Y,
+C0524,title_prefix,President Ahmet Yilmaz,P24,Y,
+C0525,typo_substitution,Olekzandr Kovalenko,P25,Y,token 'Oleksandr'
+C0526,typo_deletion,Olekandr Kovalenko,P25,Y,token 'Oleksandr'
+C0527,typo_insertion,Olekssandr Kovalenko,P25,Y,token 'Oleksandr'
+C0528,typo_transposition,Olekasndr Kovalenko,P25,Y,token 'Oleksandr'
+C0529,typo_first_letter,xleksandr Kovalenko,P25,Y,token 'Oleksandr'
+C0530,typo_last_letter,Oleksands Kovalenko,P25,Y,token 'Oleksandr'
+C0531,typo_substitution,Oleksandr Kovarenko,P25,Y,token 'Kovalenko'
+C0532,typo_deletion,Oleksandr Kovaenko,P25,Y,token 'Kovalenko'
+C0533,typo_insertion,Oleksandr Kovallenko,P25,Y,token 'Kovalenko'
+C0534,typo_transposition,Oleksandr Kovaelnko,P25,Y,token 'Kovalenko'
+C0535,typo_first_letter,Oleksandr xovalenko,P25,Y,token 'Kovalenko'
+C0536,typo_last_letter,Oleksandr Kovalenks,P25,Y,token 'Kovalenko'
+C0537,exact,Oleksandr Kovalenko,P25,Y,
+C0538,exact_alias_or_native_script,Олександр Коваленко,P25,Y,
+C0539,case_punct,OLEKSANDR KOVALENKO,P25,Y,
+C0540,case_punct,oleksandr  kovalenko,P25,Y,
+C0541,case_punct,  Oleksandr Kovalenko ,P25,Y,
+C0542,word_order_reversed,Kovalenko Oleksandr,P25,Y,
+C0543,surname_comma_given,"Kovalenko, Oleksandr",P25,Y,
+C0544,title_prefix,Dr. Oleksandr Kovalenko,P25,Y,
+C0545,title_prefix,Mr Oleksandr Kovalenko,P25,Y,
+C0546,title_prefix,President Oleksandr Kovalenko,P25,Y,
+C0547,typo_substitution,Ioamnis Papadopoulos,P26,Y,token 'Ioannis'
+C0548,typo_deletion,Ioanis Papadopoulos,P26,Y,token 'Ioannis'
+C0549,typo_insertion,Ioannnis Papadopoulos,P26,Y,token 'Ioannis'
+C0550,typo_transposition,Ioannis Papadopoulos,P26,Y,token 'Ioannis'
+C0551,typo_first_letter,xoannis Papadopoulos,P26,Y,token 'Ioannis'
+C0552,typo_last_letter,Ioannia Papadopoulos,P26,Y,token 'Ioannis'
+C0553,typo_substitution,Ioannis Papadoboulos,P26,Y,token 'Papadopoulos'
+C0554,typo_deletion,Ioannis Papadooulos,P26,Y,token 'Papadopoulos'
+C0555,typo_insertion,Ioannis Papadoppoulos,P26,Y,token 'Papadopoulos'
+C0556,typo_transposition,Ioannis Papadoopulos,P26,Y,token 'Papadopoulos'
+C0557,typo_first_letter,Ioannis xapadopoulos,P26,Y,token 'Papadopoulos'
+C0558,typo_last_letter,Ioannis Papadopouloa,P26,Y,token 'Papadopoulos'
+C0559,exact,Ioannis Papadopoulos,P26,Y,
+C0560,exact_alias_or_native_script,Ιωάννης Παπαδόπουλος,P26,Y,
+C0561,case_punct,IOANNIS PAPADOPOULOS,P26,Y,
+C0562,case_punct,ioannis  papadopoulos,P26,Y,
+C0563,case_punct,  Ioannis Papadopoulos ,P26,Y,
+C0564,word_order_reversed,Papadopoulos Ioannis,P26,Y,
+C0565,surname_comma_given,"Papadopoulos, Ioannis",P26,Y,
+C0566,title_prefix,Dr. Ioannis Papadopoulos,P26,Y,
+C0567,title_prefix,Mr Ioannis Papadopoulos,P26,Y,
+C0568,title_prefix,President Ioannis Papadopoulos,P26,Y,
+C0569,typo_substitution,Sven Erikzson,P27,Y,token 'Eriksson'
+C0570,typo_deletion,Sven Erikson,P27,Y,token 'Eriksson'
+C0571,typo_insertion,Sven Erikssson,P27,Y,token 'Eriksson'
+C0572,typo_transposition,Sven Eriksson,P27,Y,token 'Eriksson'
+C0573,typo_first_letter,Sven xriksson,P27,Y,token 'Eriksson'
+C0574,typo_last_letter,Sven Erikssos,P27,Y,token 'Eriksson'
+C0575,typo_substitution,Sven Erikzson,P27,Y,token 'Eriksson'
+C0576,typo_deletion,Sven Erikson,P27,Y,token 'Eriksson'
+C0577,typo_insertion,Sven Erikssson,P27,Y,token 'Eriksson'
+C0578,typo_transposition,Sven Eriksson,P27,Y,token 'Eriksson'
+C0579,typo_first_letter,Sven xriksson,P27,Y,token 'Eriksson'
+C0580,typo_last_letter,Sven Erikssos,P27,Y,token 'Eriksson'
+C0581,exact,Sven Eriksson,P27,Y,
+C0582,case_punct,SVEN ERIKSSON,P27,Y,
+C0583,case_punct,sven  eriksson,P27,Y,
+C0584,case_punct,  Sven Eriksson ,P27,Y,
+C0585,word_order_reversed,Eriksson Sven,P27,Y,
+C0586,surname_comma_given,"Eriksson, Sven",P27,Y,
+C0587,title_prefix,Dr. Sven Eriksson,P27,Y,
+C0588,title_prefix,Mr Sven Eriksson,P27,Y,
+C0589,title_prefix,President Sven Eriksson,P27,Y,
+C0590,typo_substitution,Bjxrn Åkesson,P28,Y,token 'Björn'
+C0591,typo_deletion,Bjrn Åkesson,P28,Y,token 'Björn'
+C0592,typo_insertion,Bjöörn Åkesson,P28,Y,token 'Björn'
+C0593,typo_transposition,Bjrön Åkesson,P28,Y,token 'Björn'
+C0594,typo_first_letter,xjörn Åkesson,P28,Y,token 'Björn'
+C0595,typo_last_letter,Björs Åkesson,P28,Y,token 'Björn'
+C0596,typo_substitution,Björn Åkezson,P28,Y,token 'Åkesson'
+C0597,typo_deletion,Björn Åkeson,P28,Y,token 'Åkesson'
+C0598,typo_insertion,Björn Åkessson,P28,Y,token 'Åkesson'
+C0599,typo_transposition,Björn Åkesson,P28,Y,token 'Åkesson'
+C0600,typo_first_letter,Björn xkesson,P28,Y,token 'Åkesson'
+C0601,typo_last_letter,Björn Åkessos,P28,Y,token 'Åkesson'
+C0602,exact,Björn Åkesson,P28,Y,
+C0603,case_punct,BJÖRN ÅKESSON,P28,Y,
+C0604,case_punct,björn  åkesson,P28,Y,
+C0605,case_punct,  Björn Åkesson ,P28,Y,
+C0606,diacritics_removed,Bjorn Akesson,P28,Y,
+C0607,diacritics_added_back,Björn Åkesson,P28,Y,
+C0608,word_order_reversed,Åkesson Björn,P28,Y,
+C0609,surname_comma_given,"Åkesson, Björn",P28,Y,
+C0610,title_prefix,Dr. Björn Åkesson,P28,Y,
+C0611,title_prefix,Mr Björn Åkesson,P28,Y,
+C0612,title_prefix,President Björn Åkesson,P28,Y,
+C0613,typo_substitution,Aleksendar Petrovic,P29,Y,token 'Aleksandar'
+C0614,typo_deletion,Aleksndar Petrovic,P29,Y,token 'Aleksandar'
+C0615,typo_insertion,Aleksaandar Petrovic,P29,Y,token 'Aleksandar'
+C0616,typo_transposition,Aleksnadar Petrovic,P29,Y,token 'Aleksandar'
+C0617,typo_first_letter,xleksandar Petrovic,P29,Y,token 'Aleksandar'
+C0618,typo_last_letter,Aleksandas Petrovic,P29,Y,token 'Aleksandar'
+C0619,typo_substitution,Aleksandar Petruvic,P29,Y,token 'Petrovic'
+C0620,typo_deletion,Aleksandar Petrvic,P29,Y,token 'Petrovic'
+C0621,typo_insertion,Aleksandar Petroovic,P29,Y,token 'Petrovic'
+C0622,typo_transposition,Aleksandar Petrvoic,P29,Y,token 'Petrovic'
+C0623,typo_first_letter,Aleksandar xetrovic,P29,Y,token 'Petrovic'
+C0624,typo_last_letter,Aleksandar Petrovis,P29,Y,token 'Petrovic'
+C0625,exact,Aleksandar Petrovic,P29,Y,
+C0626,exact_alias_or_native_script,Александар Петровић,P29,Y,
+C0627,case_punct,ALEKSANDAR PETROVIC,P29,Y,
+C0628,case_punct,aleksandar  petrovic,P29,Y,
+C0629,case_punct,  Aleksandar Petrovic ,P29,Y,
+C0630,word_order_reversed,Petrovic Aleksandar,P29,Y,
+C0631,surname_comma_given,"Petrovic, Aleksandar",P29,Y,
+C0632,title_prefix,Dr. Aleksandar Petrovic,P29,Y,
+C0633,title_prefix,Mr Aleksandar Petrovic,P29,Y,
+C0634,title_prefix,President Aleksandar Petrovic,P29,Y,
+C0635,exact,Chen Wei,P30,Y,
+C0636,exact_alias_or_native_script,陈伟,P30,Y,
+C0637,case_punct,CHEN WEI,P30,Y,
+C0638,case_punct,chen  wei,P30,Y,
+C0639,case_punct,  Chen Wei ,P30,Y,
+C0640,word_order_reversed,Wei Chen,P30,Y,
+C0641,surname_comma_given,"Wei, Chen",P30,Y,
+C0642,title_prefix,Dr. Chen Wei,P30,Y,
+C0643,title_prefix,Mr Chen Wei,P30,Y,
+C0644,title_prefix,President Chen Wei,P30,Y,
+C0645,typo_substitution,Takashi Yamamoto,P31,Y,token 'Takeshi'
+C0646,typo_deletion,Takshi Yamamoto,P31,Y,token 'Takeshi'
+C0647,typo_insertion,Takeeshi Yamamoto,P31,Y,token 'Takeshi'
+C0648,typo_transposition,Taksehi Yamamoto,P31,Y,token 'Takeshi'
+C0649,typo_first_letter,xakeshi Yamamoto,P31,Y,token 'Takeshi'
+C0650,typo_last_letter,Takeshs Yamamoto,P31,Y,token 'Takeshi'
+C0651,typo_substitution,Takeshi Yamanoto,P31,Y,token 'Yamamoto'
+C0652,typo_deletion,Takeshi Yamaoto,P31,Y,token 'Yamamoto'
+C0653,typo_insertion,Takeshi Yamammoto,P31,Y,token 'Yamamoto'
+C0654,typo_transposition,Takeshi Yamaomto,P31,Y,token 'Yamamoto'
+C0655,typo_first_letter,Takeshi xamamoto,P31,Y,token 'Yamamoto'
+C0656,typo_last_letter,Takeshi Yamamots,P31,Y,token 'Yamamoto'
+C0657,exact,Takeshi Yamamoto,P31,Y,
+C0658,exact_alias_or_native_script,山本 武,P31,Y,
+C0659,case_punct,TAKESHI YAMAMOTO,P31,Y,
+C0660,case_punct,takeshi  yamamoto,P31,Y,
+C0661,case_punct,  Takeshi Yamamoto ,P31,Y,
+C0662,word_order_reversed,Yamamoto Takeshi,P31,Y,
+C0663,surname_comma_given,"Yamamoto, Takeshi",P31,Y,
+C0664,title_prefix,Dr. Takeshi Yamamoto,P31,Y,
+C0665,title_prefix,Mr Takeshi Yamamoto,P31,Y,
+C0666,title_prefix,President Takeshi Yamamoto,P31,Y,
+C0667,typo_substitution,Min Aung Hlaeng,P32,Y,token 'Hlaing'
+C0668,typo_deletion,Min Aung Hlang,P32,Y,token 'Hlaing'
+C0669,typo_insertion,Min Aung Hlaiing,P32,Y,token 'Hlaing'
+C0670,typo_transposition,Min Aung Hlanig,P32,Y,token 'Hlaing'
+C0671,typo_first_letter,Min Aung xlaing,P32,Y,token 'Hlaing'
+C0672,typo_last_letter,Min Aung Hlains,P32,Y,token 'Hlaing'
+C0673,typo_substitution,Min Aung Hlaeng,P32,Y,token 'Hlaing'
+C0674,typo_deletion,Min Aung Hlang,P32,Y,token 'Hlaing'
+C0675,typo_insertion,Min Aung Hlaiing,P32,Y,token 'Hlaing'
+C0676,typo_transposition,Min Aung Hlanig,P32,Y,token 'Hlaing'
+C0677,typo_first_letter,Min Aung xlaing,P32,Y,token 'Hlaing'
+C0678,typo_last_letter,Min Aung Hlains,P32,Y,token 'Hlaing'
+C0679,exact,Min Aung Hlaing,P32,Y,
+C0680,case_punct,MIN AUNG HLAING,P32,Y,
+C0681,case_punct,min  aung  hlaing,P32,Y,
+C0682,case_punct,"  Min Aung , Hlaing ",P32,Y,
+C0683,word_order_reversed,Hlaing Aung Min,P32,Y,
+C0684,surname_comma_given,"Hlaing, Min Aung",P32,Y,
+C0685,title_prefix,Dr. Min Aung Hlaing,P32,Y,
+C0686,title_prefix,Mr Min Aung Hlaing,P32,Y,
+C0687,title_prefix,President Min Aung Hlaing,P32,Y,
+C0688,middle_name_dropped,Min Hlaing,P32,Y,first + last only
+C0689,given_initial,M. Aung Hlaing,P32,Y,given name as an initial
+C0690,typo_substitution,Wilriam Thompson,P33,Y,token 'William'
+C0691,typo_deletion,Wiliam Thompson,P33,Y,token 'William'
+C0692,typo_insertion,Willliam Thompson,P33,Y,token 'William'
+C0693,typo_transposition,Wililam Thompson,P33,Y,token 'William'
+C0694,typo_first_letter,xilliam Thompson,P33,Y,token 'William'
+C0695,typo_last_letter,Willias Thompson,P33,Y,token 'William'
+C0696,typo_substitution,William Thombson,P33,Y,token 'Thompson'
+C0697,typo_deletion,William Thomson,P33,Y,token 'Thompson'
+C0698,typo_insertion,William Thomppson,P33,Y,token 'Thompson'
+C0699,typo_transposition,William Thomspon,P33,Y,token 'Thompson'
+C0700,typo_first_letter,William xhompson,P33,Y,token 'Thompson'
+C0701,typo_last_letter,William Thompsos,P33,Y,token 'Thompson'
+C0702,exact,William Thompson,P33,Y,
+C0703,case_punct,WILLIAM THOMPSON,P33,Y,
+C0704,case_punct,william  thompson,P33,Y,
+C0705,case_punct,  William Thompson ,P33,Y,
+C0706,word_order_reversed,Thompson William,P33,Y,
+C0707,surname_comma_given,"Thompson, William",P33,Y,
+C0708,title_prefix,Dr. William Thompson,P33,Y,
+C0709,title_prefix,Mr William Thompson,P33,Y,
+C0710,title_prefix,President William Thompson,P33,Y,
+C0711,typo_substitution,Micnael Petrov,P34,Y,token 'Michael'
+C0712,typo_deletion,Micael Petrov,P34,Y,token 'Michael'
+C0713,typo_insertion,Michhael Petrov,P34,Y,token 'Michael'
+C0714,typo_transposition,Micahel Petrov,P34,Y,token 'Michael'
+C0715,typo_first_letter,xichael Petrov,P34,Y,token 'Michael'
+C0716,typo_last_letter,Michaes Petrov,P34,Y,token 'Michael'
+C0717,typo_substitution,Michael Petlov,P34,Y,token 'Petrov'
+C0718,typo_deletion,Michael Petov,P34,Y,token 'Petrov'
+C0719,typo_insertion,Michael Petrrov,P34,Y,token 'Petrov'
+C0720,typo_transposition,Michael Petorv,P34,Y,token 'Petrov'
+C0721,typo_first_letter,Michael xetrov,P34,Y,token 'Petrov'
+C0722,typo_last_letter,Michael Petros,P34,Y,token 'Petrov'
+C0723,exact,Michael Petrov,P34,Y,
+C0724,case_punct,MICHAEL PETROV,P34,Y,
+C0725,case_punct,michael  petrov,P34,Y,
+C0726,case_punct,  Michael Petrov ,P34,Y,
+C0727,word_order_reversed,Petrov Michael,P34,Y,
+C0728,surname_comma_given,"Petrov, Michael",P34,Y,
+C0729,title_prefix,Dr. Michael Petrov,P34,Y,
+C0730,title_prefix,Mr Michael Petrov,P34,Y,
+C0731,title_prefix,President Michael Petrov,P34,Y,
+C0732,typo_substitution,Peder Ivanov,P35,Y,token 'Peter'
+C0733,typo_deletion,Peer Ivanov,P35,Y,token 'Peter'
+C0734,typo_insertion,Petter Ivanov,P35,Y,token 'Peter'
+C0735,typo_transposition,Peetr Ivanov,P35,Y,token 'Peter'
+C0736,typo_first_letter,xeter Ivanov,P35,Y,token 'Peter'
+C0737,typo_last_letter,Petes Ivanov,P35,Y,token 'Peter'
+C0738,typo_substitution,Peter Ivamov,P35,Y,token 'Ivanov'
+C0739,typo_deletion,Peter Ivaov,P35,Y,token 'Ivanov'
+C0740,typo_insertion,Peter Ivannov,P35,Y,token 'Ivanov'
+C0741,typo_transposition,Peter Ivaonv,P35,Y,token 'Ivanov'
+C0742,typo_first_letter,Peter xvanov,P35,Y,token 'Ivanov'
+C0743,typo_last_letter,Peter Ivanos,P35,Y,token 'Ivanov'
+C0744,exact,Peter Ivanov,P35,Y,
+C0745,case_punct,PETER IVANOV,P35,Y,
+C0746,case_punct,peter  ivanov,P35,Y,
+C0747,case_punct,  Peter Ivanov ,P35,Y,
+C0748,word_order_reversed,Ivanov Peter,P35,Y,
+C0749,surname_comma_given,"Ivanov, Peter",P35,Y,
+C0750,title_prefix,Dr. Peter Ivanov,P35,Y,
+C0751,title_prefix,Mr Peter Ivanov,P35,Y,
+C0752,title_prefix,President Peter Ivanov,P35,Y,
+C0753,typo_substitution,Miknail Gorbachev,P36,Y,token 'Mikhail'
+C0754,typo_deletion,Mikail Gorbachev,P36,Y,token 'Mikhail'
+C0755,typo_insertion,Mikhhail Gorbachev,P36,Y,token 'Mikhail'
+C0756,typo_transposition,Mikahil Gorbachev,P36,Y,token 'Mikhail'
+C0757,typo_first_letter,xikhail Gorbachev,P36,Y,token 'Mikhail'
+C0758,typo_last_letter,Mikhais Gorbachev,P36,Y,token 'Mikhail'
+C0759,typo_substitution,Mikhail Gorbechev,P36,Y,token 'Gorbachev'
+C0760,typo_deletion,Mikhail Gorbchev,P36,Y,token 'Gorbachev'
+C0761,typo_insertion,Mikhail Gorbaachev,P36,Y,token 'Gorbachev'
+C0762,typo_transposition,Mikhail Gorbcahev,P36,Y,token 'Gorbachev'
+C0763,typo_first_letter,Mikhail xorbachev,P36,Y,token 'Gorbachev'
+C0764,typo_last_letter,Mikhail Gorbaches,P36,Y,token 'Gorbachev'
+C0765,exact,Mikhail Gorbachev,P36,Y,
+C0766,case_punct,MIKHAIL GORBACHEV,P36,Y,
+C0767,case_punct,mikhail  gorbachev,P36,Y,
+C0768,case_punct,  Mikhail Gorbachev ,P36,Y,
+C0769,word_order_reversed,Gorbachev Mikhail,P36,Y,
+C0770,surname_comma_given,"Gorbachev, Mikhail",P36,Y,
+C0771,title_prefix,Dr. Mikhail Gorbachev,P36,Y,
+C0772,title_prefix,Mr Mikhail Gorbachev,P36,Y,
+C0773,title_prefix,President Mikhail Gorbachev,P36,Y,
+C0774,typo_substitution,Mehnet Ozturk,P37,Y,token 'Mehmet'
+C0775,typo_deletion,Mehet Ozturk,P37,Y,token 'Mehmet'
+C0776,typo_insertion,Mehmmet Ozturk,P37,Y,token 'Mehmet'
+C0777,typo_transposition,Mehemt Ozturk,P37,Y,token 'Mehmet'
+C0778,typo_first_letter,xehmet Ozturk,P37,Y,token 'Mehmet'
+C0779,typo_last_letter,Mehmes Ozturk,P37,Y,token 'Mehmet'
+C0780,typo_substitution,Mehmet Oztork,P37,Y,token 'Ozturk'
+C0781,typo_deletion,Mehmet Oztrk,P37,Y,token 'Ozturk'
+C0782,typo_insertion,Mehmet Oztuurk,P37,Y,token 'Ozturk'
+C0783,typo_transposition,Mehmet Oztruk,P37,Y,token 'Ozturk'
+C0784,typo_first_letter,Mehmet xzturk,P37,Y,token 'Ozturk'
+C0785,typo_last_letter,Mehmet Ozturs,P37,Y,token 'Ozturk'
+C0786,exact,Mehmet Ozturk,P37,Y,
+C0787,case_punct,MEHMET OZTURK,P37,Y,
+C0788,case_punct,mehmet  ozturk,P37,Y,
+C0789,case_punct,  Mehmet Ozturk ,P37,Y,
+C0790,word_order_reversed,Ozturk Mehmet,P37,Y,
+C0791,surname_comma_given,"Ozturk, Mehmet",P37,Y,
+C0792,title_prefix,Dr. Mehmet Ozturk,P37,Y,
+C0793,title_prefix,Mr Mehmet Ozturk,P37,Y,
+C0794,title_prefix,President Mehmet Ozturk,P37,Y,
+C0795,typo_substitution,Yuzuf Ibrahim Al-Masri,P38,Y,token 'Yusuf'
+C0796,typo_deletion,Yuuf Ibrahim Al-Masri,P38,Y,token 'Yusuf'
+C0797,typo_insertion,Yussuf Ibrahim Al-Masri,P38,Y,token 'Yusuf'
+C0798,typo_transposition,Yuusf Ibrahim Al-Masri,P38,Y,token 'Yusuf'
+C0799,typo_first_letter,xusuf Ibrahim Al-Masri,P38,Y,token 'Yusuf'
+C0800,typo_last_letter,Yusus Ibrahim Al-Masri,P38,Y,token 'Yusuf'
+C0801,typo_substitution,Yusuf Ibrahim Al-Mazri,P38,Y,token 'Al-Masri'
+C0802,typo_deletion,Yusuf Ibrahim Al-Mari,P38,Y,token 'Al-Masri'
+C0803,typo_insertion,Yusuf Ibrahim Al-Massri,P38,Y,token 'Al-Masri'
+C0804,typo_transposition,Yusuf Ibrahim Al-Marsi,P38,Y,token 'Al-Masri'
+C0805,typo_first_letter,Yusuf Ibrahim Al-xasri,P38,Y,token 'Al-Masri'
+C0806,typo_last_letter,Yusuf Ibrahim Al-Masrs,P38,Y,token 'Al-Masri'
+C0807,exact,Yusuf Ibrahim Al-Masri,P38,Y,
+C0808,case_punct,YUSUF IBRAHIM AL-MASRI,P38,Y,
+C0809,case_punct,yusuf  ibrahim  al-masri,P38,Y,
+C0810,case_punct,"  Yusuf Ibrahim , Al-Masri ",P38,Y,
+C0811,word_order_reversed,Al-Masri Ibrahim Yusuf,P38,Y,
+C0812,surname_comma_given,"Al-Masri, Yusuf Ibrahim",P38,Y,
+C0813,title_prefix,Dr. Yusuf Ibrahim Al-Masri,P38,Y,
+C0814,title_prefix,Mr Yusuf Ibrahim Al-Masri,P38,Y,
+C0815,title_prefix,President Yusuf Ibrahim Al-Masri,P38,Y,
+C0816,middle_name_dropped,Yusuf Al-Masri,P38,Y,first + last only
+C0817,given_initial,Y. Ibrahim Al-Masri,P38,Y,given name as an initial
+C0818,typo_substitution,Dareusz Wójcik,P39,Y,token 'Dariusz'
+C0819,typo_deletion,Darusz Wójcik,P39,Y,token 'Dariusz'
+C0820,typo_insertion,Dariiusz Wójcik,P39,Y,token 'Dariusz'
+C0821,typo_transposition,Daruisz Wójcik,P39,Y,token 'Dariusz'
+C0822,typo_first_letter,xariusz Wójcik,P39,Y,token 'Dariusz'
+C0823,typo_last_letter,Dariuss Wójcik,P39,Y,token 'Dariusz'
+C0824,typo_substitution,Dariusz Wójkik,P39,Y,token 'Wójcik'
+C0825,typo_deletion,Dariusz Wójik,P39,Y,token 'Wójcik'
+C0826,typo_insertion,Dariusz Wójccik,P39,Y,token 'Wójcik'
+C0827,typo_transposition,Dariusz Wójick,P39,Y,token 'Wójcik'
+C0828,typo_first_letter,Dariusz xójcik,P39,Y,token 'Wójcik'
+C0829,typo_last_letter,Dariusz Wójcis,P39,Y,token 'Wójcik'
+C0830,exact,Dariusz Wójcik,P39,Y,
+C0831,case_punct,DARIUSZ WÓJCIK,P39,Y,
+C0832,case_punct,dariusz  wójcik,P39,Y,
+C0833,case_punct,  Dariusz Wójcik ,P39,Y,
+C0834,diacritics_removed,Dariusz Wojcik,P39,Y,
+C0835,diacritics_added_back,Dariusz Wójcik,P39,Y,
+C0836,word_order_reversed,Wójcik Dariusz,P39,Y,
+C0837,surname_comma_given,"Wójcik, Dariusz",P39,Y,
+C0838,title_prefix,Dr. Dariusz Wójcik,P39,Y,
+C0839,title_prefix,Mr Dariusz Wójcik,P39,Y,
+C0840,title_prefix,President Dariusz Wójcik,P39,Y,
+C0841,typo_substitution,Nguzi Okonkwo-Eze,P40,Y,token 'Ngozi'
+C0842,typo_deletion,Ngzi Okonkwo-Eze,P40,Y,token 'Ngozi'
+C0843,typo_insertion,Ngoozi Okonkwo-Eze,P40,Y,token 'Ngozi'
+C0844,typo_transposition,Ngzoi Okonkwo-Eze,P40,Y,token 'Ngozi'
+C0845,typo_first_letter,xgozi Okonkwo-Eze,P40,Y,token 'Ngozi'
+C0846,typo_last_letter,Ngozs Okonkwo-Eze,P40,Y,token 'Ngozi'
+C0847,typo_substitution,Ngozi Okomkwo-Eze,P40,Y,token 'Okonkwo-Eze'
+C0848,typo_deletion,Ngozi Okokwo-Eze,P40,Y,token 'Okonkwo-Eze'
+C0849,typo_insertion,Ngozi Okonnkwo-Eze,P40,Y,token 'Okonkwo-Eze'
+C0850,typo_transposition,Ngozi Okoknwo-Eze,P40,Y,token 'Okonkwo-Eze'
+C0851,typo_first_letter,Ngozi xkonkwo-Eze,P40,Y,token 'Okonkwo-Eze'
+C0852,typo_last_letter,Ngozi Okonkws-Eze,P40,Y,token 'Okonkwo-Eze'
+C0853,exact,Ngozi Okonkwo-Eze,P40,Y,
+C0854,case_punct,NGOZI OKONKWO-EZE,P40,Y,
+C0855,case_punct,ngozi  okonkwo-eze,P40,Y,
+C0856,case_punct,  Ngozi Okonkwo-Eze ,P40,Y,
+C0857,word_order_reversed,Okonkwo-Eze Ngozi,P40,Y,
+C0858,surname_comma_given,"Okonkwo-Eze, Ngozi",P40,Y,
+C0859,title_prefix,Dr. Ngozi Okonkwo-Eze,P40,Y,
+C0860,title_prefix,Mr Ngozi Okonkwo-Eze,P40,Y,
+C0861,title_prefix,President Ngozi Okonkwo-Eze,P40,Y,
+C0862,typo_substitution,Carros Alberto Fernandez de la Vega,P41,Y,token 'Carlos'
+C0863,typo_deletion,Caros Alberto Fernandez de la Vega,P41,Y,token 'Carlos'
+C0864,typo_insertion,Carllos Alberto Fernandez de la Vega,P41,Y,token 'Carlos'
+C0865,typo_transposition,Carols Alberto Fernandez de la Vega,P41,Y,token 'Carlos'
+C0866,typo_first_letter,xarlos Alberto Fernandez de la Vega,P41,Y,token 'Carlos'
+C0867,typo_last_letter,Carloa Alberto Fernandez de la Vega,P41,Y,token 'Carlos'
+C0868,typo_substitution,Carlos Alberto Fernendez de la Vega,P41,Y,token 'Fernandez'
+C0869,typo_deletion,Carlos Alberto Fernndez de la Vega,P41,Y,token 'Fernandez'
+C0870,typo_insertion,Carlos Alberto Fernaandez de la Vega,P41,Y,token 'Fernandez'
+C0871,typo_transposition,Carlos Alberto Fernnadez de la Vega,P41,Y,token 'Fernandez'
+C0872,typo_first_letter,Carlos Alberto xernandez de la Vega,P41,Y,token 'Fernandez'
+C0873,typo_last_letter,Carlos Alberto Fernandes de la Vega,P41,Y,token 'Fernandez'
+C0874,exact,Carlos Alberto Fernandez de la Vega,P41,Y,
+C0875,case_punct,CARLOS ALBERTO FERNANDEZ DE LA VEGA,P41,Y,
+C0876,case_punct,carlos  alberto  fernandez  de  la  vega,P41,Y,
+C0877,case_punct,"  Carlos Alberto , Fernandez , de , la , Vega ",P41,Y,
+C0878,word_order_reversed,Vega la de Fernandez Alberto Carlos,P41,Y,
+C0879,surname_comma_given,"Vega, Carlos Alberto Fernandez de la",P41,Y,
+C0880,title_prefix,Dr. Carlos Alberto Fernandez de la Vega,P41,Y,
+C0881,title_prefix,Mr Carlos Alberto Fernandez de la Vega,P41,Y,
+C0882,title_prefix,President Carlos Alberto Fernandez de la Vega,P41,Y,
+C0883,middle_name_dropped,Carlos Vega,P41,Y,first + last only
+C0884,given_initial,C. Alberto Fernandez de la Vega,P41,Y,given name as an initial
+C0885,typo_substitution,Andars Jensen,P42,Y,token 'Anders'
+C0886,typo_deletion,Andrs Jensen,P42,Y,token 'Anders'
+C0887,typo_insertion,Andeers Jensen,P42,Y,token 'Anders'
+C0888,typo_transposition,Andres Jensen,P42,Y,token 'Anders'
+C0889,typo_first_letter,xnders Jensen,P42,Y,token 'Anders'
+C0890,typo_last_letter,Andera Jensen,P42,Y,token 'Anders'
+C0891,typo_substitution,Anders Jenzen,P42,Y,token 'Jensen'
+C0892,typo_deletion,Anders Jenen,P42,Y,token 'Jensen'
+C0893,typo_insertion,Anders Jenssen,P42,Y,token 'Jensen'
+C0894,typo_transposition,Anders Jenesn,P42,Y,token 'Jensen'
+C0895,typo_first_letter,Anders xensen,P42,Y,token 'Jensen'
+C0896,typo_last_letter,Anders Jenses,P42,Y,token 'Jensen'
+C0897,exact,Anders Jensen,P42,Y,
+C0898,case_punct,ANDERS JENSEN,P42,Y,
+C0899,case_punct,anders  jensen,P42,Y,
+C0900,case_punct,  Anders Jensen ,P42,Y,
+C0901,word_order_reversed,Jensen Anders,P42,Y,
+C0902,surname_comma_given,"Jensen, Anders",P42,Y,
+C0903,title_prefix,Dr. Anders Jensen,P42,Y,
+C0904,title_prefix,Mr Anders Jensen,P42,Y,
+C0905,title_prefix,President Anders Jensen,P42,Y,
+C0906,typo_substitution,Svetrana Ivanovna Kuznetsova,P43,Y,token 'Svetlana'
+C0907,typo_deletion,Svetana Ivanovna Kuznetsova,P43,Y,token 'Svetlana'
+C0908,typo_insertion,Svetllana Ivanovna Kuznetsova,P43,Y,token 'Svetlana'
+C0909,typo_transposition,Svetalna Ivanovna Kuznetsova,P43,Y,token 'Svetlana'
+C0910,typo_first_letter,xvetlana Ivanovna Kuznetsova,P43,Y,token 'Svetlana'
+C0911,typo_last_letter,Svetlans Ivanovna Kuznetsova,P43,Y,token 'Svetlana'
+C0912,typo_substitution,Svetlana Ivanovna Kuznedsova,P43,Y,token 'Kuznetsova'
+C0913,typo_deletion,Svetlana Ivanovna Kuznesova,P43,Y,token 'Kuznetsova'
+C0914,typo_insertion,Svetlana Ivanovna Kuznettsova,P43,Y,token 'Kuznetsova'
+C0915,typo_transposition,Svetlana Ivanovna Kuznestova,P43,Y,token 'Kuznetsova'
+C0916,typo_first_letter,Svetlana Ivanovna xuznetsova,P43,Y,token 'Kuznetsova'
+C0917,typo_last_letter,Svetlana Ivanovna Kuznetsovs,P43,Y,token 'Kuznetsova'
+C0918,exact,Svetlana Ivanovna Kuznetsova,P43,Y,
+C0919,exact_alias_or_native_script,Светлана Ивановна Кузнецова,P43,Y,
+C0920,case_punct,SVETLANA IVANOVNA KUZNETSOVA,P43,Y,
+C0921,case_punct,svetlana  ivanovna  kuznetsova,P43,Y,
+C0922,case_punct,"  Svetlana Ivanovna , Kuznetsova ",P43,Y,
+C0923,word_order_reversed,Kuznetsova Ivanovna Svetlana,P43,Y,
+C0924,surname_comma_given,"Kuznetsova, Svetlana Ivanovna",P43,Y,
+C0925,title_prefix,Dr. Svetlana Ivanovna Kuznetsova,P43,Y,
+C0926,title_prefix,Mr Svetlana Ivanovna Kuznetsova,P43,Y,
+C0927,title_prefix,President Svetlana Ivanovna Kuznetsova,P43,Y,
+C0928,middle_name_dropped,Svetlana Kuznetsova,P43,Y,first + last only
+C0929,given_initial,S. Ivanovna Kuznetsova,P43,Y,given name as an initial
+C0930,typo_substitution,Abdurlah bin Abdulaziz Al Saud,P44,Y,token 'Abdullah'
+C0931,typo_deletion,Abdulah bin Abdulaziz Al Saud,P44,Y,token 'Abdullah'
+C0932,typo_insertion,Abdulllah bin Abdulaziz Al Saud,P44,Y,token 'Abdullah'
+C0933,typo_transposition,Abdullah bin Abdulaziz Al Saud,P44,Y,token 'Abdullah'
+C0934,typo_first_letter,xbdullah bin Abdulaziz Al Saud,P44,Y,token 'Abdullah'
+C0935,typo_last_letter,Abdullas bin Abdulaziz Al Saud,P44,Y,token 'Abdullah'
+C0936,typo_substitution,Abdullah bin Abduraziz Al Saud,P44,Y,token 'Abdulaziz'
+C0937,typo_deletion,Abdullah bin Abduaziz Al Saud,P44,Y,token 'Abdulaziz'
+C0938,typo_insertion,Abdullah bin Abdullaziz Al Saud,P44,Y,token 'Abdulaziz'
+C0939,typo_transposition,Abdullah bin Abdualziz Al Saud,P44,Y,token 'Abdulaziz'
+C0940,typo_first_letter,Abdullah bin xbdulaziz Al Saud,P44,Y,token 'Abdulaziz'
+C0941,typo_last_letter,Abdullah bin Abdulazis Al Saud,P44,Y,token 'Abdulaziz'
+C0942,exact,Abdullah bin Abdulaziz Al Saud,P44,Y,
+C0943,exact_alias_or_native_script,عبدالله بن عبدالعزيز آل سعود,P44,Y,
+C0944,case_punct,ABDULLAH BIN ABDULAZIZ AL SAUD,P44,Y,
+C0945,case_punct,abdullah  bin  abdulaziz  al  saud,P44,Y,
+C0946,case_punct,"  Abdullah bin , Abdulaziz , Al , Saud ",P44,Y,
+C0947,word_order_reversed,Saud Al Abdulaziz bin Abdullah,P44,Y,
+C0948,surname_comma_given,"Saud, Abdullah bin Abdulaziz Al",P44,Y,
+C0949,title_prefix,Dr. Abdullah bin Abdulaziz Al Saud,P44,Y,
+C0950,title_prefix,Mr Abdullah bin Abdulaziz Al Saud,P44,Y,
+C0951,title_prefix,President Abdullah bin Abdulaziz Al Saud,P44,Y,
+C0952,middle_name_dropped,Abdullah Saud,P44,Y,first + last only
+C0953,given_initial,A. bin Abdulaziz Al Saud,P44,Y,given name as an initial
+C0954,typo_substitution,Kweme Nkrumah Mensah,P45,Y,token 'Kwame'
+C0955,typo_deletion,Kwme Nkrumah Mensah,P45,Y,token 'Kwame'
+C0956,typo_insertion,Kwaame Nkrumah Mensah,P45,Y,token 'Kwame'
+C0957,typo_transposition,Kwmae Nkrumah Mensah,P45,Y,token 'Kwame'
+C0958,typo_first_letter,xwame Nkrumah Mensah,P45,Y,token 'Kwame'
+C0959,typo_last_letter,Kwams Nkrumah Mensah,P45,Y,token 'Kwame'
+C0960,typo_substitution,Kwame Nkrumah Menzah,P45,Y,token 'Mensah'
+C0961,typo_deletion,Kwame Nkrumah Menah,P45,Y,token 'Mensah'
+C0962,typo_insertion,Kwame Nkrumah Menssah,P45,Y,token 'Mensah'
+C0963,typo_transposition,Kwame Nkrumah Menash,P45,Y,token 'Mensah'
+C0964,typo_first_letter,Kwame Nkrumah xensah,P45,Y,token 'Mensah'
+C0965,typo_last_letter,Kwame Nkrumah Mensas,P45,Y,token 'Mensah'
+C0966,exact,Kwame Nkrumah Mensah,P45,Y,
+C0967,case_punct,KWAME NKRUMAH MENSAH,P45,Y,
+C0968,case_punct,kwame  nkrumah  mensah,P45,Y,
+C0969,case_punct,"  Kwame Nkrumah , Mensah ",P45,Y,
+C0970,word_order_reversed,Mensah Nkrumah Kwame,P45,Y,
+C0971,surname_comma_given,"Mensah, Kwame Nkrumah",P45,Y,
+C0972,title_prefix,Dr. Kwame Nkrumah Mensah,P45,Y,
+C0973,title_prefix,Mr Kwame Nkrumah Mensah,P45,Y,
+C0974,title_prefix,President Kwame Nkrumah Mensah,P45,Y,
+C0975,middle_name_dropped,Kwame Mensah,P45,Y,first + last only
+C0976,given_initial,K. Nkrumah Mensah,P45,Y,given name as an initial
+C0977,typo_substitution,Wagmer Group,O01,Y,token 'Wagner'
+C0978,typo_deletion,Wager Group,O01,Y,token 'Wagner'
+C0979,typo_insertion,Wagnner Group,O01,Y,token 'Wagner'
+C0980,typo_transposition,Wagenr Group,O01,Y,token 'Wagner'
+C0981,typo_first_letter,xagner Group,O01,Y,token 'Wagner'
+C0982,typo_last_letter,Wagnes Group,O01,Y,token 'Wagner'
+C0983,typo_substitution,Wagner Gruup,O01,Y,token 'Group'
+C0984,typo_deletion,Wagner Grup,O01,Y,token 'Group'
+C0985,typo_insertion,Wagner Grooup,O01,Y,token 'Group'
+C0986,typo_transposition,Wagner Gruop,O01,Y,token 'Group'
+C0987,typo_first_letter,Wagner xroup,O01,Y,token 'Group'
+C0988,typo_last_letter,Wagner Grous,O01,Y,token 'Group'
+C0989,exact,Wagner Group,O01,Y,
+C0990,exact_alias_or_native_script,PMC Wagner,O01,Y,
+C0991,case_punct,WAGNER GROUP,O01,Y,
+C0992,case_punct,wagner  group,O01,Y,
+C0993,case_punct,  Wagner Group ,O01,Y,
+C0994,typo_substitution,Islemic Revolutionary Guard Corps,O02,Y,token 'Islamic'
+C0995,typo_deletion,Islmic Revolutionary Guard Corps,O02,Y,token 'Islamic'
+C0996,typo_insertion,Islaamic Revolutionary Guard Corps,O02,Y,token 'Islamic'
+C0997,typo_transposition,Islmaic Revolutionary Guard Corps,O02,Y,token 'Islamic'
+C0998,typo_first_letter,xslamic Revolutionary Guard Corps,O02,Y,token 'Islamic'
+C0999,typo_last_letter,Islamis Revolutionary Guard Corps,O02,Y,token 'Islamic'
+C1000,typo_substitution,Islamic Revolutionary Guard Colps,O02,Y,token 'Corps'
+C1001,typo_deletion,Islamic Revolutionary Guard Cops,O02,Y,token 'Corps'
+C1002,typo_insertion,Islamic Revolutionary Guard Corrps,O02,Y,token 'Corps'
+C1003,typo_transposition,Islamic Revolutionary Guard Coprs,O02,Y,token 'Corps'
+C1004,typo_first_letter,Islamic Revolutionary Guard xorps,O02,Y,token 'Corps'
+C1005,typo_last_letter,Islamic Revolutionary Guard Corpa,O02,Y,token 'Corps'
+C1006,exact,Islamic Revolutionary Guard Corps,O02,Y,
+C1007,exact_alias_or_native_script,IRGC,O02,Y,
+C1008,exact_alias_or_native_script,سپاه پاسداران انقلاب اسلامی,O02,Y,
+C1009,case_punct,ISLAMIC REVOLUTIONARY GUARD CORPS,O02,Y,
+C1010,case_punct,islamic  revolutionary  guard  corps,O02,Y,
+C1011,case_punct,"  Islamic Revolutionary , Guard , Corps ",O02,Y,
+C1012,typo_substitution,Al-Qaeda,O03,Y,token 'Al-Qaida'
+C1013,typo_deletion,Al-Qada,O03,Y,token 'Al-Qaida'
+C1014,typo_insertion,Al-Qaiida,O03,Y,token 'Al-Qaida'
+C1015,typo_transposition,Al-Qadia,O03,Y,token 'Al-Qaida'
+C1016,typo_first_letter,Al-xaida,O03,Y,token 'Al-Qaida'
+C1017,typo_last_letter,Al-Qaids,O03,Y,token 'Al-Qaida'
+C1018,typo_substitution,Al-Qaeda,O03,Y,token 'Al-Qaida'
+C1019,typo_deletion,Al-Qada,O03,Y,token 'Al-Qaida'
+C1020,typo_insertion,Al-Qaiida,O03,Y,token 'Al-Qaida'
+C1021,typo_transposition,Al-Qadia,O03,Y,token 'Al-Qaida'
+C1022,typo_first_letter,Al-xaida,O03,Y,token 'Al-Qaida'
+C1023,typo_last_letter,Al-Qaids,O03,Y,token 'Al-Qaida'
+C1024,exact,Al-Qaida,O03,Y,
+C1025,exact_alias_or_native_script,Al Qaeda,O03,Y,
+C1026,exact_alias_or_native_script,القاعدة,O03,Y,
+C1027,case_punct,AL-QAIDA,O03,Y,
+C1028,case_punct,al-qaida,O03,Y,
+C1029,case_punct,  Al-Qaida ,O03,Y,
+C1030,typo_substitution,Rosmeft Oil Company,O04,Y,token 'Rosneft'
+C1031,typo_deletion,Roseft Oil Company,O04,Y,token 'Rosneft'
+C1032,typo_insertion,Rosnneft Oil Company,O04,Y,token 'Rosneft'
+C1033,typo_transposition,Rosenft Oil Company,O04,Y,token 'Rosneft'
+C1034,typo_first_letter,xosneft Oil Company,O04,Y,token 'Rosneft'
+C1035,typo_last_letter,Rosnefs Oil Company,O04,Y,token 'Rosneft'
+C1036,typo_substitution,Rosneft Oil Combany,O04,Y,token 'Company'
+C1037,typo_deletion,Rosneft Oil Comany,O04,Y,token 'Company'
+C1038,typo_insertion,Rosneft Oil Comppany,O04,Y,token 'Company'
+C1039,typo_transposition,Rosneft Oil Comapny,O04,Y,token 'Company'
+C1040,typo_first_letter,Rosneft Oil xompany,O04,Y,token 'Company'
+C1041,typo_last_letter,Rosneft Oil Compans,O04,Y,token 'Company'
+C1042,exact,Rosneft Oil Company,O04,Y,
+C1043,exact_alias_or_native_script,Роснефть,O04,Y,
+C1044,case_punct,ROSNEFT OIL COMPANY,O04,Y,
+C1045,case_punct,rosneft  oil  company,O04,Y,
+C1046,case_punct,"  Rosneft Oil , Company ",O04,Y,
+C1047,typo_substitution,"Huavei Technologies Co., Ltd.",O05,Y,token 'Huawei'
+C1048,typo_deletion,"Huaei Technologies Co., Ltd.",O05,Y,token 'Huawei'
+C1049,typo_insertion,"Huawwei Technologies Co., Ltd.",O05,Y,token 'Huawei'
+C1050,typo_transposition,"Huaewi Technologies Co., Ltd.",O05,Y,token 'Huawei'
+C1051,typo_first_letter,"xuawei Technologies Co., Ltd.",O05,Y,token 'Huawei'
+C1052,typo_last_letter,"Huawes Technologies Co., Ltd.",O05,Y,token 'Huawei'
+C1053,typo_substitution,"Huawei Technorogies Co., Ltd.",O05,Y,token 'Technologies'
+C1054,typo_deletion,"Huawei Technoogies Co., Ltd.",O05,Y,token 'Technologies'
+C1055,typo_insertion,"Huawei Technollogies Co., Ltd.",O05,Y,token 'Technologies'
+C1056,typo_transposition,"Huawei Technoolgies Co., Ltd.",O05,Y,token 'Technologies'
+C1057,typo_first_letter,"Huawei xechnologies Co., Ltd.",O05,Y,token 'Technologies'
+C1058,typo_last_letter,"Huawei Technologiea Co., Ltd.",O05,Y,token 'Technologies'
+C1059,exact,"Huawei Technologies Co., Ltd.",O05,Y,
+C1060,exact_alias_or_native_script,华为技术有限公司,O05,Y,
+C1061,case_punct,"HUAWEI TECHNOLOGIES CO., LTD.",O05,Y,
+C1062,case_punct,"huawei  technologies  co.,  ltd.",O05,Y,
+C1063,case_punct,"  Huawei Technologies , Co., , Ltd. ",O05,Y,
+C1064,typo_substitution,Bank Merli Iran,O06,Y,token 'Melli'
+C1065,typo_deletion,Bank Meli Iran,O06,Y,token 'Melli'
+C1066,typo_insertion,Bank Mellli Iran,O06,Y,token 'Melli'
+C1067,typo_transposition,Bank Melli Iran,O06,Y,token 'Melli'
+C1068,typo_first_letter,Bank xelli Iran,O06,Y,token 'Melli'
+C1069,typo_last_letter,Bank Mells Iran,O06,Y,token 'Melli'
+C1070,typo_substitution,Bank Merli Iran,O06,Y,token 'Melli'
+C1071,typo_deletion,Bank Meli Iran,O06,Y,token 'Melli'
+C1072,typo_insertion,Bank Mellli Iran,O06,Y,token 'Melli'
+C1073,typo_transposition,Bank Melli Iran,O06,Y,token 'Melli'
+C1074,typo_first_letter,Bank xelli Iran,O06,Y,token 'Melli'
+C1075,typo_last_letter,Bank Mells Iran,O06,Y,token 'Melli'
+C1076,exact,Bank Melli Iran,O06,Y,
+C1077,exact_alias_or_native_script,بانک ملی ایران,O06,Y,
+C1078,case_punct,BANK MELLI IRAN,O06,Y,
+C1079,case_punct,bank  melli  iran,O06,Y,
+C1080,case_punct,"  Bank Melli , Iran ",O06,Y,
+C1081,typo_substitution,Hizbellah,O07,Y,token 'Hizballah'
+C1082,typo_deletion,Hizbllah,O07,Y,token 'Hizballah'
+C1083,typo_insertion,Hizbaallah,O07,Y,token 'Hizballah'
+C1084,typo_transposition,Hizblalah,O07,Y,token 'Hizballah'
+C1085,typo_first_letter,xizballah,O07,Y,token 'Hizballah'
+C1086,typo_last_letter,Hizballas,O07,Y,token 'Hizballah'
+C1087,typo_substitution,Hizbellah,O07,Y,token 'Hizballah'
+C1088,typo_deletion,Hizbllah,O07,Y,token 'Hizballah'
+C1089,typo_insertion,Hizbaallah,O07,Y,token 'Hizballah'
+C1090,typo_transposition,Hizblalah,O07,Y,token 'Hizballah'
+C1091,typo_first_letter,xizballah,O07,Y,token 'Hizballah'
+C1092,typo_last_letter,Hizballas,O07,Y,token 'Hizballah'
+C1093,exact,Hizballah,O07,Y,
+C1094,exact_alias_or_native_script,Hezbollah,O07,Y,
+C1095,exact_alias_or_native_script,حزب الله,O07,Y,
+C1096,case_punct,HIZBALLAH,O07,Y,
+C1097,case_punct,hizballah,O07,Y,
+C1098,case_punct,  Hizballah ,O07,Y,
+C1099,typo_substitution,Sberpank of Russia PJSC,O08,Y,token 'Sberbank'
+C1100,typo_deletion,Sberank of Russia PJSC,O08,Y,token 'Sberbank'
+C1101,typo_insertion,Sberbbank of Russia PJSC,O08,Y,token 'Sberbank'
+C1102,typo_transposition,Sberabnk of Russia PJSC,O08,Y,token 'Sberbank'
+C1103,typo_first_letter,xberbank of Russia PJSC,O08,Y,token 'Sberbank'
+C1104,typo_last_letter,Sberbans of Russia PJSC,O08,Y,token 'Sberbank'
+C1105,typo_substitution,Sberbank of Ruszia PJSC,O08,Y,token 'Russia'
+C1106,typo_deletion,Sberbank of Rusia PJSC,O08,Y,token 'Russia'
+C1107,typo_insertion,Sberbank of Russsia PJSC,O08,Y,token 'Russia'
+C1108,typo_transposition,Sberbank of Rusisa PJSC,O08,Y,token 'Russia'
+C1109,typo_first_letter,Sberbank of xussia PJSC,O08,Y,token 'Russia'
+C1110,typo_last_letter,Sberbank of Russis PJSC,O08,Y,token 'Russia'
+C1111,exact,Sberbank of Russia PJSC,O08,Y,
+C1112,exact_alias_or_native_script,Сбербанк России ПАО,O08,Y,
+C1113,case_punct,SBERBANK OF RUSSIA PJSC,O08,Y,
+C1114,case_punct,sberbank  of  russia  pjsc,O08,Y,
+C1115,case_punct,"  Sberbank of , Russia , PJSC ",O08,Y,
+C1116,typo_substitution,"Petruleos de Venezuela, S.A.",O09,Y,token 'Petroleos'
+C1117,typo_deletion,"Petrleos de Venezuela, S.A.",O09,Y,token 'Petroleos'
+C1118,typo_insertion,"Petrooleos de Venezuela, S.A.",O09,Y,token 'Petroleos'
+C1119,typo_transposition,"Petrloeos de Venezuela, S.A.",O09,Y,token 'Petroleos'
+C1120,typo_first_letter,"xetroleos de Venezuela, S.A.",O09,Y,token 'Petroleos'
+C1121,typo_last_letter,"Petroleoa de Venezuela, S.A.",O09,Y,token 'Petroleos'
+C1122,typo_substitution,"Petroleos de Venesuela, S.A.",O09,Y,"token 'Venezuela,'"
+C1123,typo_deletion,"Petroleos de Veneuela, S.A.",O09,Y,"token 'Venezuela,'"
+C1124,typo_insertion,"Petroleos de Venezzuela, S.A.",O09,Y,"token 'Venezuela,'"
+C1125,typo_transposition,"Petroleos de Veneuzela, S.A.",O09,Y,"token 'Venezuela,'"
+C1126,typo_first_letter,"Petroleos de xenezuela, S.A.",O09,Y,"token 'Venezuela,'"
+C1127,typo_last_letter,"Petroleos de Venezuels, S.A.",O09,Y,"token 'Venezuela,'"
+C1128,exact,"Petroleos de Venezuela, S.A.",O09,Y,
+C1129,exact_alias_or_native_script,PDVSA,O09,Y,
+C1130,case_punct,"PETROLEOS DE VENEZUELA, S.A.",O09,Y,
+C1131,case_punct,"petroleos  de  venezuela,  s.a.",O09,Y,
+C1132,case_punct,"  Petroleos de , Venezuela, , S.A. ",O09,Y,
+C1133,typo_substitution,Al-Shapaab,O10,Y,token 'Al-Shabaab'
+C1134,typo_deletion,Al-Shaaab,O10,Y,token 'Al-Shabaab'
+C1135,typo_insertion,Al-Shabbaab,O10,Y,token 'Al-Shabaab'
+C1136,typo_transposition,Al-Shaabab,O10,Y,token 'Al-Shabaab'
+C1137,typo_first_letter,Al-xhabaab,O10,Y,token 'Al-Shabaab'
+C1138,typo_last_letter,Al-Shabaas,O10,Y,token 'Al-Shabaab'
+C1139,typo_substitution,Al-Shapaab,O10,Y,token 'Al-Shabaab'
+C1140,typo_deletion,Al-Shaaab,O10,Y,token 'Al-Shabaab'
+C1141,typo_insertion,Al-Shabbaab,O10,Y,token 'Al-Shabaab'
+C1142,typo_transposition,Al-Shaabab,O10,Y,token 'Al-Shabaab'
+C1143,typo_first_letter,Al-xhabaab,O10,Y,token 'Al-Shabaab'
+C1144,typo_last_letter,Al-Shabaas,O10,Y,token 'Al-Shabaab'
+C1145,exact,Al-Shabaab,O10,Y,
+C1146,exact_alias_or_native_script,حركة الشباب,O10,Y,
+C1147,case_punct,AL-SHABAAB,O10,Y,
+C1148,case_punct,al-shabaab,O10,Y,
+C1149,case_punct,  Al-Shabaab ,O10,Y,
+C1150,typo_substitution,Kolea Mining Development Trading Corporation,O11,Y,token 'Korea'
+C1151,typo_deletion,Koea Mining Development Trading Corporation,O11,Y,token 'Korea'
+C1152,typo_insertion,Korrea Mining Development Trading Corporation,O11,Y,token 'Korea'
+C1153,typo_transposition,Koera Mining Development Trading Corporation,O11,Y,token 'Korea'
+C1154,typo_first_letter,xorea Mining Development Trading Corporation,O11,Y,token 'Korea'
+C1155,typo_last_letter,Kores Mining Development Trading Corporation,O11,Y,token 'Korea'
+C1156,typo_substitution,Korea Mining Development Trading Corpolation,O11,Y,token 'Corporation'
+C1157,typo_deletion,Korea Mining Development Trading Corpoation,O11,Y,token 'Corporation'
+C1158,typo_insertion,Korea Mining Development Trading Corporration,O11,Y,token 'Corporation'
+C1159,typo_transposition,Korea Mining Development Trading Corpoartion,O11,Y,token 'Corporation'
+C1160,typo_first_letter,Korea Mining Development Trading xorporation,O11,Y,token 'Corporation'
+C1161,typo_last_letter,Korea Mining Development Trading Corporatios,O11,Y,token 'Corporation'
+C1162,exact,Korea Mining Development Trading Corporation,O11,Y,
+C1163,exact_alias_or_native_script,KOMID,O11,Y,
+C1164,case_punct,KOREA MINING DEVELOPMENT TRADING CORPORATION,O11,Y,
+C1165,case_punct,korea  mining  development  trading  corporation,O11,Y,
+C1166,case_punct,"  Korea Mining , Development , Trading , Corporation ",O11,Y,
+C1167,typo_substitution,Nortic Marine Trading AB,O12,Y,token 'Nordic'
+C1168,typo_deletion,Noric Marine Trading AB,O12,Y,token 'Nordic'
+C1169,typo_insertion,Norddic Marine Trading AB,O12,Y,token 'Nordic'
+C1170,typo_transposition,Noridc Marine Trading AB,O12,Y,token 'Nordic'
+C1171,typo_first_letter,xordic Marine Trading AB,O12,Y,token 'Nordic'
+C1172,typo_last_letter,Nordis Marine Trading AB,O12,Y,token 'Nordic'
+C1173,typo_substitution,Nordic Marine Trating AB,O12,Y,token 'Trading'
+C1174,typo_deletion,Nordic Marine Traing AB,O12,Y,token 'Trading'
+C1175,typo_insertion,Nordic Marine Tradding AB,O12,Y,token 'Trading'
+C1176,typo_transposition,Nordic Marine Traidng AB,O12,Y,token 'Trading'
+C1177,typo_first_letter,Nordic Marine xrading AB,O12,Y,token 'Trading'
+C1178,typo_last_letter,Nordic Marine Tradins AB,O12,Y,token 'Trading'
+C1179,exact,Nordic Marine Trading AB,O12,Y,
+C1180,case_punct,NORDIC MARINE TRADING AB,O12,Y,
+C1181,case_punct,nordic  marine  trading  ab,O12,Y,
+C1182,case_punct,"  Nordic Marine , Trading , AB ",O12,Y,
+C1183,typo_substitution,Glopal Star Shipping FZE,O13,Y,token 'Global'
+C1184,typo_deletion,Gloal Star Shipping FZE,O13,Y,token 'Global'
+C1185,typo_insertion,Globbal Star Shipping FZE,O13,Y,token 'Global'
+C1186,typo_transposition,Gloabl Star Shipping FZE,O13,Y,token 'Global'
+C1187,typo_first_letter,xlobal Star Shipping FZE,O13,Y,token 'Global'
+C1188,typo_last_letter,Globas Star Shipping FZE,O13,Y,token 'Global'
+C1189,typo_substitution,Global Star Shipbing FZE,O13,Y,token 'Shipping'
+C1190,typo_deletion,Global Star Shiping FZE,O13,Y,token 'Shipping'
+C1191,typo_insertion,Global Star Shippping FZE,O13,Y,token 'Shipping'
+C1192,typo_transposition,Global Star Shipipng FZE,O13,Y,token 'Shipping'
+C1193,typo_first_letter,Global Star xhipping FZE,O13,Y,token 'Shipping'
+C1194,typo_last_letter,Global Star Shippins FZE,O13,Y,token 'Shipping'
+C1195,exact,Global Star Shipping FZE,O13,Y,
+C1196,case_punct,GLOBAL STAR SHIPPING FZE,O13,Y,
+C1197,case_punct,global  star  shipping  fze,O13,Y,
+C1198,case_punct,"  Global Star , Shipping , FZE ",O13,Y,
+C1199,typo_substitution,Tehlan Petrochemical Holding Company,O14,Y,token 'Tehran'
+C1200,typo_deletion,Tehan Petrochemical Holding Company,O14,Y,token 'Tehran'
+C1201,typo_insertion,Tehrran Petrochemical Holding Company,O14,Y,token 'Tehran'
+C1202,typo_transposition,Teharn Petrochemical Holding Company,O14,Y,token 'Tehran'
+C1203,typo_first_letter,xehran Petrochemical Holding Company,O14,Y,token 'Tehran'
+C1204,typo_last_letter,Tehras Petrochemical Holding Company,O14,Y,token 'Tehran'
+C1205,typo_substitution,Tehran Petrochemical Holding Combany,O14,Y,token 'Company'
+C1206,typo_deletion,Tehran Petrochemical Holding Comany,O14,Y,token 'Company'
+C1207,typo_insertion,Tehran Petrochemical Holding Comppany,O14,Y,token 'Company'
+C1208,typo_transposition,Tehran Petrochemical Holding Comapny,O14,Y,token 'Company'
+C1209,typo_first_letter,Tehran Petrochemical Holding xompany,O14,Y,token 'Company'
+C1210,typo_last_letter,Tehran Petrochemical Holding Compans,O14,Y,token 'Company'
+C1211,exact,Tehran Petrochemical Holding Company,O14,Y,
+C1212,case_punct,TEHRAN PETROCHEMICAL HOLDING COMPANY,O14,Y,
+C1213,case_punct,tehran  petrochemical  holding  company,O14,Y,
+C1214,case_punct,"  Tehran Petrochemical , Holding , Company ",O14,Y,
+C1215,variant_latin,Oussama Ben Laden,P01,Y,French spelling
+C1216,variant_latin,Usama Bin Ladin,P01,Y,UN spelling
+C1217,variant_latin,Ussama Ibn Laden,P01,Y,
+C1218,variant_latin,Osama Bin Ladin,P01,Y,
+C1219,variant_latin,Usamah bin Laden,P01,Y,
+C1220,variant_script,Осама бен Ладен,P01,Y,Russian script
+C1221,variant_script,Усама бин Ладен,P01,Y,Russian script
+C1222,variant_script,أسامة بن لادن,P01,Y,Arabic script
+C1223,variant_script,اسامه بن لادن,P01,Y,"Arabic, Persian letters"
+C1224,variant_latin,Ayman Al Zawahri,P02,Y,
+C1225,variant_latin,Aiman az-Zawahiri,P02,Y,
+C1226,variant_latin,Ayman Zawahiri,P02,Y,
+C1227,variant_latin,Ayman el-Zawahry,P02,Y,
+C1228,variant_script,Айман аз-Завахири,P02,Y,Russian script
+C1229,variant_script,ايمن الظواهري,P02,Y,"Arabic, no hamza"
+C1230,variant_latin,Hafez Mohammad Said,P03,Y,
+C1231,variant_latin,Hafiz Mohammed Sayeed,P03,Y,
+C1232,variant_latin,Hafiz Muhammad Saeed,P03,Y,
+C1233,variant_script,حافظ محمد سعيد,P03,Y,Arabic letters
+C1234,variant_latin,Wladimir Putin,P04,Y,German spelling
+C1235,variant_latin,Vladimir Poutine,P04,Y,French
+C1236,variant_latin,Vladimiro Putin,P04,Y,Spanish/Italian
+C1237,variant_script,Володимир Путін,P04,Y,Ukrainian script
+C1238,variant_latin,Vladimir Vladimirovich Putin,P04,Y,with patronymic
+C1239,variant_latin,Putin Vladimir Vladimirovich,P04,Y,Russian order with patronymic
+C1240,variant_latin,Kim Jong-un,P05,Y,hyphen
+C1241,variant_latin,Kim Jong Eun,P05,Y,
+C1242,variant_latin,Kim Jung Un,P05,Y,
+C1243,variant_latin,Kim Jongun,P05,Y,joined
+C1244,variant_latin,Jong Un Kim,P05,Y,given-first
+C1245,variant_script,김 정은,P05,Y,Hangul with space
+C1246,variant_script,金 正恩,P05,Y,Hanja with space
+C1247,variant_latin,Xi Jin Ping,P06,Y,split
+C1248,variant_latin,Jinping Xi,P06,Y,Western order
+C1249,variant_latin,Hsi Chin-ping,P06,G,Wade-Giles
+C1250,variant_script,习 近平,P06,Y,Chinese with space
+C1251,variant_script,習近平,P06,Y,traditional Chinese
+C1252,variant_latin,Nicolás Maduro,P07,Y,dropped second surname
+C1253,variant_latin,Nicolas Maduro Moros,P07,Y,
+C1254,variant_latin,Nikolas Maduro Moros,P07,Y,
+C1255,variant_latin,Alexander Lukashenka,P08,Y,
+C1256,variant_latin,Aleksandr Lukashenko,P08,Y,
+C1257,variant_latin,Alyaksandr Lukashenka,P08,Y,
+C1258,variant_latin,Alexandr Lukashenko,P08,Y,
+C1259,variant_script,Александр Григорьевич Лукашенко,P08,Y,with patronymic
+C1260,variant_script,Лукашенко Александр,P08,Y,surname first
+C1261,variant_latin,Sergey Lavrov,P09,Y,
+C1262,variant_latin,Serguei Lavrov,P09,Y,French
+C1263,variant_latin,Sergej Lawrow,P09,Y,German
+C1264,variant_script,Сергей Викторович Лавров,P09,Y,with patronymic
+C1265,variant_latin,Bashar Al Assad,P10,Y,
+C1266,variant_latin,Bashar el-Assad,P10,Y,
+C1267,variant_latin,Bachar al-Assad,P10,Y,French
+C1268,variant_latin,Baschar al-Assad,P10,Y,German
+C1269,variant_script,بشار حافظ الأسد,P10,Y,with father's name
+C1270,variant_latin,Ali Khamenei,P11,Y,
+C1271,variant_latin,Ali Khamene'i,P11,Y,
+C1272,variant_latin,Seyyed Ali Khamenei,P11,Y,title
+C1273,variant_latin,Ayatollah Ali Khamenei,P11,Y,title
+C1274,variant_script,Хаменеи Али,P11,Y,
+C1275,variant_latin,Dmitri Medvedev,P12,Y,
+C1276,variant_latin,Dmitriy Medvedev,P12,Y,
+C1277,variant_latin,Dimitri Medvedev,P12,Y,
+C1278,variant_latin,Dmitrij Medwedew,P12,Y,German
+C1279,variant_latin,Evgeny Prigozhin,P13,Y,
+C1280,variant_latin,Yevgeniy Prigozhin,P13,Y,
+C1281,variant_latin,Eugene Prigozhin,P13,Y,English given name
+C1282,variant_latin,Yevgeny Prigozin,P13,Y,
+C1283,variant_latin,Hasan Nasrallah,P14,Y,
+C1284,variant_latin,Hassan Nasr Allah,P14,Y,split
+C1285,variant_latin,Hassan Nasrullah,P14,Y,
+C1286,variant_latin,Hassan Nasrallah,P14,Y,
+C1287,variant_script,حسن نصرالله,P14,Y,joined
+C1288,variant_latin,Mohammed Abdel Rahman Hassan Ali,P15,Y,
+C1289,variant_latin,Muhammad Abd al-Rahman Hasan Ali,P15,Y,
+C1290,variant_latin,Mohamad Abdulrahman Hasan Aly,P15,Y,
+C1291,variant_script,محمد عبدالرحمن حسن علي,P15,Y,Arabic
+C1292,variant_script,محمد حسن علي,P15,Y,"Arabic, dropped middle"
+C1293,variant_latin,Fatima Zahra Ben Ali,P16,Y,
+C1294,variant_latin,Fatma Zahra Benali,P16,Y,
+C1295,variant_latin,Fatima Zahra Bin Ali,P16,G,
+C1296,variant_script,فاطمة الزهراء بن علي,P16,G,Arabic
+C1297,variant_latin,José Luis Rodríguez García,P17,Y,accents
+C1298,variant_latin,Jose Luis Rodriguez,P17,Y,one surname
+C1299,variant_latin,Jose L. Rodriguez Garcia,P17,Y,
+C1300,variant_latin,"Rodriguez Garcia, Jose Luis",P17,Y,
+C1301,variant_latin,Giovanni Rossi,P18,Y,
+C1302,variant_latin,Gianni Rossi,P18,Y,nickname
+C1303,variant_latin,Johann Baptist Rossi,P18,Y,German given names
+C1304,variant_latin,Jean-Baptiste Rossi,P18,Y,French given names
+C1305,variant_latin,Jean Pierre Dubois,P19,Y,
+C1306,variant_latin,Jean-Pierre Du Bois,P19,Y,
+C1307,variant_latin,Juan Pedro Dubois,P19,Y,Spanish given names
+C1308,variant_latin,Dubois Jean-Pierre,P19,Y,
+C1309,variant_latin,Hans Joachim Mueller,P20,Y,ue for ü
+C1310,variant_latin,Hans-Joachim Muller,P20,Y,
+C1311,variant_latin,Hans Joachim Miller,P20,Y,English form
+C1312,variant_latin,Mueller Hans-Joachim,P20,Y,
+C1313,variant_latin,Van An Nguyen,P21,Y,Western order
+C1314,variant_script,Nguyễn Văn An,P21,Y,Vietnamese diacritics
+C1315,variant_latin,Nguyen Van-An,P21,Y,
+C1316,variant_latin,Nguyen An,P21,Y,
+C1317,variant_latin,Thi Hoa Tran,P22,Y,
+C1318,variant_script,Trần Thị Hoa,P22,Y,Vietnamese diacritics
+C1319,variant_latin,Tran Hoa,P22,Y,
+C1320,variant_latin,Rajesh Sharma,P23,Y,
+C1321,variant_latin,Rajesh Kumar Sarma,P23,Y,
+C1322,variant_latin,Rajeesh Kumar Sharma,P23,Y,
+C1323,variant_script,राजेश शर्मा,P23,Y,"Devanagari, no middle"
+C1324,variant_script,राजेश कुमार शर्मा,P23,Y,Devanagari
+C1325,variant_latin,Ahmed Yilmaz,P24,Y,
+C1326,variant_latin,Ahmet Yılmaz,P24,Y,dotless i
+C1327,variant_latin,Achmed Yilmaz,P24,Y,
+C1328,variant_latin,Ahmad Yilmaz,P24,Y,
+C1329,variant_latin,Alexander Kovalenko,P25,Y,English given name
+C1330,variant_latin,Aleksandr Kovalenko,P25,Y,
+C1331,variant_latin,Oleksandr Kovalenko,P25,Y,
+C1332,variant_script,Олександр Коваленко,P25,Y,Ukrainian
+C1333,variant_script,Александр Коваленко,P25,Y,Russian
+C1334,variant_latin,Yiannis Papadopoulos,P26,Y,nickname
+C1335,variant_latin,John Papadopoulos,P26,Y,English given name
+C1336,variant_latin,Ioannis Papadopulos,P26,Y,
+C1337,variant_script,Ιωάννης Παπαδόπουλος,P26,Y,Greek
+C1338,variant_script,Ιωαννης Παπαδοπουλος,P26,Y,"Greek, no accents"
+C1339,variant_latin,Sven Ericsson,P27,Y,
+C1340,variant_latin,Sven Eriksen,P27,Y,
+C1341,variant_latin,Sven Erikson,P27,Y,
+C1342,variant_latin,Bjorn Akesson,P28,Y,no diacritics
+C1343,variant_latin,Björn Åkesson,P28,Y,
+C1344,variant_latin,Bjoern Aakesson,P28,Y,alt spelling
+C1345,variant_latin,Bjorn Akeson,P28,Y,
+C1346,variant_latin,Aleksandar Petrović,P29,Y,
+C1347,variant_latin,Alexander Petrovic,P29,Y,
+C1348,variant_latin,Aleksander Petrovich,P29,Y,
+C1349,variant_script,Александар Петровић,P29,Y,Serbian Cyrillic
+C1350,variant_latin,Wei Chen,P30,Y,Western order
+C1351,variant_latin,Chen Wai,P30,G,Cantonese-style
+C1352,variant_script,陈伟,P30,Y,Chinese
+C1353,variant_script,陳偉,P30,Y,traditional Chinese
+C1354,variant_latin,Tan Wei,P30,G,Hokkien spelling
+C1355,variant_latin,Yamamoto Takeshi,P31,Y,Japanese order
+C1356,variant_latin,Takeshi Yamamoto,P31,Y,
+C1357,variant_script,山本武,P31,G,"kanji, no space"
+C1358,variant_script,タケシ ヤマモト,P31,G,katakana
+C1359,variant_latin,Min Aung Hlaing,P32,Y,
+C1360,variant_latin,Senior General Min Aung Hlaing,P32,Y,title
+C1361,variant_latin,Bill Thompson,P33,Y,nickname
+C1362,variant_latin,Will Thompson,P33,Y,nickname
+C1363,variant_latin,Wilhelm Thompson,P33,Y,German given name
+C1364,variant_latin,Guillermo Thompson,P33,Y,Spanish given name
+C1365,variant_latin,Guillaume Thompson,P33,Y,French given name
+C1366,variant_latin,Billy Thomson,P33,Y,nickname + spelling
+C1367,variant_latin,Mikhail Petrov,P34,Y,
+C1368,variant_latin,Mihail Petrov,P34,Y,
+C1369,variant_latin,Miguel Petrov,P34,Y,
+C1370,variant_latin,Michel Petrov,P34,Y,
+C1371,variant_latin,Mikael Petrov,P34,Y,
+C1372,variant_script,Михаил Петров,P34,Y,Russian
+C1373,variant_latin,Mike Petrov,P34,Y,nickname
+C1374,variant_latin,Pyotr Ivanov,P35,Y,
+C1375,variant_latin,Petr Ivanov,P35,Y,
+C1376,variant_latin,Pedro Ivanov,P35,Y,
+C1377,variant_latin,Pierre Ivanov,P35,Y,
+C1378,variant_latin,Pjotr Iwanow,P35,Y,German
+C1379,variant_script,Пётр Иванов,P35,Y,Russian
+C1380,variant_script,Петр Иванов,P35,Y,"Russian, no diaeresis"
+C1381,variant_latin,Michael Gorbachev,P36,Y,English given name
+C1382,variant_latin,Mikhail Gorbatchev,P36,Y,French
+C1383,variant_latin,Michail Gorbatschow,P36,Y,German
+C1384,variant_latin,Mikhail Sergeyevich Gorbachev,P36,Y,with patronymic
+C1385,variant_latin,Muhammed Ozturk,P37,Y,
+C1386,variant_latin,Mehmet Öztürk,P37,Y,Turkish letters
+C1387,variant_latin,Mohammed Ozturk,P37,Y,
+C1388,variant_latin,Mehmed Ozturk,P37,Y,
+C1389,variant_latin,Youssef Ibrahim Al Masri,P38,Y,
+C1390,variant_latin,Yusuf Ibrahim El-Masry,P38,Y,
+C1391,variant_latin,Joseph Abraham Al-Masri,P38,Y,English given names
+C1392,variant_latin,Yousuf Ebrahim Almasri,P38,Y,
+C1393,variant_latin,Dariusz Wojcik,P39,Y,no diacritics
+C1394,variant_latin,Dariusz Vojcik,P39,Y,phonetic
+C1395,variant_latin,Darius Wojcik,P39,Y,
+C1396,variant_latin,Dariusz Wójcik,P39,Y,
+C1397,variant_latin,Ngozi Okonkwo,P40,Y,dropped second surname
+C1398,variant_latin,Ngozi Okonkwo Eze,P40,Y,no hyphen
+C1399,variant_latin,Ngozi Eze-Okonkwo,P40,Y,swapped
+C1400,variant_latin,Carlos Fernandez de la Vega,P41,Y,
+C1401,variant_latin,Carlos Alberto Fernández,P41,Y,
+C1402,variant_latin,Carlos A. Fernandez Delavega,P41,Y,
+C1403,variant_latin,Karlos Fernandez de la Vega,P41,Y,
+C1404,variant_latin,Anders Jenssen,P42,Y,
+C1405,variant_latin,Anders Jansen,P42,Y,
+C1406,variant_latin,Andreas Jensen,P42,Y,given-name variant
+C1407,variant_latin,Andrew Jensen,P42,Y,English given name
+C1408,variant_latin,Svetlana Kuznetsova,P43,Y,
+C1409,variant_latin,Svetlana Kuznecova,P43,Y,
+C1410,variant_latin,Svetlana Kouznetsova,P43,Y,French
+C1411,variant_latin,Swetlana Kusnezowa,P43,Y,German
+C1412,variant_script,Светлана Кузнецова,P43,Y,"Russian, no patronymic"
+C1413,variant_latin,Abdullah bin Abdul Aziz Al-Saud,P44,Y,
+C1414,variant_latin,Abdallah ibn Abd al-Aziz Al Saud,P44,Y,
+C1415,variant_latin,Abdulla bin Abdulaziz Al Saud,P44,Y,
+C1416,variant_script,عبد الله بن عبد العزيز آل سعود,P44,Y,"Arabic, split"
+C1417,variant_latin,King Abdullah bin Abdulaziz Al Saud,P44,Y,title
+C1418,variant_latin,Kwame Nkrumah,P45,Y,dropped surname
+C1419,variant_latin,Kwame N. Mensah,P45,Y,
+C1420,variant_latin,Mensah Kwame Nkrumah,P45,Y,
+C1421,variant_latin,Wagner,O01,Y,single word
+C1422,variant_latin,Wagner PMC,O01,Y,
+C1423,variant_latin,Private Military Company Wagner,O01,G,long form
+C1424,variant_latin,Group Wagner,O01,Y,order
+C1425,variant_latin,Vagner Group,O01,Y,Cyrillic-derived spelling
+C1426,variant_script,Группа Вагнера,O01,Y,Russian
+C1427,variant_latin,I.R.G.C.,O02,Y,acronym with dots
+C1428,variant_latin,Islamic Revolutionary Guards Corps,O02,Y,plural
+C1429,variant_latin,Revolutionary Guard Corps Islamic,O02,Y,order
+C1430,variant_latin,Sepah-e Pasdaran-e Enqelab-e Eslami,O02,G,Persian transliteration
+C1431,variant_script,سپاه پاسداران,O02,Y,Persian short form
+C1432,variant_latin,Al Qaida,O03,Y,
+C1433,variant_latin,Al-Qa'ida,O03,Y,
+C1434,variant_latin,Al Qaeda,O03,Y,
+C1435,variant_latin,Alqaeda,O03,G,joined
+C1436,variant_latin,Al-Qaida Organization,O03,Y,
+C1437,variant_script,القاعدة,O03,Y,Arabic
+C1438,variant_script,Аль-Каида,O03,Y,Russian
+C1439,variant_latin,Rosneft,O04,Y,short
+C1440,variant_latin,Rosneft Oil Co,O04,Y,abbrev
+C1441,variant_latin,ROSNEFT OIL COMPANY PJSC,O04,Y,legal form
+C1442,variant_script,Роснефть,O04,Y,Russian
+C1443,variant_latin,Rosneft Oil Company OJSC,O04,Y,
+C1444,variant_latin,Huawei Technologies,O05,Y,no legal form
+C1445,variant_latin,HUAWEI TECHNOLOGIES CO LTD,O05,Y,
+C1446,variant_latin,Huawei Technologies Company Limited,O05,Y,expanded form
+C1447,variant_latin,Huawei Tech,O05,Y,short
+C1448,variant_script,华为技术有限公司,O05,Y,Chinese
+C1449,variant_script,华为,O05,Y,Chinese short
+C1450,variant_latin,Hua Wei Technologies,O05,Y,split
+C1451,variant_latin,Melli Bank Iran,O06,Y,
+C1452,variant_latin,Bank-e Melli Iran,O06,Y,
+C1453,variant_latin,Bank Meli Iran,O06,Y,
+C1454,variant_latin,Bank Melli Iran PLC,O06,Y,
+C1455,variant_script,بانک ملی ایران,O06,Y,Persian
+C1456,variant_latin,National Bank of Iran,O06,G,"translation, expected gap"
+C1457,variant_latin,Hizbollah,O07,Y,
+C1458,variant_latin,Hizbullah,O07,Y,
+C1459,variant_latin,Hezbollah,O07,Y,
+C1460,variant_latin,Hisbollah,O07,Y,
+C1461,variant_latin,Hizb Allah,O07,Y,split
+C1462,variant_script,Хезболла,O07,Y,Russian
+C1463,variant_latin,Party of God,O07,G,"translation, expected gap"
+C1464,variant_latin,Sberbank,O08,Y,short
+C1465,variant_latin,Sberbank Russia,O08,Y,
+C1466,variant_latin,Sberbank of Russia,O08,Y,
+C1467,variant_latin,Sber Bank,O08,Y,split
+C1468,variant_script,Сбербанк,O08,Y,Russian
+C1469,variant_latin,SBERBANK OF RUSSIA OJSC,O08,Y,
+C1470,variant_latin,PDVSA,O09,Y,acronym
+C1471,variant_latin,Petroleos de Venezuela,O09,Y,no legal form
+C1472,variant_latin,Petróleos de Venezuela SA,O09,Y,accent
+C1473,variant_latin,"Petroleos de Venezuela, S. A.",O09,Y,
+C1474,variant_latin,Venezuela Petroleum,O09,Y,reordered translation
+C1475,variant_latin,Al Shabaab,O10,Y,
+C1476,variant_latin,Al-Shabab,O10,Y,
+C1477,variant_latin,Alshabaab,O10,Y,
+C1478,variant_latin,Harakat al-Shabaab al-Mujahideen,O10,G,full Arabic name
+C1479,variant_script,الشباب,O10,Y,Arabic short
+C1480,variant_latin,KOMID,O11,Y,acronym
+C1481,variant_latin,Korea Mining Development Trading Corp,O11,Y,abbrev
+C1482,variant_latin,Korea Mining Development Trading Co,O11,Y,
+C1483,variant_latin,Korean Mining Development Trading Corporation,O11,Y,adjective
+C1484,variant_latin,Nordic Marine Trading,O12,Y,no legal form
+C1485,variant_latin,Nordic Marine Trading Aktiebolag,O12,Y,long form
+C1486,variant_latin,Nordic Marine Trading A.B.,O12,Y,dots
+C1487,variant_latin,Nordic Marin Trading AB,O12,Y,typo
+C1488,variant_latin,NORDIC MARINE TRADING LTD,O12,Y,different legal form
+C1489,variant_latin,Global Star Shipping,O13,Y,
+C1490,variant_latin,Global Star Shipping FZ-E,O13,Y,
+C1491,variant_latin,Global Star Shipping Free Zone Establishment,O13,Y,long form
+C1492,variant_latin,Globalstar Shipping,O13,Y,joined
+C1493,variant_latin,Global Star Shiping FZE,O13,Y,typo
+C1494,variant_latin,Tehran Petrochemical Holding,O14,Y,
+C1495,variant_latin,Tehran Petrochemical Holdings Co,O14,Y,
+C1496,variant_latin,Tehran Petrochemicals Holding Company,O14,Y,plural
+C1497,variant_latin,Teheran Petrochemical Holding Company,O14,Y,alt spelling
+C1498,near_miss_different_party,Osama Mahmoud,P01,N,shares only given name
+C1499,near_miss_different_party,Laden Johansson,P01,N,shares only surname
+C1500,near_miss_different_party,Ayman Khalil,P02,N,
+C1501,near_miss_different_party,Ahmed Zawahiri Khan,P02,N,
+C1502,near_miss_different_party,Saeed Ahmad Khan,P03,N,
+C1503,near_miss_different_party,Hafiz Rehman,P03,N,
+C1504,near_miss_different_party,Vladimir Petrov,P04,N,
+C1505,near_miss_different_party,Pavel Putin,P04,N,
+C1506,ambiguous_near_miss,Vlad Pustin,P04,A,plausibly the same party or a partial name; analysts should see it
+C1507,near_miss_different_party,Kim Min Jun,P05,N,
+C1508,near_miss_different_party,Kim Jong Hyun,P05,N,
+C1509,near_miss_different_party,Park Jong Un,P05,N,
+C1510,near_miss_different_party,Xi Lin,P06,N,
+C1511,near_miss_different_party,Wang Jinping,P06,N,
+C1512,near_miss_different_party,Li Jinping,P06,N,
+C1513,near_miss_different_party,Nicolas Sarkozy,P07,N,
+C1514,near_miss_different_party,Maria Moros,P07,N,
+C1515,near_miss_different_party,Alexander Lukin,P08,N,
+C1516,near_miss_different_party,Lukas Alexander,P08,N,
+C1517,near_miss_different_party,Sergei Lavrentiev,P09,N,
+C1518,near_miss_different_party,Sergei Petrov,P09,N,
+C1519,near_miss_different_party,Bashar Khoury,P10,N,
+C1520,near_miss_different_party,Basil al-Asadi,P10,N,
+C1521,ambiguous_near_miss,Ali Khan,P11,A,plausibly the same party or a partial name; analysts should see it
+C1522,ambiguous_near_miss,Ali Hosseini,P11,A,plausibly the same party or a partial name; analysts should see it
+C1523,ambiguous_near_miss,Dmitry Medved,P12,A,plausibly the same party or a partial name; analysts should see it
+C1524,near_miss_different_party,Dmitry Volkov,P12,N,
+C1525,near_miss_different_party,Evgeny Prokhorov,P13,N,
+C1526,near_miss_different_party,Yevgeny Petrov,P13,N,
+C1527,near_miss_different_party,Hassan Nasser,P14,N,
+C1528,ambiguous_near_miss,Hassan Ibrahim,P14,A,plausibly the same party or a partial name; analysts should see it
+C1529,ambiguous_near_miss,Jose Luis Garcia,P17,A,plausibly the same party or a partial name; analysts should see it
+C1530,near_miss_different_party,Giovanni Bianchi,P18,N,
+C1531,near_miss_different_party,Jean-Paul Dupont,P19,N,
+C1532,near_miss_different_party,Hans Schmidt,P20,N,
+C1533,near_miss_different_party,Nguyen Van Binh,P21,N,
+C1534,near_miss_different_party,Rakesh Kumar Verma,P23,N,
+C1535,near_miss_different_party,Ahmet Kaya,P24,N,
+C1536,near_miss_different_party,Sven Karlsson,P27,N,
+C1537,near_miss_different_party,Chen Li,P30,N,
+C1538,near_miss_different_party,Takeshi Tanaka,P31,N,
+C1539,near_miss_different_party,William Henry Walker,P33,N,
+C1540,near_miss_different_party,Michael Jordan,P34,N,
+C1541,near_miss_different_party,Peter Parker,P35,N,
+C1542,near_miss_different_party,Wagner Opera Society,O01,N,"single shared word, different context"
+C1543,near_miss_different_party,Al-Jazeera Media,O03,N,
+C1544,near_miss_different_party,Rosnova Oil Company,O04,N,
+C1545,near_miss_different_party,Huawei Hardware Store,O05,N,
+C1546,near_miss_different_party,Swedbank AB,O08,N,
+C1547,near_miss_different_party,Petroleos de Mexico,O09,N,
+C1548,ambiguous_near_miss,Nordic Marine Services AB,O12,A,plausibly the same party or a partial name; analysts should see it
+C1549,near_miss_different_party,Global Star Catering FZE,O13,N,
+C1550,clean_no_match,Anna Lindqvist,ALL,N,must return no candidate
+C1551,clean_no_match,Erik Johansson,ALL,N,must return no candidate
+C1552,clean_no_match,Maria Garcia,ALL,N,must return no candidate
+C1553,clean_no_match,John Smith,ALL,N,must return no candidate
+C1554,clean_no_match,Sara Ahmed,ALL,N,must return no candidate
+C1555,clean_no_match,Lars Nilsson,ALL,N,must return no candidate
+C1556,clean_no_match,Priya Patel,ALL,N,must return no candidate
+C1557,clean_no_match,Emma Svensson,ALL,N,must return no candidate
+C1558,clean_no_match,Karl Andersson,ALL,N,must return no candidate
+C1559,clean_no_match,Sofia Martinez,ALL,N,must return no candidate
+C1560,clean_no_match,David Cohen,ALL,N,must return no candidate
+C1561,clean_no_match,Linda Berg,ALL,N,must return no candidate
+C1562,clean_no_match,Oscar Wilde,ALL,N,must return no candidate
+C1563,clean_no_match,Fatima Hussain,ALL,N,must return no candidate
+C1564,clean_no_match,Ingrid Larsen,ALL,N,must return no candidate
+C1565,clean_no_match,Thomas Müller,ALL,N,must return no candidate
+C1566,clean_no_match,Elena Popescu,ALL,N,must return no candidate
+C1567,clean_no_match,Yuki Sato,ALL,N,must return no candidate
+C1568,clean_no_match,Min Jun Park,ALL,N,must return no candidate
+C1569,clean_no_match,Aisha Khan,ALL,N,must return no candidate
+C1570,clean_no_match,Pierre Lefevre,ALL,N,must return no candidate
+C1571,clean_no_match,Marco Bianchi,ALL,N,must return no candidate
+C1572,clean_no_match,Olga Ivanova,ALL,N,must return no candidate
+C1573,clean_no_match,Tariq Mansour,ALL,N,must return no candidate
+C1574,clean_no_match,Chloe Nguyen,ALL,N,must return no candidate
+C1575,clean_no_match,Liam O'Connor,ALL,N,must return no candidate
+C1576,clean_no_match,Noah Williams,ALL,N,must return no candidate
+C1577,clean_no_match,Ava Johnson,ALL,N,must return no candidate
+C1578,clean_no_match,Hiroshi Nakamura,ALL,N,must return no candidate
+C1579,clean_no_match,Mei Ling Wong,ALL,N,must return no candidate
+C1580,clean_no_match,Ahmed Hassan,ALL,N,must return no candidate
+C1581,clean_no_match,Mohammed Ali,ALL,N,must return no candidate
+C1582,clean_no_match,Jan Kowalski,ALL,N,must return no candidate
+C1583,clean_no_match,Eva Novak,ALL,N,must return no candidate
+C1584,clean_no_match,Pablo Fernandez,ALL,N,must return no candidate
+C1585,clean_no_match,Isabella Costa,ALL,N,must return no candidate
+C1586,clean_no_match,Klaus Becker,ALL,N,must return no candidate
+C1587,clean_no_match,Freya Olsen,ALL,N,must return no candidate
+C1588,clean_no_match,Gustav Lindgren,ALL,N,must return no candidate
+C1589,clean_no_match,Astrid Holm,ALL,N,must return no candidate
+C1590,clean_no_match,Svensson Bygg AB,ALL,N,must return no candidate
+C1591,clean_no_match,Nordic Foods Ltd,ALL,N,must return no candidate
+C1592,clean_no_match,Blue Harbour Shipping AS,ALL,N,must return no candidate
+C1593,clean_no_match,Alpine Software GmbH,ALL,N,must return no candidate
+C1594,clean_no_match,Green Valley Farms LLC,ALL,N,must return no candidate
+C1595,clean_no_match,Sunrise Trading Co,ALL,N,must return no candidate
+C1596,clean_no_match,Oslo Capital Partners AS,ALL,N,must return no candidate
+C1597,clean_no_match,Baltic Logistics SIA,ALL,N,must return no candidate
+C1598,clean_no_match,Madrid Consulting SL,ALL,N,must return no candidate
+C1599,clean_no_match,Tokyo Electronics KK,ALL,N,must return no candidate
