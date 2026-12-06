@@ -71,3 +71,11 @@ def test_landing_and_privacy_pages(pub):
 def test_public_endpoints_off_unless_enabled(api):
     assert api.post("/v1/sandbox/screenings", json={"name": "Samir Example"}).status_code == 404
     assert api.get("/try").status_code == 404
+
+
+def test_sandbox_accepts_camel_case_and_try_prefills(pub):
+    client, _ = pub
+    r = client.post("/v1/sandbox/screenings", json={"firstName": "Anna", "lastName": "Lindqvist", "birthDate": "1985-04-12"})
+    assert r.status_code == 200, r.text
+    assert client.get("/try?name=Kim+Jong-un&dob=1984-01-08").status_code == 200
+    assert 'value="Kim Jong-un"' in client.get("/try?name=Kim+Jong-un").text

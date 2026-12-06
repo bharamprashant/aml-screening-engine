@@ -279,12 +279,25 @@ def create_app(database_url: str | None = None) -> FastAPI:
         return ScreeningRequestIn(customer_ref="sandbox", name=name, entity_type=entity_type, dob=dob or None,
                                   nationality=(nationality or "").upper() or None, monitor=False)
 
+    def _sandbox_aliases(body: dict) -> dict:
+        """Also accept the camelCase shape common in onboarding APIs (firstName, lastName, birthDate)."""
+        b = dict(body)
+        if not b.get("name"):
+            parts = [b.get("fullName")] if b.get("fullName") else [b.get("firstName"), b.get("lastName")]
+            b["name"] = " ".join(str(p) for p in parts if p)
+        if not b.get("dob") and b.get("birthDate"):
+            b["dob"] = b["birthDate"]
+        if not b.get("entity_type") and b.get("type"):
+            b["entity_type"] = {"individual": "person", "company": "organisation"}.get(str(b["type"]).lower(), b["type"])
+        return {k: b[k] for k in ("name", "entity_type", "dob", "nationality") if b.get(k) is not None}
+
     @app.post("/v1/sandbox/screenings", tags=["public sandbox"])
     def sandbox_api(body: dict):
         """Public, no key. Screens a name against the official lists loaded on this server.
         Nothing about the input is stored. Rate-limited per client. Not a compliance decision."""
         if not public.enabled():
             raise HTTPException(404, "not found")
+        body = _sandbox_aliases(body)
         try:
             b = _Sandbox(**body)
             req = _sandbox_req(b.name, b.entity_type, b.dob, b.nationality)
@@ -294,11 +307,19 @@ def create_app(database_url: str | None = None) -> FastAPI:
             return public.sandbox_screen(s, req)
 
     @app.get("/try", response_class=HTMLResponse, include_in_schema=False)
-    def try_page(request: Request):
+    def try_page(request: Request, name: str = "", entity_type: str = "person", dob: str = "", nationality: str = ""):
         _, lang = ui_ctx(request)
         if not public.enabled():
             raise HTTPException(404)
-        return render(request, "try.html", lang, r=None, sources=public.real_sources())
+        query = None
+        if name:   # example links prefill the form; the user still presses Run
+            try:
+                b = _Sandbox(name=name, entity_type=entity_type, dob=dob or None,
+                             nationality=(nationality or "").upper() or None)
+                query = _sandbox_req(b.name, b.entity_type, b.dob, b.nationality)
+            except Exception:
+                query = None
+        return render(request, "try.html", lang, r=None, query=query, sources=public.real_sources())
 
     @app.post("/try", response_class=HTMLResponse, include_in_schema=False)
     def try_submit(request: Request, name: str = Form(...), entity_type: str = Form("person"),
