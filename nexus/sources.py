@@ -72,12 +72,19 @@ def _store_records(s: Session, authority: str, recs: list[SourceRecord], snapsho
         for rv in s.execute(select(RecordVersion.id, RecordVersion.content_hash).where(
                 RecordVersion.authority == authority, RecordVersion.content_hash.in_(uniq[i:i + 900]))).all():
             have[rv.content_hash] = rv.id
+    # Batched: one flush per chunk, not per record. Per-record flushes cost one
+    # network round trip each, which is minutes against a remote Postgres.
+    pending: dict[str, RecordVersion] = {}
     for r, h in zip(recs, hashes):
-        if h not in have:
-            rv = RecordVersion(authority=authority, source_ref=r.source_ref, content_hash=h,
-                               record=r.model_dump(mode="json"), first_snapshot_id=snapshot_id)
-            s.add(rv)
-            s.flush()
+        if h not in have and h not in pending:
+            pending[h] = RecordVersion(authority=authority, source_ref=r.source_ref, content_hash=h,
+                                       record=r.model_dump(mode="json"), first_snapshot_id=snapshot_id)
+    items = list(pending.items())
+    for i in range(0, len(items), 1000):
+        chunk = items[i:i + 1000]
+        s.add_all(rv for _, rv in chunk)
+        s.flush()
+        for h, rv in chunk:
             have[h] = rv.id
     return [have[h] for h in hashes]
 
