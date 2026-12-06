@@ -192,3 +192,42 @@ def scoped(model, tenant_id: str):
 
 def dumps(obj) -> str:
     return json.dumps(obj, sort_keys=True, separators=(",", ":"), default=str)
+
+
+class FraudApplication(Base):
+    """One assessed application. Only blind indexes and coarse attributes are stored: no names, no raw identifiers."""
+    __tablename__ = "fraud_applications"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    tenant_id: Mapped[str] = mapped_column(String(64), index=True)
+    ref: Mapped[str] = mapped_column(String(128))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    entity_type: Mapped[str] = mapped_column(String(20), default="person")
+    country: Mapped[str | None] = mapped_column(String(2), nullable=True)
+    company_age_days: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    ids: Mapped[dict] = mapped_column(JSON)                      # kind -> [tenant-keyed blind indexes]
+    status: Mapped[str] = mapped_column(String(20), default="OPEN")   # OPEN | CONFIRMED_FRAUD | CLEARED
+    score: Mapped[int] = mapped_column(Integer, default=0)
+    band: Mapped[str] = mapped_column(String(10), default="CLEAR")
+    group_ids: Mapped[dict] = mapped_column(JSON, default=dict)  # group id -> {kind: [group-keyed indexes]} for contributing later
+    __table_args__ = (UniqueConstraint("tenant_id", "ref"),)
+
+
+class FraudGroupMember(Base):
+    __tablename__ = "fraud_group_members"
+    group_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    tenant_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+
+
+class FraudMarker(Base):
+    """A confirmed-fraud identifier shared inside a closed group. Group-keyed blind index only."""
+    __tablename__ = "fraud_markers"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    group_id: Mapped[str] = mapped_column(String(64), index=True)
+    kind: Mapped[str] = mapped_column(String(20))
+    idx: Mapped[str] = mapped_column(String(64), index=True)
+    reason: Mapped[str] = mapped_column(String(40))           # CONFIRMED_FRAUD | MULE_ACCOUNT | SYNTHETIC_IDENTITY | ACCOUNT_TAKEOVER
+    contributor: Mapped[str] = mapped_column(String(64))      # tenant id; never shown to other members
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    status: Mapped[str] = mapped_column(String(12), default="ACTIVE")   # ACTIVE | DISPUTED | WITHDRAWN
+    dispute_note: Mapped[str] = mapped_column(Text, default="")

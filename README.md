@@ -57,12 +57,13 @@ The result has the same name similarity (100) as the listed Samir Example, but t
 | Assist | Evidence-cited case summary, abstains when evidence is thin or conflicting, validator rejects uncited or verdict sentences, injected text is quoted as data | `nexus/assist.py` |
 | Audit | Hash-chained audit per tenant; tampering detected | `nexus/audit.py`, `/ui/audit` |
 | Tenancy | API keys per user (hashed), roles (analyst, reviewer, MLRO, auditor, admin), every query tenant-scoped, foreign objects return 404 | `nexus/api.py`, `nexus/db.py` |
+| Fraud Hunter | Link analysis on blind-indexed identifiers, velocity, closed-group shared markers (dispute, expiry), risk signals; referral only. Synthetic evaluation, design check | `nexus/fraud*.py`, [docs/FRAUD_HUNTER.md](docs/FRAUD_HUNTER.md), `/fraud-demo` |
 
 The original name-matching engine and its own CLI are documented in [docs/ENGINE_README.md](docs/ENGINE_README.md).
 
 ## Evidence
 
-- **Tests:** 108 tests (59 engine, 49 system, including the mandatory acceptance tests in [`tests/nexus/test_acceptance.py`](tests/nexus/test_acceptance.py)). CI runs them on Python 3.10 and 3.12, plus the core flow on PostgreSQL 16.
+- **Tests:** 150 tests (engine, system, fraud; including the mandatory acceptance tests in [`tests/nexus/test_acceptance.py`](tests/nexus/test_acceptance.py)). CI runs them on Python 3.10 and 3.12, plus the core flow on PostgreSQL 16.
 - **Matching eval (synthetic, same author):** exact match 25% recall; whole-name fuzzy 96% recall with 24 false alerts; the engine 100% recall with 3 false alerts on the lender policy. See [eval/RESULTS.md](eval/RESULTS.md) and its caveats.
 - **Real lists (4 Dec 2026):** UN 1,008, EU 6,303 and OFAC 17,718 records parsed; screening 200 sampled listed persons by name found the right record 200/200 on each list (median 88–255 ms). This checks parsing and retrieval on real data, not accuracy on misspelled names or false-positive rates ([details](docs/evidence/real-lists-2026-12-04.md)). See the latest [real-lists run](https://github.com/bharamprashant/aml-screening-engine/actions/workflows/real-lists.yml) for parse counts, self-retrieval and latency on the live UN, EU and OFAC files, and [docs/evidence/](docs/evidence/).
 - **Traceability:** requirement → control → code → test in [docs/compliance/traceability.csv](docs/compliance/traceability.csv). This is a register, not a compliance claim.
@@ -72,7 +73,7 @@ The original name-matching engine and its own CLI are documented in [docs/ENGINE
 PostgreSQL row-level security and migrations, OIDC/SSO, retention and deletion jobs, KYB/UBO ownership graph, adverse media, transaction monitoring, payment screening, goAML report drafts, the UK Sanctions List adapter, matching of names in non-Latin scripts (they are stored and shown, but not yet transliterated for matching), an LLM back end for Assist, and an independently written evaluation set. The roadmap is in [docs/MASTER_PROMPT.md](docs/MASTER_PROMPT.md) §2.2 and §11.
 
 ## Documents
-[Master prompt v2](docs/MASTER_PROMPT.md) · [Decisions](docs/decisions/) · [Demo script](docs/DEMO_SCRIPT.md) · [Licence register](docs/sources/LICENCE_REGISTER.md) · [Research sources](docs/research/SOURCE_REGISTER.md) · [Engine design](docs/DESIGN.md) · [Match codes](docs/MATCH_CODES.md) · [Engine governance](docs/GOVERNANCE.md) · [Project state](PROJECT_STATE.md)
+[System knowledge, end to end](docs/SYSTEM_KNOWLEDGE_END_TO_END.md) · [Fraud Hunter](docs/FRAUD_HUNTER.md) · [Master prompt v2](docs/MASTER_PROMPT.md) · [Decisions](docs/decisions/) · [Demo script](docs/DEMO_SCRIPT.md) · [Licence register](docs/sources/LICENCE_REGISTER.md) · [Research sources](docs/research/SOURCE_REGISTER.md) · [Engine design](docs/DESIGN.md) · [Match codes](docs/MATCH_CODES.md) · [Engine governance](docs/GOVERNANCE.md) · [Project state](PROJECT_STATE.md)
 
 ## Data and use
 Customers and demo lists are fictional. Official lists belong to their authorities, are downloaded at run time and are not redistributed here. Do not use this for real compliance decisions or with real customer data without legal, privacy and security review.

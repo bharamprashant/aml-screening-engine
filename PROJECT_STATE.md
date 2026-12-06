@@ -27,3 +27,8 @@ See README "Evidence". Never quote 100% without "synthetic, same author".
 - Real lists (real-lists run, 6 Dec): self-retrieval 200/200 on UN/EU/OFAC; median/p95 ms UN 73/245, EU 145/368, OFAC 119/476. Damage recall (100 each): typos, transposition, reversed 100%; drop-middle 97-99%; native script 100% (UN, EU).
 - Peak process memory in the validator (all lists in one process, includes parsing): 601 MB; app-only steady state under 363 MB on a synthetic 25k list. Verify on Render after deploy.
 - Regression found and fixed: first version was 2-3x slower on real lists; caching of pure functions fixed it.
+
+## Fraud Hunter + knowledge docs (6 Dec 2026)
+- New module `nexus/fraud*.py`: blind-indexed link analysis, velocity, closed-group markers (dispute/expiry), risk signals, referral only. 150 tests pass. Synthetic eval: later ring members 85-88%, benign false alerts 0-0.9%, first member 0%. Same author: design check.
+- Docs: `docs/FRAUD_HUNTER.md`, `docs/SYSTEM_KNOWLEDGE_END_TO_END.md` (interview master), `docs/sources/verified-data-sources.md`, `docs/research/fraud-bureaus-and-public-data.md`.
+- Gates: fraud sharing needs lawful basis + DPIA; EU high-risk list to re-check on EUR-Lex.

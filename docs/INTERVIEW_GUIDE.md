@@ -50,7 +50,7 @@ Full detail: `docs/SEARCH_AND_EVALUATION.md`. Say it in four steps:
 HMAC blind indexes for IDs, hash-chained audit, no query logging on the public sandbox, rate limiting, input caps, CSP and security headers, CodeQL, XML hardening, secrets only in platform stores. Detail in `docs/SEARCH_AND_EVALUATION.md` section 4. Gate: no real customer data until legal and privacy review.
 
 ## 7. Evidence you can quote (with the caveat attached)
-- Tests: 131 passed locally and on CI.
+- Tests: 150 passed locally; CI runs them on every push. Fraud Hunter and the end-to-end overview: see docs/FRAUD_HUNTER.md and docs/SYSTEM_KNOWLEDGE_END_TO_END.md.
 - Self-retrieval on real lists (4 Dec run): UN/EU/OFAC 200/200 each.
 - Name-variant sets: dev 1484/1484 (tuned against), hold-out 1 134/134 (used for tuning), hold-out 2 97/100 on a fresh set (first run was 91%). False alerts: 1/95, 1/83, 0/70.
 - Real-list damage test (typos, reversed order, other script): see `docs/evidence/` once the latest run is committed.

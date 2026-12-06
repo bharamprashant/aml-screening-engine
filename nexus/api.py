@@ -21,7 +21,7 @@ from sqlalchemy import select
 
 import threading
 
-from . import audit, cases as cases_mod, monitoring, public, screening, sources
+from . import audit, cases as cases_mod, fraud, fraud_demo, fraud_store, monitoring, public, screening, sources
 from .assist import summarise
 from .db import ApiKey, AuditEvent, Case, Customer, Screening, SnapshotRow, Tenant, make_engine, make_sessionmaker, scoped
 from .domain import Candidate, ScreeningRequestIn, Snapshot
@@ -49,6 +49,42 @@ class AvailabilityIn(BaseModel):
     available: bool
     note: str = ""
 
+
+
+class FraudDirector(BaseModel):
+    name: str = Field(max_length=200)
+    birth_year: int | None = Field(None, ge=1900, le=2100)
+
+
+class FraudIn(BaseModel):
+    customer_ref: str = Field(min_length=1, max_length=128)
+    name: str | None = Field(None, max_length=200)          # only its last word is used, as a household hint; never stored
+    entity_type: str = Field("person", pattern="^(person|organisation)$")
+    phone: str | None = Field(None, max_length=40)
+    email: str | None = Field(None, max_length=200)
+    address: str | None = Field(None, max_length=300)
+    iban: str | None = Field(None, max_length=40)
+    device_id: str | None = Field(None, max_length=128)
+    ip: str | None = Field(None, max_length=64)
+    company_no: str | None = Field(None, max_length=32)
+    directors: list[FraudDirector] = Field(default_factory=list, max_length=20)
+    country: str | None = Field(None, min_length=2, max_length=2)
+    company_age_days: int | None = Field(None, ge=0, le=100000)
+    sanctions_outcome: str | None = None
+
+
+class FraudOutcomeIn(BaseModel):
+    status: str = Field(pattern="^(CONFIRMED_FRAUD|CLEARED)$")
+    contribute_group: str | None = None
+    reason: str = "CONFIRMED_FRAUD"
+
+
+class DisputeIn(BaseModel):
+    note: str = Field(min_length=5, max_length=1000)
+
+
+class ResolveIn(BaseModel):
+    uphold: bool
 
 
 class Ctx:
@@ -305,6 +341,94 @@ def create_app(database_url: str | None = None) -> FastAPI:
             raise HTTPException(422, str(e).splitlines()[0])
         with tx() as s:
             return public.sandbox_screen(s, req)
+
+    # ---- Fraud Hunter (docs/FRAUD_HUNTER.md): link analysis, shared markers, risk signals
+    @app.post("/v1/fraud/assessments", status_code=201, tags=["fraud hunter"])
+    def fraud_assess(req: FraudIn, x_api_key: str | None = Header(None)):
+        with tx() as s:
+            ctx = auth(s, x_api_key)
+            need(ctx, "analyst", "reviewer", "mlro", "admin")
+            return fraud_store.assess_and_store(s, ctx.tenant, ctx.user, req.model_dump(exclude={"sanctions_outcome"}),
+                                                sanctions_outcome=req.sanctions_outcome)
+
+    @app.post("/v1/fraud/applications/{ref}/outcome", tags=["fraud hunter"])
+    def fraud_outcome(ref: str, body: FraudOutcomeIn, x_api_key: str | None = Header(None)):
+        with tx() as s:
+            ctx = auth(s, x_api_key)
+            need(ctx, "reviewer", "mlro", "admin")
+            try:
+                return fraud_store.record_outcome(s, ctx.tenant, ctx.user, ref, body.status, body.contribute_group, body.reason)
+            except KeyError:
+                raise HTTPException(404, "application not found")
+            except PermissionError as e:
+                raise HTTPException(403, str(e))
+            except ValueError as e:
+                raise HTTPException(422, str(e))
+
+    @app.post("/v1/fraud/markers/{marker_id}/dispute", tags=["fraud hunter"])
+    def fraud_dispute(marker_id: int, body: DisputeIn, x_api_key: str | None = Header(None)):
+        with tx() as s:
+            ctx = auth(s, x_api_key)
+            need(ctx, "reviewer", "mlro", "admin")
+            try:
+                return fraud_store.dispute_marker(s, ctx.tenant, ctx.user, marker_id, body.note)
+            except KeyError:
+                raise HTTPException(404, "marker not found")
+
+    @app.post("/v1/fraud/markers/{marker_id}/resolve", tags=["fraud hunter"])
+    def fraud_resolve(marker_id: int, body: ResolveIn, x_api_key: str | None = Header(None)):
+        with tx() as s:
+            ctx = auth(s, x_api_key)
+            need(ctx, "mlro", "admin")
+            try:
+                return fraud_store.resolve_marker(s, ctx.tenant, ctx.user, marker_id, body.uphold)
+            except KeyError:
+                raise HTTPException(404, "marker not found or not yours to resolve")
+
+    @app.post("/v1/admin/fraud/groups/{group_id}/members/{tenant_id}", tags=["fraud hunter"])
+    def fraud_group_member(group_id: str, tenant_id: str, x_api_key: str | None = Header(None)):
+        with tx() as s:
+            ctx = auth(s, x_api_key)
+            need(ctx, "admin")
+            if s.get(Tenant, tenant_id) is None:
+                raise HTTPException(404, "tenant not found")
+            fraud_store.add_member(s, group_id, tenant_id)
+            audit.record(s, ctx.tenant.id, ctx.user, "fraud.group_member_added", {"group": group_id, "tenant": tenant_id})
+            return {"group": group_id, "tenant": tenant_id}
+
+    @app.post("/v1/sandbox/fraud", tags=["public sandbox"])
+    def fraud_sandbox(body: dict):
+        """Public, no key. Assesses fictional-style input against a fictional book. Nothing is stored."""
+        if not public.enabled():
+            raise HTTPException(404, "not found")
+        try:
+            clean = {k: body.get(k) for k in fraud_demo.FIELDS if body.get(k) not in (None, "")}
+            return fraud_demo.assess_demo(clean)
+        except Exception as e:
+            raise HTTPException(422, str(e).splitlines()[0])
+
+    @app.get("/fraud-demo", response_class=HTMLResponse, include_in_schema=False)
+    def fraud_demo_page(request: Request, preset: str = ""):
+        _, lang = ui_ctx(request)
+        if not public.enabled():
+            raise HTTPException(404)
+        pr = fraud_demo.presets()
+        vals = {k: v for k, v in pr.get(preset, {}).items() if k != "label"}
+        return render(request, "fraud_demo.html", lang, r=None, v=vals, presets=pr, preset=preset)
+
+    @app.post("/fraud-demo", response_class=HTMLResponse, include_in_schema=False)
+    def fraud_demo_submit(request: Request, name: str = Form(""), phone: str = Form(""), email: str = Form(""),
+                          address: str = Form(""), iban: str = Form(""), device_id: str = Form(""), ip: str = Form(""),
+                          company_no: str = Form(""), country: str = Form(""), company_age_days: str = Form(""),
+                          entity_type: str = Form("person")):
+        _, lang = ui_ctx(request)
+        if not public.enabled():
+            raise HTTPException(404)
+        v = {k: x[:300] for k, x in dict(name=name, phone=phone, email=email, address=address, iban=iban, device_id=device_id,
+                                          ip=ip, company_no=company_no, country=country[:2], company_age_days=company_age_days,
+                                          entity_type=entity_type if entity_type in ("person", "organisation") else "person").items()}
+        r = fraud_demo.assess_demo({k: x for k, x in v.items() if x})
+        return render(request, "fraud_demo.html", lang, r=r, v=v, presets=fraud_demo.presets(), preset="")
 
     @app.get("/try", response_class=HTMLResponse, include_in_schema=False)
     def try_page(request: Request, name: str = "", entity_type: str = "person", dob: str = "", nationality: str = ""):

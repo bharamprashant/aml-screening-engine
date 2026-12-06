@@ -45,3 +45,6 @@ Every score the engine produces carries the codes below, so a reviewer sees *why
 4. Score = 100 × sum of pair scores ÷ (parts in the shorter name + half the extra parts in the longer one). A missing middle name or patronymic costs half; a part with no counterpart costs in full.
 5. If both names have two or more parts but only one lines up, the score is capped at 60, so a shared surname alone never reaches review.
 6. Date of birth and nationality then move the score (see table above), and the client policy decides the outcome.
+
+## Fraud Hunter reason codes
+Separate from name matching. See `docs/FRAUD_HUNTER.md` section 4 for the full list and weights.

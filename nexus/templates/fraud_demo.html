@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% block title %}Fraud Hunter demo{% endblock %}{% block body %}
+<h1>Fraud Hunter: link analysis on a fictional book</h1>
+<p class="warn">Everything here is fictional and nothing you type is stored. The book holds about 400 invented applications, including fraud rings and innocent look-alikes (families, a registered-agent address). The result is a referral for a human, never a decline.</p>
+<div class="card"><strong>Examples</strong> <span class="muted">(click to fill the form, then press Run)</span><p>
+{% for k, p in presets.items() %}<a href="/fraud-demo?preset={{ k }}">{{ p.label }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p></div>
+<form class="card" method="post" action="/fraud-demo">
+<div class="row"><div><label for="name">Name (only the last word is used, as a household hint)</label><input type="text" id="name" name="name" maxlength="200" value="{{ v.get('name','') }}"></div>
+<div><label for="entity_type">Type</label><select id="entity_type" name="entity_type"><option value="person">Person</option><option value="organisation" {% if v.get('entity_type')=='organisation' %}selected{% endif %}>Organisation</option></select></div></div>
+<div class="row"><div><label for="phone">Phone</label><input type="text" id="phone" name="phone" value="{{ v.get('phone','') }}"></div>
+<div><label for="email">Email</label><input type="text" id="email" name="email" value="{{ v.get('email','') }}"></div>
+<div><label for="address">Address</label><input type="text" id="address" name="address" value="{{ v.get('address','') }}"></div></div>
+<div class="row"><div><label for="iban">IBAN</label><input type="text" id="iban" name="iban" value="{{ v.get('iban','') }}"></div>
+<div><label for="device_id">Device ID</label><input type="text" id="device_id" name="device_id" value="{{ v.get('device_id','') }}"></div>
+<div><label for="ip">IP address</label><input type="text" id="ip" name="ip" value="{{ v.get('ip','') }}"></div></div>
+<div class="row"><div><label for="company_no">Company number</label><input type="text" id="company_no" name="company_no" value="{{ v.get('company_no','') }}"></div>
+<div><label for="country">Country (2 letters)</label><input type="text" id="country" name="country" maxlength="2" value="{{ v.get('country','') }}"></div>
+<div><label for="company_age_days">Company age (days)</label><input type="text" id="company_age_days" name="company_age_days" value="{{ v.get('company_age_days','') }}"></div></div>
+<p><button type="submit">Run</button></p></form>
+{% if r %}
+<h2>Result <span class="pill s-{{ 'ESCALATED' if r.band=='HIGH' else ('OPEN' if r.band in ['MEDIUM','LOW'] else 'CLOSED') }}">{{ r.band }} · {{ r.score }}/100</span></h2>
+<p class="note">Action: <strong>{{ r.action }}</strong>. {{ r.limits }}</p>
+{% if r.input_notes %}<p class="warn">{{ r.input_notes|join('; ') }}</p>{% endif %}
+<div class="card"><h2>Why (each reason is a rule with a weight)</h2>
+<table><thead><tr><th>Reason</th><th>Weight</th><th>Detail</th><th>Linked applications</th></tr></thead><tbody>
+{% for x in r.reasons %}<tr><td><code>{{ x.code }}</code></td><td>+{{ x.weight }}</td><td>{{ x.detail }}</td><td class="muted">{{ x.refs|join(', ') }}</td></tr>{% else %}<tr><td colspan="4" class="muted">No links, markers or risk signals found.</td></tr>{% endfor %}
+</tbody></table></div>
+{% if r.ring.size > 1 %}<div class="card"><h2>Connected group ({{ r.ring.size }} applications)</h2>
+<table><thead><tr><th>From</th><th>To</th><th>Through</th></tr></thead><tbody>{% for e in r.ring.edges[:30] %}<tr><td>{{ e['from'] }}</td><td>{{ e.to }}</td><td>{{ e.via }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+{% endif %}
+{% endblock %}

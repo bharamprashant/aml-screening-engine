@@ -19,7 +19,7 @@ from fastapi.responses import JSONResponse
 
 LIMIT = int(os.environ.get("NEXUS_RATE_LIMIT_PER_MIN", "120"))
 PUBLIC_LIMIT = int(os.environ.get("NEXUS_PUBLIC_LIMIT_PER_MIN", "10"))   # stricter for unauthenticated sandbox use
-PUBLIC_PATHS = ("/try", "/v1/sandbox/")
+PUBLIC_PATHS = ("/try", "/fraud-demo", "/v1/sandbox/")
 MAX_BODY = int(os.environ.get("NEXUS_MAX_BODY_BYTES", str(2 * 1024 * 1024)))
 CSP = ("default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' https://cdn.jsdelivr.net; "
        "img-src 'self' data: https://fastapi.tiangolo.com; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
