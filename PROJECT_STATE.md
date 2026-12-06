@@ -1,6 +1,6 @@
 # Project state
 
-**Updated:** 4 Dec 2026 · **Phase:** 1 (M1 slice), functionally complete; deployment pending Prashant's accounts.
+**Updated:** 6 Dec 2026 · **Phase:** 1 (M1 slice), functionally complete; deployment pending Prashant's accounts.
 
 ## Done (with evidence)
 - Engine (`amlscreen/`): 59 tests; synthetic eval: exact 25% recall / whole-name fuzzy 96% with 24 false alerts / engine 100% with 3 false alerts (lender policy). Same author: design check, not a benchmark.
@@ -20,3 +20,10 @@
 
 ## Numbers to quote (with caveats)
 See README "Evidence". Never quote 100% without "synthetic, same author".
+
+## Search upgrade (6 Dec 2026, commits 4a4b766 + speed fix)
+- Typo, sound-alike, script and given-name tolerant search; bounded candidate generation; docs/SEARCH_AND_EVALUATION.md and docs/INTERVIEW_GUIDE.md.
+- Local: 131 tests pass. Name sets: dev 1484/1484 (tuned), hold-out1 134/134 (tuned), hold-out2 97/100 fresh; false alerts 1/95, 1/83, 0/70. Same author, design check.
+- Real lists (real-lists run, 6 Dec): self-retrieval 200/200 on UN/EU/OFAC; median/p95 ms UN 73/245, EU 145/368, OFAC 119/476. Damage recall (100 each): typos, transposition, reversed 100%; drop-middle 97-99%; native script 100% (UN, EU).
+- Peak process memory in the validator (all lists in one process, includes parsing): 601 MB; app-only steady state under 363 MB on a synthetic 25k list. Verify on Render after deploy.
+- Regression found and fixed: first version was 2-3x slower on real lists; caching of pure functions fixed it.

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.5.0 (6 Dec 2026)
+- Search: typo/phonetic/script/given-name tolerance, bounded candidates, 3 evaluation sets with CI gates, real-data damage test, function caching. See PROJECT_STATE.md for numbers.
+
 ## 0.4.1, 6 Dec 2026: live deployment
 - Live at https://aml-nexus.onrender.com (Render free + Neon free).
 - `postgres://` / `postgresql://` URLs accepted and TLS required for remote Postgres.
