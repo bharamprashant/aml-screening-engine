@@ -27,7 +27,7 @@ DROP_QUARANTINE_RATIO = 0.10
 # Official lists usually drop delisted entries without a removal notice in the file. A SMALL number of such
 # disappearances is published as DELISTED tombstones (audited, and list-change review tasks open for affected
 # customers). A large number is still quarantined for a named person to approve.
-IMPLICIT_DELIST_MAX = int(os.environ.get("NEXUS_IMPLICIT_DELIST_MAX", "25"))
+IMPLICIT_DELIST_MAX = int(os.environ.get("NEXUS_IMPLICIT_DELIST_MAX", "100"))
 IMPLICIT_DELIST_RATIO = 0.02
 
 

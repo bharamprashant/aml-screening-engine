@@ -361,6 +361,6 @@ def test_quarantined_snapshot_redelivered_within_tolerance_is_approved(db, monke
         sources.ingest(s, _big_snapshot("v-01", 1000))
         monkeypatch.setattr(sources, "IMPLICIT_DELIST_MAX", 0)           # old strict behaviour quarantines it
         assert sources.ingest(s, _big_snapshot("v-02", 1000, drop={7}))["status"] == "QUARANTINED"
-        monkeypatch.setattr(sources, "IMPLICIT_DELIST_MAX", 25)          # new tolerance applies on re-delivery
+        monkeypatch.setattr(sources, "IMPLICIT_DELIST_MAX", 100)         # new tolerance applies on re-delivery
         r = sources.ingest(s, _big_snapshot("v-02", 1000, drop={7}))
         assert r["status"] == "PUBLISHED" and len(r["delisted"]) == 1
