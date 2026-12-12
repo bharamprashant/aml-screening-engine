@@ -8,6 +8,8 @@ No personal data in URLs: screening input travels in POST bodies only.
 
 from __future__ import annotations
 
+import re
+
 import hashlib
 import os
 from contextlib import contextmanager
@@ -32,6 +34,22 @@ from .security import install_security
 
 ROOT = Path(__file__).resolve().parent
 templates = Jinja2Templates(directory=str(ROOT / "templates"))
+
+
+def _listdate(v):
+    """Show a list version as one date format (YYYY-MM-DD) whatever the authority publishes (ISO, US MM/DD/YYYY)."""
+    if not v:
+        return "—"
+    m = re.match(r"^(\d{4}-\d{2}-\d{2})", str(v))
+    if m:
+        return "list dated " + m.group(1)
+    m = re.match(r"^(\d{2})/(\d{2})/(\d{4})$", str(v))
+    if m:
+        return f"list dated {m.group(3)}-{m.group(1)}-{m.group(2)}"
+    return str(v)
+
+
+templates.env.filters["listdate"] = _listdate
 
 ROLE_RANK = {"auditor": 0, "analyst": 1, "reviewer": 2, "mlro": 3, "admin": 4}
 

@@ -212,6 +212,17 @@ def band_for(score: int) -> str:
 
 # ---------------------------------------------------------------- assessment
 
+def _unique_edges(edges):
+    """Each connection once: A-B and B-A through the same identifier are the same link."""
+    seen, out = set(), []
+    for a, b, k in edges:
+        key = (frozenset((a, b)), k)
+        if key not in seen:
+            seen.add(key)
+            out.append((a, b, k))
+    return out
+
+
 def assess(book: Book, app: App, *, flags: dict | None = None, marker_hits: list[dict] | None = None,
            sanctions_outcome: str | None = None, now: datetime | None = None) -> dict:
     now = now or datetime.now(timezone.utc)
@@ -339,7 +350,7 @@ def assess(book: Book, app: App, *, flags: dict | None = None, marker_hits: list
         "engine_version": ENGINE_VERSION, "score": score, "band": band,
         "action": "REFER_FOR_REVIEW" if band in ("MEDIUM", "HIGH") else ("NOTE_ONLY" if band == "LOW" else "NONE"),
         "reasons": reasons,
-        "ring": {"size": size, "members": members[:20], "edges": [{"from": a, "to": b, "via": k} for a, b, k in edges[:60]]},
+        "ring": {"size": size, "members": members[:20], "edges": [{"from": a, "to": b, "via": k} for a, b, k in _unique_edges(edges)[:60]]},
         "common_identifiers": sorted(set(commons)),
         "limits": "Links only show connections to applications already seen. A first-time fraudster with a clean footprint "
                   "is not found by this check. The result is a referral for a person to decide, never an automatic decline.",

@@ -3,7 +3,7 @@
 <div class="card"><h2>{{ t('sources') }}</h2>
 <p class="muted">Policy <code>{{ policy.version() }}</code>: {{ policy.description }}</p>
 <table><thead><tr><th>Source</th><th>Kind</th><th>Status</th><th>Snapshot</th><th>Detail</th></tr></thead><tbody>
-{% for s in sources %}<tr><td>{{ s.authority }}</td><td>{{ s.kind }}</td><td><span class="pill s-{{ s.status.value }}">{{ s.status.value }}</span></td><td>{{ s.snapshot_version or '—' }}</td><td class="muted">{{ s.detail }}</td></tr>{% endfor %}
+{% for s in sources %}<tr><td>{{ s.authority }}</td><td>{{ s.kind }}</td><td><span class="pill s-{{ s.status.value }}">{{ s.status.value }}</span></td><td>{{ s.snapshot_version|listdate }}</td><td class="muted">{{ s.detail }}</td></tr>{% endfor %}
 </tbody></table></div>
 <div class="card"><h2>{{ t('cases') }}</h2>
 {% if not cases %}<p class="muted">No cases.</p>{% else %}

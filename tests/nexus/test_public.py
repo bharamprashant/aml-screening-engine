@@ -126,3 +126,12 @@ def test_rate_limit_is_friendly_for_browsers(pub, monkeypatch):
     assert last.status_code == 429 and "Too many requests" in last.text
     j = c.post("/v1/sandbox/screenings", json={"name": "Samir Example"})
     assert j.status_code == 429 and j.json()["detail"] == "rate limit exceeded"
+
+
+def test_source_dates_one_format_and_ring_links_once(pub):
+    from nexus.api import _listdate
+    assert _listdate("12/10/2026") == "list dated 2026-12-10"
+    assert _listdate("2026-12-11T00:00:05.405Z") == "list dated 2026-12-11"
+    assert _listdate("SYN-2026-11-01") == "SYN-2026-11-01" and _listdate(None) == "—"
+    from nexus.fraud import _unique_edges
+    assert _unique_edges([("a", "b", "iban"), ("b", "a", "iban"), ("a", "b", "phone")]) == [("a", "b", "iban"), ("a", "b", "phone")]

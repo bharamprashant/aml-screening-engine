@@ -23,7 +23,7 @@
 {% if r.outcome == 'NO_MATCH_FOUND' %}<p class="note">{{ t('no_match_note') }}</p>{% endif %}
 {% if r.job_health != 'COMPLETE' %}<p class="warn">{{ t('incomplete_note') }}</p>{% endif %}
 <div class="card"><h2>{{ t('job_health') }} <span class="pill s-{{ r.job_health }}">{{ r.job_health }}</span></h2>
-<table><tbody>{% for s in r.sources %}<tr><td>{{ s.authority }}</td><td><span class="pill s-{{ s.status }}">{{ s.status }}</span></td><td>{{ s.snapshot_version or '—' }}</td><td class="muted">{{ s.detail }}</td></tr>{% endfor %}</tbody></table></div>
+<table><tbody>{% for s in r.sources %}<tr><td>{{ s.authority }}</td><td><span class="pill s-{{ s.status }}">{{ s.status }}</span></td><td>{{ s.snapshot_version|listdate }}</td><td class="muted">{{ s.detail }}</td></tr>{% endfor %}</tbody></table></div>
 <h2>{{ t('candidates') }} ({{ r.candidates|length }})</h2><p class="muted">{{ t('similarity_note') }}</p>
 {% for c in r.candidates[:10] %}{% include "_candidate.html" %}{% endfor %}
 {% if r.candidates|length > 10 %}<p class="muted">{{ r.candidates|length - 10 }} more candidates not shown. Add a date of birth or nationality to narrow them.</p>{% endif %}
