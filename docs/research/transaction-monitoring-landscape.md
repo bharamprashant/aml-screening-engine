@@ -146,3 +146,13 @@ Rule shape worth copying (Tazama): a "banded" rule returns one of several sub-ru
 - Wolfsberg Group, Effective Monitoring for Suspicious Activity (2024, 2025): https://wolfsberg-group.org/news/69
 - EY Nordic AML transaction monitoring survey: https://www.ey.com/en_no/insights/financial-services/nordic-aml-transaction-monitoring-survey
 - Finansinspektionen, FFFS 2017:11: https://www.fi.se/contentassets/423320243f35401f97aa85d5562df59c/fs1711.pdf
+
+## 8. Why this matters for the Verified interview (from the ChatGPT interview-prep chat, 12 Dec 2026)
+
+The shared ChatGPT chat is interview preparation for Verified (CPO Luisa Stock, who worked 12 years at Klarna in financial crime and KYC), not monitoring research. Its relevant points:
+
+- It rates "AML transaction-monitoring scenarios" as only **Partial** in the fit to the job description. Nexus Monitor is the direct way to turn that into hands-on evidence.
+- Its suggested answer to "Do you have hands-on transaction-monitoring experience?" describes designing a rapid-movement-of-funds scenario: risk first, data needs, risk-based conditions, investigation workflow, validation on history, rule governance before rollout. That is the same lifecycle the platforms use (sections 2 and 5), so Monitor should demonstrate exactly those steps.
+- It warns: do not imply production scenario tuning or regulatory-reporting experience; describe the 200/200 sanctions test as a self-retrieval test on sampled names; separate working prototypes from enterprise production AI.
+- Consequence for wording: say "built a monitoring prototype on synthetic data, with backtest and shadow mode", never "tuned production scenarios".
+- The first scenario to build and demo should therefore be **rapid movement of funds** (in and out within hours), with the backtest table and a cited Assist narrative.
