@@ -19,7 +19,8 @@ from sqlalchemy.orm import Session
 
 from . import screening
 from .assist import with_assist
-from .db import AuditEvent, Case, Customer, Screening, Suppression, Tenant, FraudApplication
+from .db import (AuditEvent, Case, Customer, Screening, Suppression, Tenant, FraudApplication,
+                 TmCase, TmIngestion, TmRule, TmRun, TmTransaction)
 from .domain import ScreeningRequestIn
 from .fixtures import create_key, create_tenant
 from .policy import SourceRequirement, TenantPolicy
@@ -74,14 +75,34 @@ PLAYGROUND_SEED = [
 ]
 
 
+def seed_playground_transactions(s: Session, tenant: Tenant) -> int:
+    """A small fictional book (one customer per pattern, the innocent look-alikes, a few ordinary ones) so the monitoring API has something to evaluate."""
+    from . import tm_store, tm_synth
+    data = tm_synth.generate(7, 300)
+    chosen, seen = [], set()
+    for ref, lab in data["labels"].items():
+        k = lab["typology"] or lab["lookalike"]
+        if k and k not in seen:
+            seen.add(k)
+            chosen.append(ref)
+    chosen += [r for r, l in data["labels"].items() if not l["typology"] and not l["lookalike"]][:3]
+    n = 0
+    for ref in chosen:
+        rep = tm_store.ingest(s, tenant, "seed", sorted(data["customers"][ref], key=lambda e: e["booked_at"]), kind="batch")
+        n += rep["reconciliation"]["accepted"]
+    return n
+
+
 def reset_playground(s: Session) -> dict:
     """Wipe every playground row (customers, screenings, cases, suppressions, audit) and re-seed."""
     ensure_public_tenants(s)
-    for model in (Suppression, Case, Screening, Customer, AuditEvent, FraudApplication):
+    for model in (Suppression, Case, Screening, Customer, AuditEvent, FraudApplication,
+                  TmTransaction, TmIngestion, TmRule, TmRun, TmCase):
         s.execute(delete(model).where(model.tenant_id == PLAYGROUND))
     s.flush()
     t = s.get(Tenant, PLAYGROUND)
     for row in PLAYGROUND_SEED:
         cust = screening.upsert_customer(s, t, ScreeningRequestIn(**row))
         screening.run(s, t, cust, trigger="playground_seed", actor="seed")
-    return {"reset": True, "customers": len(PLAYGROUND_SEED)}
+    n_tx = seed_playground_transactions(s, t)
+    return {"reset": True, "customers": len(PLAYGROUND_SEED), "transactions": n_tx}

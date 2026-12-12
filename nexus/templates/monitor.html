@@ -1,0 +1,34 @@
+{% extends "base.html" %}{% block title %}Transaction monitoring demo{% endblock %}{% block body %}
+<h1>Transaction monitoring: rules, alerts and a backtest on a fictional book</h1>
+<p class="warn">Synthetic data only: about 300 invented customers and 10,000 transactions, with eight laundering patterns we injected and some innocent look-alikes. The labels are ours, so every number here is an <strong>own test on synthetic data</strong>, not a real-world detection rate. Retrospective monitoring: nothing is blocked, reported or cleared by this system, and nothing you click is stored.</p>
+<div class="card"><strong>Pick a customer</strong> <span class="muted">(each is a fictional customer from the book)</span><p>
+{% for k, ref in presets.items() %}<a href="/monitor?preset={{ k }}">{{ k.replace('_',' ') }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>
+<p class="muted">Try <em>payroll company</em>, <em>landlord</em> and <em>house purchase</em>: innocent customers that still alert. That is what tuning is for.</p></div>
+{% if err %}<p class="warn">{{ err }}</p>{% endif %}
+{% if ev %}
+<h2>{{ ev.customer_ref }} <span class="pill s-{{ 'ESCALATED' if ev.band=='HIGH' else ('OPEN' if ev.band=='REVIEW' else 'CLOSED') }}">{{ ev.band.replace('_',' ') }} · {{ ev.score }}/100</span></h2>
+<p class="note">Shown only for the demo: the book's own label for this customer is <strong>{{ ev.label_for_demo.typology or ev.label_for_demo.lookalike or 'ordinary customer' }}</strong>.</p>
+<div class="card"><h2>Summary (every sentence cites transactions)</h2>
+{% for s in ev.narrative.sentences %}<p>{{ s.text }} {% for c in s.cites %}<code>{{ c }}</code> {% endfor %}</p>{% endfor %}
+<p class="muted">{{ ev.narrative.next_step }}</p>
+{% if ev.narrative.transactions %}<table><thead><tr><th>Cite</th><th>Transaction</th><th>Direction</th><th>Amount</th><th>Booked</th><th>Country</th></tr></thead><tbody>
+{% for x in ev.narrative.transactions %}<tr><td><code>{{ x.cite }}</code></td><td>{{ x.event_id }}</td><td>{{ x.direction }}</td><td>{{ '{:,.0f}'.format(x.amount) }} {{ x.currency }}</td><td>{{ x.booked_at }}</td><td>{{ x.counterparty_country or '' }}</td></tr>{% endfor %}</tbody></table>{% endif %}</div>
+<div class="card"><h2>Every rule, and what it found</h2>
+<table><thead><tr><th>Rule</th><th>Outcome</th><th>Score</th><th>Why</th></tr></thead><tbody>
+{% for r in ev.rules %}<tr><td>{{ r.title }}<br><code>{{ r.rule_key }}@{{ r.version }}</code></td><td>{{ r.outcome.replace('_',' ') }}</td><td>{{ '+%d'|format(r.score) if r.outcome=='FIRED' else '' }}</td><td class="muted">{{ r.reason }}</td></tr>{% endfor %}</tbody></table>
+<p class="note">{{ ev.completeness.note }} {% if ev.completeness.not_evaluated %}Not evaluated: {{ ev.completeness.not_evaluated|join(', ') }}.{% endif %}</p></div>
+{% endif %}
+
+<h2>How the starter rules did on this book</h2>
+<div class="card"><p>{{ summary.customers }} customers, {{ summary.labelled_suspicious }} with an injected pattern. Alerting at the review band: <strong>{{ summary.overall.true_positives }}</strong> of {{ summary.labelled_suspicious }} caught, <strong>{{ summary.overall.false_positives }}</strong> innocent customers alerted (precision {{ summary.overall.precision }}, recall {{ summary.overall.recall }}). {{ summary.note }}</p>
+<table><thead><tr><th>Pattern</th><th>Customers</th><th>Caught</th></tr></thead><tbody>{% for k, v in summary.by_typology.items() %}<tr><td>{{ k.replace('_',' ') }}</td><td>{{ v.customers }}</td><td>{{ v.caught }}</td></tr>{% endfor %}</tbody></table>
+<table><thead><tr><th>Innocent look-alike</th><th>Customers</th><th>Alerted</th></tr></thead><tbody>{% for k, v in summary.lookalikes.items() %}<tr><td>{{ k.replace('_',' ') }}</td><td>{{ v.customers }}</td><td>{{ v.alerted }}</td></tr>{% endfor %}</tbody></table></div>
+<div class="card"><h2>Where to set the line: rule <code>{{ summary.operating_points.rule }}</code></h2>
+<p class="muted">Raising the threshold removes false alerts but misses more. Segment baselines (an SME is not a salaried customer) are the next step, not built yet.</p>
+<table><thead><tr><th>Threshold</th><th>Flagged</th><th>Real cases caught</th><th>False alerts</th><th>Precision</th></tr></thead><tbody>
+{% for r in summary.operating_points.rows %}<tr><td>{{ r.threshold }}</td><td>{{ r.flagged }}</td><td>{{ r.true_positives }}</td><td>{{ r.false_positives }}</td><td>{{ r.precision if r.precision is not none else '' }}</td></tr>{% endfor %}</tbody></table></div>
+{% if summary.redundant %}<div class="card"><h2>Rules that add nothing the others do not</h2>{% for x in summary.redundant %}<p><code>{{ x.rule }}</code> fires only on customers that <code>{{ x.covered_by }}</code> also flags.</p>{% endfor %}</div>{% endif %}
+<div class="card"><h2>The rule catalogue</h2><table><thead><tr><th>Rule</th><th>Family</th><th>Type</th><th>Score</th></tr></thead><tbody>
+{% for r in rules %}<tr><td>{{ r.title }}</td><td>{{ r.family }}</td><td>{{ r.type }}</td><td>+{{ r.score }}</td></tr>{% endfor %}</tbody></table>
+<p class="muted">Opening values are illustrative (from public vendor libraries) and must be calibrated on real data. Rules are JSON, versioned, tried in shadow mode, and activated by a second person; see <a href="/docs">the API docs</a> (section 5b).</p></div>
+{% endblock %}

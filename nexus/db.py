@@ -12,7 +12,7 @@ import json
 import os
 from datetime import datetime, timezone
 
-from sqlalchemy import (JSON, Boolean, DateTime, Integer, String, Text, UniqueConstraint,
+from sqlalchemy import (JSON, Boolean, DateTime, Float, Integer, String, Text, UniqueConstraint,
                         create_engine, select)
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
 
@@ -231,3 +231,85 @@ class FraudMarker(Base):
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     status: Mapped[str] = mapped_column(String(12), default="ACTIVE")   # ACTIVE | DISPUTED | WITHDRAWN
     dispute_note: Mapped[str] = mapped_column(Text, default="")
+
+
+# ---------------------------------------------------------------- transaction monitoring (Nexus Monitor)
+
+class TmTransaction(Base):
+    """One revision of one transaction event. Revisions are never edited: a correction or reversal is a new row."""
+    __tablename__ = "tm_transactions"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    tenant_id: Mapped[str] = mapped_column(String(64), index=True)
+    event_id: Mapped[str] = mapped_column(String(100), index=True)
+    revision: Mapped[int] = mapped_column(Integer, default=1)
+    status: Mapped[str] = mapped_column(String(12), default="ACCEPTED")     # ACCEPTED | CORRECTED | REVERSED
+    customer_ref: Mapped[str] = mapped_column(String(64), index=True)
+    direction: Mapped[str] = mapped_column(String(3))
+    amount: Mapped[float] = mapped_column(Float)
+    currency: Mapped[str] = mapped_column(String(3))
+    booked_at: Mapped[str] = mapped_column(String(24))
+    counterparty_idx: Mapped[str | None] = mapped_column(String(64), nullable=True)   # tenant-keyed blind index
+    counterparty_masked: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    counterparty_country: Mapped[str | None] = mapped_column(String(2), nullable=True)
+    channel: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    tx_type: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    props: Mapped[list] = mapped_column(JSON, default=list)
+    late: Mapped[bool] = mapped_column(Boolean, default=False)
+    content_hash: Mapped[str] = mapped_column(String(64))
+    ingestion_id: Mapped[str] = mapped_column(String(36))
+    received_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    reason: Mapped[str] = mapped_column(Text, default="")
+    __table_args__ = (UniqueConstraint("tenant_id", "event_id", "revision"),)
+
+
+class TmIngestion(Base):
+    __tablename__ = "tm_ingestions"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    tenant_id: Mapped[str] = mapped_column(String(64), index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    actor: Mapped[str] = mapped_column(String(100))
+    kind: Mapped[str] = mapped_column(String(20), default="single")      # single | batch | correction | reversal
+    counts: Mapped[dict] = mapped_column(JSON)
+    rejections: Mapped[list] = mapped_column(JSON, default=list)
+
+
+class TmRule(Base):
+    __tablename__ = "tm_rules"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    tenant_id: Mapped[str] = mapped_column(String(64), index=True)
+    rule_key: Mapped[str] = mapped_column(String(60), index=True)
+    version: Mapped[int] = mapped_column(Integer)
+    mode: Mapped[str] = mapped_column(String(10))                      # DRAFT | SHADOW | ACTIVE | RETIRED
+    definition: Mapped[dict] = mapped_column(JSON)
+    created_by: Mapped[str] = mapped_column(String(100))
+    approved_by: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    history: Mapped[list] = mapped_column(JSON, default=list)          # [{ts, actor, from, to, reason}]
+    __table_args__ = (UniqueConstraint("tenant_id", "rule_key", "version"),)
+
+
+class TmRun(Base):
+    """One evaluation of one customer, with exactly the inputs and rule versions used, so it can be replayed."""
+    __tablename__ = "tm_runs"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    tenant_id: Mapped[str] = mapped_column(String(64), index=True)
+    customer_ref: Mapped[str] = mapped_column(String(64), index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    score: Mapped[int] = mapped_column(Integer)
+    band: Mapped[str] = mapped_column(String(12))
+    inputs: Mapped[list] = mapped_column(JSON)                          # [[event_id, revision], ...]
+    rules: Mapped[list] = mapped_column(JSON)                           # full definitions with _version/_mode
+    result: Mapped[dict] = mapped_column(JSON)
+    case_id: Mapped[str | None] = mapped_column(String(16), nullable=True)
+
+
+class TmCase(Base):
+    """One case per customer. Several runs can add evidence to it. Closing needs two different people."""
+    __tablename__ = "tm_cases"
+    id: Mapped[str] = mapped_column(String(16), primary_key=True)
+    tenant_id: Mapped[str] = mapped_column(String(64), index=True)
+    customer_ref: Mapped[str] = mapped_column(String(64), index=True)
+    status: Mapped[str] = mapped_column(String(30))                    # OPEN | PENDING_SECOND_REVIEW | CLOSED | ESCALATED
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    run_ids: Mapped[list] = mapped_column(JSON, default=list)
+    decisions: Mapped[list] = mapped_column(JSON, default=list)        # [{user, role, action, reason, ts}]

@@ -1,6 +1,6 @@
 # Project state
 
-**Updated:** 6 Dec 2026 · **Phase:** 1 (M1 slice), functionally complete; deployment pending Prashant's accounts.
+**Updated:** 12 Dec 2026 · **Phase:** 1 (M1 slice), functionally complete; deployment pending Prashant's accounts.
 
 ## Done (with evidence)
 - Engine (`amlscreen/`): 59 tests; synthetic eval: exact 25% recall / whole-name fuzzy 96% with 24 false alerts / engine 100% with 3 false alerts (lender policy). Same author: design check, not a benchmark.
@@ -32,3 +32,10 @@ See README "Evidence". Never quote 100% without "synthetic, same author".
 - New module `nexus/fraud*.py`: blind-indexed link analysis, velocity, closed-group markers (dispute/expiry), risk signals, referral only. 150 tests pass. Synthetic eval: later ring members 85-88%, benign false alerts 0-0.9%, first member 0%. Same author: design check.
 - Docs: `docs/FRAUD_HUNTER.md`, `docs/SYSTEM_KNOWLEDGE_END_TO_END.md` (interview master), `docs/sources/verified-data-sources.md`, `docs/research/fraud-bureaus-and-public-data.md`.
 - Gates: fraud sharing needs lawful basis + DPIA; EU high-risk list to re-check on EUR-Lex.
+
+## Nexus Monitor + batch screening (12 Dec 2026)
+- New: `nexus/tm.py` (pure engine), `tm_store.py` (ingestion, rules, runs, cases), `tm_api.py` (routes), `tm_synth.py` (synthetic book + backtest), `/monitor` demo, `POST /v1/screenings/batch`, `docs/INTEGRATION_GUIDE.md`. 184 tests pass, 1 skipped (Postgres, needs a URL).
+- Synthetic book (seed 7, 300 customers, 30 with injected patterns, 15 innocent look-alikes): at the review band 27 of 30 caught, 19 innocent alerted (all 15 look-alikes alerted: payroll company, landlord, house purchase), precision 0.59, recall 0.90. Same author, own labels: a design check, not a detection rate.
+- Not built: segment baselines, rule-performance dashboard, ML anomaly layer, payment-blocking latency, Postgres run of the new tables (to run in CI), multi-currency conversion.
+- Gates unchanged: real transaction data needs legal/privacy review; opening rule values are illustrative.
+- To deploy: Render Manual Deploy (also brings earlier fixes 423d6c6, 2884f8e).

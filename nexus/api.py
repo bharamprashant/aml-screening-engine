@@ -23,10 +23,11 @@ from sqlalchemy import select
 
 import threading
 
-from . import registry, audit, cases as cases_mod, fraud, fraud_demo, fraud_store, monitoring, public, screening, sources
+from . import tm_api, registry, audit, cases as cases_mod, fraud, fraud_demo, fraud_store, monitoring, public, screening, sources
 from .apidocs import install_docs
 from .assist import summarise, with_assist
 from .db import ApiKey, AuditEvent, Case, Customer, Screening, SnapshotRow, Tenant, make_engine, make_sessionmaker, scoped
+from .evidence import ENGINE_VERSION
 from .domain import Candidate, ScreeningRequestIn, Snapshot
 from .i18n import t as translate
 from .policy import TenantPolicy
@@ -58,6 +59,10 @@ class DecisionIn(BaseModel):
     entity_ref: str
     action: str = Field(pattern="^(CONFIRMED_MATCH|FALSE_POSITIVE|ESCALATE)$")
     reason: str = Field(min_length=1, max_length=2000)
+
+
+class BatchScreeningIn(BaseModel):
+    items: list[dict] = Field(min_length=1, max_length=200)
 
 
 class ApproveIn(BaseModel):
@@ -124,6 +129,9 @@ def create_app(database_url: str | None = None) -> FastAPI:
     if public.enabled():
         with Session.begin() as s0:
             public.ensure_public_tenants(s0)
+            from .db import TmTransaction
+            if s0.scalars(scoped(TmTransaction, public.PLAYGROUND).limit(1)).first() is None:
+                public.seed_playground_transactions(s0, s0.get(Tenant, public.PLAYGROUND))
 
     def warm_up():
         """Build the candidate index once at start-up so the first visitor doesn't pay for it."""
@@ -183,6 +191,46 @@ def create_app(database_url: str | None = None) -> FastAPI:
             cust = screening.upsert_customer(s, ctx.tenant, req)
             scr = screening.run(s, ctx.tenant, cust, trigger="onboarding", actor=ctx.user, idempotency_key=idempotency_key)
             return screening_view(s, ctx, scr)
+
+    @app.post("/v1/screenings/batch")
+    def create_screening_batch(body: BatchScreeningIn, x_api_key: str | None = Header(None),
+                               idempotency_key: str | None = Header(None)):
+        """Screen up to 200 customers in one call. One bad item never stops the others; the reconciliation always balances."""
+        from pydantic import ValidationError
+        with tx() as s:
+            ctx = auth(s, x_api_key)
+            need(ctx, "analyst", "reviewer", "mlro", "admin")
+            items, outcomes = [], {}
+            counts = {"received": len(body.items), "screened": 0, "replayed": 0, "rejected": 0, "failed": 0}
+            for n, raw in enumerate(body.items):
+                try:
+                    req = ScreeningRequestIn(**raw)
+                except (ValidationError, TypeError) as e:
+                    counts["rejected"] += 1
+                    msg = "; ".join(f"{'.'.join(str(x) for x in er['loc'])}: {er['msg']}" for er in e.errors()[:3]) if isinstance(e, ValidationError) else "item must be an object"
+                    items.append({"index": n, "customer_ref": raw.get("customer_ref") if isinstance(raw, dict) else None,
+                                  "status": "REJECTED", "reason": msg})
+                    continue
+                key = f"{idempotency_key}:{req.customer_ref}" if idempotency_key else None
+                try:
+                    with s.begin_nested():
+                        prev = s.scalars(scoped(Screening, ctx.tenant.id).where(Screening.idempotency_key == key)).first() if key else None
+                        if prev:
+                            scr, status = prev, "REPLAYED"
+                        else:
+                            cust = screening.upsert_customer(s, ctx.tenant, req)
+                            scr, status = screening.run(s, ctx.tenant, cust, trigger="onboarding", actor=ctx.user, idempotency_key=key), "SCREENED"
+                    counts["replayed" if status == "REPLAYED" else "screened"] += 1
+                    outcomes[scr.outcome] = outcomes.get(scr.outcome, 0) + 1
+                    items.append({"index": n, "customer_ref": req.customer_ref, "status": status, "screening_id": scr.id,
+                                  "outcome": scr.outcome, "case_id": scr.result.get("case_id")})
+                except Exception as e:   # one failing item must not abort the batch; the failure is reported, never hidden
+                    counts["failed"] += 1
+                    items.append({"index": n, "customer_ref": req.customer_ref, "status": "FAILED", "reason": type(e).__name__})
+            audit.record(s, ctx.tenant.id, ctx.user, "batch_screening", {**counts, "outcomes": outcomes})
+            return {"reconciliation": counts, "balanced": counts["received"] == sum(v for k, v in counts.items() if k != "received"),
+                    "outcomes": outcomes, "engine_version": ENGINE_VERSION,
+                    "policy_version": TenantPolicy(**ctx.tenant.policy).version(), "items": items}
 
     @app.get("/v1/screenings/{sid}")
     def get_screening(sid: str, x_api_key: str | None = Header(None)):
@@ -305,6 +353,8 @@ def create_app(database_url: str | None = None) -> FastAPI:
             need(ctx, "admin")
             sources.set_availability(s, authority, body.available, f"{ctx.tenant.id}/{ctx.user}", body.note)
             return {"authority": authority, "available": body.available}
+
+    tm_api.install_tm(app, tx, auth, need)
 
     # ------------------------------------------------------------------ UI
     def ui_ctx(request: Request):
@@ -438,6 +488,19 @@ def create_app(database_url: str | None = None) -> FastAPI:
             return fraud_demo.assess_demo(clean)
         except Exception as e:
             raise HTTPException(422, str(e).splitlines()[0])
+
+    @app.get("/monitor", response_class=HTMLResponse, include_in_schema=False)
+    def monitor_page(request: Request, preset: str = "", customer: str = ""):
+        _, lang = ui_ctx(request)
+        book = tm_api.demo_book()
+        ev, err = None, ""
+        if preset or customer:
+            try:
+                ev = tm_api.demo_evaluate(customer[:10] or None, preset[:30] or None)
+            except tm_api.TmError as e:
+                err = str(e)
+        return render(request, "monitor.html", lang, ev=ev, err=err, summary=book["summary"], presets=book["presets"],
+                      rules=book["rules"], preset=preset)
 
     @app.get("/fraud-demo", response_class=HTMLResponse, include_in_schema=False)
     def fraud_demo_page(request: Request, preset: str = ""):

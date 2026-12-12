@@ -39,6 +39,9 @@ Scroll to **1. Start here** and press *Try it out* on any route marked *public*.
 - Errors: `401` missing or wrong key, `403` your role may not do this, `404` not found (also for another tenant's objects), `422` the request body is invalid, `429` too many requests (public routes: 10 a minute per visitor; keyed routes: 120 a minute), `502` an outside register is unavailable.
 - Send an `Idempotency-Key` header on `POST /v1/screenings` so a retry returns the same screening.
 
+### Integrating
+See the integration guide (docs/INTEGRATION_GUIDE.md in the repository) for idempotency, batch reconciliation, errors and retries, corrections and reversals, and what a result means.
+
 ### Roles
 `analyst` screens and proposes · `reviewer` is the second pair of eyes · `mlro` (compliance officer) can also approve and read the audit trail · `auditor` reads only · `admin` manages lists and settings.
 """
@@ -53,7 +56,9 @@ TAGS = [
     {"name": "7. Administration", "description": "Admin only: load list snapshots, approve quarantined snapshots, mark a source unavailable, manage fraud groups."},
 ]
 
-T1, T2, T3, T4, T5, T6, T7 = [t["name"] for t in TAGS]
+TAGS.insert(5, {"name": "5b. Transaction monitoring (Nexus Monitor)", "description": "Send transactions, run governed rules, review alerts as cases. Retrospective monitoring on synthetic or your own data. Never blocks a payment and never files a report."})
+T1, T2, T3, T4, T5, T6, T7 = [t["name"] for t in TAGS if t["name"][0] in "1234567" and t["name"][1] == "."]
+TM = TAGS[5]["name"]
 SCREEN_EX = {"customer_ref": "C-1001", "entity_type": "person", "name": "Samir Example", "dob": "1979-05-12", "dob_verified": False,
              "nationality": "SY", "identifiers": [{"type": "passport", "issuer": "SY", "value": "N0012345", "verified": True}], "monitor": True}
 
@@ -218,3 +223,78 @@ def install_docs(app: FastAPI) -> None:
         app.openapi_schema = schema
         return schema
     app.openapi = custom_openapi
+
+TXN_EX = {"event_id": "TX-100234", "customer_ref": "C-1001", "direction": "OUT", "amount": 9400.0, "currency": "EUR",
+          "booked_at": "2026-11-20T10:30:00Z", "counterparty": "SE5550000000054910000003", "counterparty_country": "SE",
+          "channel": "bank_transfer", "properties": [{"name": "purpose", "type": "String", "value": "invoice"}]}
+RULE_EX = {"key": "just_below_limit_v2", "title": "Several transfers just below a round limit (tighter)", "family": "structuring",
+           "type": "aggregate", "score": 40, "metric": "count", "window_days": 14, "filter": {"amount_between": [9000, 9999.99]}, "threshold": 3}
+
+
+def _tm(method, path, summary, description, example=None, auth=True):
+    META[(method, path)] = dict(tag=TM, summary=summary, auth=auth, description=description, **({"example": example} if example else {}))
+
+
+_tm("POST", "/v1/screenings/batch", "Screen up to 200 customers in one call",
+    """**What it does:** screens a list of customers and returns a **reconciliation**: received, screened, replayed, rejected, failed. One bad item never stops the others and the counts always balance (`balanced: true`).
+**Who:** analyst, reviewer, mlro, admin. **Header:** `Idempotency-Key` (optional): each item is keyed `<key>:<customer_ref>`, so resending the same batch returns the same screenings (`REPLAYED`).
+```bash
+curl -s -X POST %s/v1/screenings/batch -H 'X-API-Key: playground-analyst' -H 'content-type: application/json' -H 'Idempotency-Key: book-2026-12-12' \\
+  -d '{"items":[{"customer_ref":"B-1","name":"Samir Example","dob":"1979-05-12","nationality":"SY"},{"customer_ref":"B-2","name":"Anna Lindqvist"}]}'
+```
+**Read the answer:** `reconciliation` and `balanced` first, then `outcomes` (how many per outcome), then each `items[]` row with its `screening_id`, `outcome` and `case_id`. Every result records `engine_version` and `policy_version`.""" % BASE,
+    example={"items": [{"customer_ref": "B-1", "name": "Samir Example", "dob": "1979-05-12", "nationality": "SY"}, {"customer_ref": "B-2", "name": "Anna Lindqvist"}]})
+META[("POST", "/v1/screenings/batch")]["tag"] = T2
+_tm("POST", "/v1/tm/transactions", "Send one transaction (idempotent)",
+    """**What it does:** records one transaction for a customer. Sending the same `event_id` with the same content again returns `DUPLICATE`; the same id with different content is a `CONFLICT` (use a correction or reversal). Originals are never edited.
+**Who:** analyst, reviewer, mlro, admin. **Body:** `event_id`, `customer_ref`, `direction` (`IN` or `OUT`), `amount`, `currency` (amounts are compared in EUR; other currencies are stored and reported as excluded), `booked_at` (ISO time), optional `counterparty` (kept only as a keyed hash plus a masked form), `counterparty_country`, `channel`, `tx_type`, and typed `properties[]` (`Boolean`, `Number`, `String`, `Date`).
+```bash
+curl -s -X POST %s/v1/tm/transactions -H 'X-API-Key: playground-analyst' -H 'content-type: application/json' \\
+  -d '{"event_id":"TX-1","customer_ref":"C-1","direction":"OUT","amount":9400,"currency":"EUR","booked_at":"2026-11-20T10:30:00Z"}'
+```
+**Read the answer:** `status` (`ACCEPTED`, `DUPLICATE`, `CONFLICT`), `revision`, `late` (true if it arrived after newer events for the same customer) and `ingestion_id`.""" % BASE, TXN_EX)
+_tm("POST", "/v1/tm/transactions/batch", "Send up to 500 transactions with a reconciliation report",
+    """**What it does:** the same as the single call for many events. Each event gets its own status and a rejected one never blocks the others. The `reconciliation` block (received = accepted + duplicate + conflict + rejected) tells an operator nothing was lost.
+**Who:** analyst, reviewer, mlro, admin. **Body:** `{"events":[ ... up to 500 transaction objects ... ]}`.
+```bash
+curl -s -X POST %s/v1/tm/transactions/batch -H 'X-API-Key: playground-analyst' -H 'content-type: application/json' -d '{"events":[{"event_id":"TX-2","customer_ref":"C-1","direction":"IN","amount":20000,"currency":"EUR","booked_at":"2026-11-20T09:00:00Z"}]}'
+```""" % BASE, {"events": [TXN_EX]})
+_tm("POST", "/v1/tm/transactions/{event_id}/corrections", "Correct a transaction (stored as a new revision)",
+    """**What it does:** replaces what the system uses for an event with corrected content. The original revision stays on record. **Body:** `reason` and the full corrected `transaction`. A correction cannot move an event to another customer.
+**Who:** analyst, reviewer, mlro, admin.""", {"reason": "amount keyed wrong at source", "transaction": TXN_EX})
+_tm("POST", "/v1/tm/transactions/{event_id}/reversal", "Reverse a transaction",
+    "**What it does:** marks the event as reversed so rules ignore it from now on. The original and the reversal both stay on record. **Body:** `reason`. **Who:** analyst, reviewer, mlro, admin.",
+    {"reason": "payment returned by the bank"})
+_tm("GET", "/v1/tm/ingestions", "Ingestion reconciliation report",
+    "**What it does:** shows recent ingestions with their counts and rejection reasons, plus the current stock (events, revisions, corrected, reversed, late, customers). Use it to check that what you sent is what the system holds. **Who:** any role.")
+_tm("GET", "/v1/tm/rules", "List rules and their versions",
+    "**What it does:** lists every rule version with its mode (`DRAFT`, `SHADOW`, `ACTIVE`, `RETIRED`), who wrote and who approved it, and its history. A starter catalogue of 12 illustrative rules is created the first time. **Who:** any role.")
+_tm("POST", "/v1/tm/rules", "Write a new rule version (starts as DRAFT)",
+    """**What it does:** a rule is JSON, not code. Types: `aggregate` (count, sum, max, avg or distinct_count over a rolling window, with filters), `rapid_in_out`, `dormant`, `profile_deviation`. Unknown fields are rejected. A new version never changes live behaviour until it is activated.
+**Who:** analyst, reviewer, mlro, admin.""", RULE_EX)
+_tm("POST", "/v1/tm/rules/backtest", "Try a rule on history before it goes live",
+    """**What it does:** runs a candidate rule against the **synthetic labelled book** (`source: synthetic`) or against your own stored transactions (`source: tenant`, no labels). Add `sweep: {param, values}` to get an operating-point table (alerts versus labelled cases caught per threshold). Nothing is stored.
+**Read the answer:** `candidate` (flagged, true and false positives, precision, recall), `overall_without_candidate` versus `overall_with_candidate`, `redundant` (rules that catch nothing the other does not), `operating_points`. Numbers come from our own synthetic labels: an own test, not real-world accuracy.
+**Who:** analyst, reviewer, mlro, admin.""", {"rule": RULE_EX, "source": "synthetic", "sweep": {"param": "threshold", "values": [2, 3, 4, 5, 6]}})
+_tm("POST", "/v1/tm/rules/{key}/versions/{version}/transition", "Move a rule version: shadow, activate, retire, roll back",
+    """**What it does:** `DRAFT -> SHADOW` (evaluated and reported, never scored), `SHADOW -> ACTIVE` (needs a **different** person with reviewer, MLRO or admin role and a reason of 15+ characters; the previous active version retires), `ACTIVE -> RETIRED`, `RETIRED -> ACTIVE` (rollback; MLRO or admin). Every move is audited with who and why.
+**Who:** see above.""", {"to": "SHADOW", "reason": "try on live traffic without effect"})
+_tm("POST", "/v1/tm/evaluate", "Evaluate every customer with transactions",
+    "**What it does:** runs all ACTIVE and SHADOW rules for every customer, stores each run for replay, and raises one case per customer whose score reaches the review band. **Who:** analyst, reviewer, mlro, admin.")
+_tm("POST", "/v1/tm/customers/{ref}/evaluate", "Evaluate one customer",
+    """**What it does:** scores one customer. **Read the answer:** `score` and `band` (`BELOW_ALERT`, `REVIEW`, `HIGH`), each rule's outcome (`FIRED`, `NOT_FIRED`, `NOT_EVALUATED`) with the transaction ids behind it, `completeness` (a rule that could not look is listed, and a low score is never a clearance), `narrative` (a cited summary; it never decides) and `context` (screening and Fraud Hunter status shown separately, not added to the score). **Who:** analyst, reviewer, mlro, admin.""")
+_tm("GET", "/v1/tm/runs/{run_id}", "Fetch a stored evaluation", "**What it does:** returns an evaluation exactly as produced, with the rule versions used. **Who:** any role.")
+_tm("POST", "/v1/tm/runs/{run_id}/replay", "Replay an evaluation on its original inputs and rule versions",
+    "**What it does:** recomputes the run from the exact transaction revisions and rule versions it used, and says whether the result is identical. This is how you show a regulator why an alert was raised. **Who:** any role.")
+_tm("GET", "/v1/tm/cases", "List transaction-monitoring cases", "**What it does:** one case per customer with an alert. Filter with `?status=`. **Who:** any role.")
+_tm("GET", "/v1/tm/cases/{case_id}", "Open a case with its runs and narrative", "**What it does:** the case, its decisions and every run that added evidence, each with cited transactions. **Who:** any role.")
+_tm("POST", "/v1/tm/cases/{case_id}/decisions", "Decide a case (four-eyes)",
+    "**What it does:** `NO_SUSPICION` needs a second, different person with reviewer or MLRO role to close; `ESCALATE` hands it to the MLRO. Reason of 15+ characters, naming the transactions relied on. Nothing is reported or blocked by this system. **Who:** analyst, reviewer, mlro.",
+    {"action": "ESCALATE", "reason": "T1 to T6 show repeated transfers just below 10,000 to new counterparties."})
+META[("POST", "/v1/sandbox/monitor")] = dict(tag=T1, summary="Monitoring demo on a fictional book (public)", auth=False,
+    example={"preset": "rapid_in_out"}, description="""**What it does:** evaluates one customer of a fictional, synthetic book with the starter rules and returns the score, each rule's outcome, a cited narrative and completeness. Nothing is stored. Presets: `structuring`, `rapid_in_out`, `mule_fan_in`, `fan_out`, `high_risk_country`, `dormant`, `profile_deviation`, `round_amounts`, `landlord`, `payroll_company`, `house_purchase`, `normal_customer`. Or send `customer_ref` (`S0001` to `S0300`). The look-alikes (landlord, payroll company, house purchase) are innocent customers that still trigger rules: that is what tuning is for. Visual version: `/monitor`.
+```bash
+curl -s -X POST %s/v1/sandbox/monitor -H 'content-type: application/json' -d '{"preset":"rapid_in_out"}'
+```""" % BASE)
+META[("GET", "/v1/sandbox/monitor/summary")] = dict(tag=T1, summary="Monitoring demo: rule catalogue and backtest on the synthetic book (public)", auth=False,
+    description="**What it does:** the starter rules, how many labelled customers each typology had and how many were caught, how many innocent look-alikes were alerted, rules that add nothing, and an operating-point table. Our own labels on synthetic data: an own test, not real-world accuracy.")
