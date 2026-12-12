@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% block title %}AML Nexus: explainable sanctions screening{% endblock %}{% block body %}
 <div class="card">
 <h1>AML Nexus</h1>
-<p>Explainable sanctions and PEP screening: every potential match shows <strong>why</strong> it was raised, which list it comes from, and what still needs a human decision. Built as an independent prototype by Prashant Bharam. Not a vendor product, not certified, and not a compliance decision.</p>
+<p>An anti-money-laundering (AML) system. Explainable sanctions and PEP screening: every potential match shows <strong>why</strong> it was raised, which list it comes from, and what still needs a human decision. Built as an independent prototype by Prashant Bharam. Not a vendor product, not certified, and not a compliance decision.</p>
 <p class="note">Four rules: similarity is not identity · never a false "clear" when a list is down · delistings are per authority · people decide, the AI only drafts.</p>
 </div>
 {% if public %}
@@ -11,6 +11,7 @@
 <p class="muted">Sign in with a public key: <code>{{ keys.analyst }}</code> (analyst) · <code>{{ keys.reviewer }}</code> (reviewer) · <code>{{ keys.auditor }}</code> (auditor)</p>
 <p><a href="/ui/login"><button type="button">Open the playground</button></a></p></div>
 <div class="card"><h2>3. API</h2><p>OpenAPI documentation for integrators. The public sandbox endpoint needs no key:</p><p><code>POST /v1/sandbox/screenings</code></p><p><a href="/docs">API docs</a></p></div>
+<div class="card"><h2>4. Fraud Hunter</h2><p>Link applications that share phone, account, device or company details, using hashes only.</p><p><a href="/fraud-demo"><button type="button">Open the fraud demo</button></a></p></div>
 </div>
 {% else %}
 <div class="card"><p><a href="/ui/login">Sign in</a> · <a href="/docs">API docs</a></p></div>

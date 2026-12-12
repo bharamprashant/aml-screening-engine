@@ -24,6 +24,13 @@ MAX_BODY = int(os.environ.get("NEXUS_MAX_BODY_BYTES", str(2 * 1024 * 1024)))
 CSP = ("default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' https://cdn.jsdelivr.net; "
        "img-src 'self' data: https://fastapi.tiangolo.com; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
 
+# Swagger UI and ReDoc load their stylesheet, script, fonts and a web worker from a CDN. Only these two pages get the
+# wider policy (the 0.5 build blocked the stylesheet, so /docs showed as unstyled text).
+DOCS_CSP = ("default-src 'self'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; "
+            "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com https://cdn.jsdelivr.net data:; "
+            "img-src 'self' data: https://fastapi.tiangolo.com https://cdn.redoc.ly; worker-src blob:; connect-src 'self'; "
+            "frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
+
 
 def install_security(app: FastAPI) -> None:
     windows: dict[str, list] = defaultdict(lambda: [0.0, 0])
@@ -50,8 +57,7 @@ def install_security(app: FastAPI) -> None:
         resp.headers["X-Frame-Options"] = "DENY"
         resp.headers["Referrer-Policy"] = "no-referrer"
         # The OpenAPI pages (/docs, /redoc) need an inline bootstrap script; everything else gets the strict policy.
-        resp.headers["Content-Security-Policy"] = (CSP.replace("script-src 'self'", "script-src 'self' 'unsafe-inline'")
-                                                   if request.url.path in ("/docs", "/redoc") else CSP)
+        resp.headers["Content-Security-Policy"] = DOCS_CSP if request.url.path in ("/docs", "/redoc") else CSP
         resp.headers["Cache-Control"] = "no-store"
         if request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https":
             resp.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"

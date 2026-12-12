@@ -3,5 +3,8 @@
 {% if error %}<p class="err">Invalid key.</p>{% endif %}
 <form method="post" action="/ui/login"><label for="key">API key</label><input type="text" id="key" name="key" autocomplete="off" required>
 <p><button type="submit">Sign in</button></p></form>
+{% if playground %}<h2>Public playground</h2><p class="muted">The playground is open to everyone, on fictional customers only. Pick a role and sign in with one click. The keys are public by design and are wiped every night.</p>
+{% for role, k in playground.items() %}<form method="post" action="/ui/login" style="display:inline"><input type="hidden" name="key" value="{{ k }}"><button type="submit">Sign in as {{ role }}</button></form> {% endfor %}
+<p class="muted">Analyst screens and proposes, reviewer is the second pair of eyes, auditor reads the audit trail. Try analyst first, then reviewer.</p>{% endif %}
 {% if demo %}<p class="muted">Demo keys (fictional tenants): <code>demo-nordbank-anna</code> analyst · <code>demo-nordbank-bilal</code> reviewer · <code>demo-nordbank-maja</code> MLRO · <code>demo-nordbank-olof</code> auditor · <code>demo-nordbank-admin</code> admin. Same pattern for tenant <code>lendr</code>.</p>{% endif %}
 </div>{% endblock %}

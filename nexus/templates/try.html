@@ -4,6 +4,13 @@
 {% if error %}<p class="err">{{ error }}</p>{% endif %}
 <div class="card"><strong>Examples</strong> <span class="muted">(click to fill the form, then press Run)</span><p>
 <a href="/try?name=Osama+bin+Laden">Exact name (UN)</a> · <a href="/try?name=Usama+Bin+Ladin">Spelling variant</a> · <a href="/try?name=Ladin+Usama+Bin">Word order swapped</a> · <a href="/try?name=Kim+Jong-un&dob=1984-01-08&nationality=KP">Name + DOB + nationality</a> · <a href="/try?name=Osama+bin+Laden&dob=1990-03-03">Same name, different DOB</a> · <a href="/try?name=John+Smith">Very common name</a> · <a href="/try?name=Wagner+Group&entity_type=organisation">Organisation</a> · <a href="/try?name=Anna+Lindqvist&dob=1985-04-12">Clean name</a> · <a href="/fraud-demo">Fraud Hunter demo</a></p></div>
+<div class="card"><strong>Swedish industry examples</strong> <span class="muted">(public list entries that matter to Swedish exporters and their banks; what you see depends on the lists loaded here)</span>
+<p><strong>Shipping and ports:</strong> <a href="/try?name=Sovcomflot&entity_type=organisation">Sovcomflot</a> ·
+<strong>Steel and mining:</strong> <a href="/try?name=Alexey+Mordashov">Alexey Mordashov</a> · <a href="/try?name=Mordashev+Aleksei">spelling variant</a> · <a href="/try?name={{ 'Мордашов Алексей'|urlencode }}">in Cyrillic</a> ·
+<strong>Metals:</strong> <a href="/try?name=Oleg+Deripaska">Oleg Deripaska</a> · <a href="/try?name=Deripasca+Oleg">typo and word order</a> ·
+<strong>Banking:</strong> <a href="/try?name=Sberbank&entity_type=organisation">Sberbank</a> · <a href="/try?name=Sberbnak&entity_type=organisation">typo</a> ·
+<strong>Energy and pipelines:</strong> <a href="/try?name=Nord+Stream+2+AG&entity_type=organisation">Nord Stream 2 AG</a> ·
+<strong>Clean Swedish names (expect no match):</strong> <a href="/try?name=Erik+Johansson&dob=1978-06-14&nationality=SE">Erik Johansson</a> · <a href="/try?name=Nordisk+Verkstad+AB&entity_type=organisation">Nordisk Verkstad AB</a></p></div>
 <form class="card" method="post" action="/try">
 <div class="row"><div><label for="name">{{ t('name') }}</label><input type="text" id="name" name="name" required minlength="2" maxlength="200" value="{{ query.name if query else '' }}"></div>
 <div><label for="entity_type">{{ t('type') }}</label><select id="entity_type" name="entity_type"><option value="person">{{ t('person') }}</option><option value="organisation" {% if query and query.entity_type=='organisation' %}selected{% endif %}>{{ t('organisation') }}</option></select></div></div>

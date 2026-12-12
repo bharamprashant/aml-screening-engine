@@ -474,7 +474,8 @@ def create_app(database_url: str | None = None) -> FastAPI:
     @app.get("/ui/login", response_class=HTMLResponse, include_in_schema=False)
     def login_page(request: Request, error: str = ""):
         _, lang = ui_ctx(request)
-        return render(request, "login.html", lang, error=error, demo=os.environ.get("NEXUS_DEMO", "1") == "1")
+        return render(request, "login.html", lang, error=error, demo=os.environ.get("NEXUS_DEMO", "1") == "1",
+                      playground=public.PLAYGROUND_KEYS if public.enabled() else None)
 
     @app.post("/ui/login", include_in_schema=False)
     def login(request: Request, key: str = Form(...)):

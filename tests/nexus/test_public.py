@@ -79,3 +79,18 @@ def test_sandbox_accepts_camel_case_and_try_prefills(pub):
     assert r.status_code == 200, r.text
     assert client.get("/try?name=Kim+Jong-un&dob=1984-01-08").status_code == 200
     assert 'value="Kim Jong-un"' in client.get("/try?name=Kim+Jong-un").text
+
+
+def test_login_page_offers_playground_keys_and_docs_csp_allows_cdn(pub):
+    c = pub[0] if isinstance(pub, tuple) else pub
+    r = c.get("/ui/login")
+    assert r.status_code == 200 and "playground-analyst" in r.text and "Sign in as reviewer" in r.text
+    d = c.get("/docs")
+    assert d.status_code == 200 and "cdn.jsdelivr.net" in d.headers["content-security-policy"].split("style-src")[1].split(";")[0]
+    assert "cdn.jsdelivr.net" not in c.get("/try").headers["content-security-policy"].split("style-src")[1].split(";")[0]
+
+
+def test_try_page_has_swedish_industry_examples(pub):
+    c = pub[0] if isinstance(pub, tuple) else pub
+    t = c.get("/try").text
+    assert "Swedish industry examples" in t and "Sovcomflot" in t and "%D0%9C" in t
