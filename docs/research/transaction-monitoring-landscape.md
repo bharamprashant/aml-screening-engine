@@ -113,11 +113,81 @@ Rule shape worth copying (Tazama): a "banded" rule returns one of several sub-ru
 - No threshold presented as legal. State which values are opening values.
 - Real customer transactions remain a stop-gate (privacy and licensing).
 
-## 6. Interview framing
+## 6. Interview framing (first draft; see section 9 for the refined version)
 
 "I studied 28 monitoring platforms. They converge on five things: scored rules over time windows, a typology layer, safe change with backtest and shadow, segment-based calibration, and explainable alerts grouped into cases. Nexus already had the explainability, audit and four-eyes parts; I added the monitoring engine and the change-safety loop, and I measure it with a generated test set rather than claims."
 
-## 7. Sources
+## 7. Second research source: ChatGPT benchmark (PDF, 12 Dec 2026)
+
+Prashant supplied a second desk-research report ("AML Nexus Global Transaction Monitoring Benchmark", 18 pages, 20 providers plus Verified/Pliance). Its method is stricter than mine: every provider carries an **evidence tier** (A endpoint reference, B technical guide, C product disclosure), and it states what was *not* established. Only five of its providers are new to this document (SEON, iDenfy, SAS, SymphonyAI, Fenergo), so the combined set is about 33 platforms. I did not independently re-check its endpoint details; I verified only the AMLA dates (section 9) and could not open the Pliance docs (robots.txt blocked the fetch), so the Pliance contract below is **as reported by that PDF**.
+
+### 7.1 Published API contracts (as reported; confirm on the live references before copying)
+
+| Provider | Observed interface | Design lesson |
+|---|---|---|
+| Pliance (Verified) | X-API-KEY; POST /v1/api/customers/{id}; POST /v1/api/customers/{customerId}/transactions/{id}; amount and booking date required; optional counterparty reference; typed properties (Boolean, Number, String, Date, NumberRange, DateRange) | Transactions hang off a known customer; types are declared, not guessed |
+| Flagright | POST /transactions (transactionId, type, timestamp, transactionState, originUserId, destinationUserId); response lists rule hits and actions; GET /management/rules | Lifecycle state on the event; verification differs from final settlement |
+| Sumsub | POST .../applicants/{id}/kyt/txns/-/data; async scoring endpoint for unregistered applicants; HMAC-SHA256 signed | Event types decide required fields; applicant-centric |
+| ComplyAdvantage Mesh | POST /v3/transactions/process with a configurations array (processing type, sync or async); returns hold or process | One call dispatches to separate modules; keep their results separate |
+| Lucinity | POST /api/actors; POST /api/v2/transactions; riskAssessments per actor | Monitored entity is not the counterparty; risk assessment is not raw evidence; observation is not case |
+| Fenergo | OAuth 2.0; sender, receiver, value; entities by external id or inline; separate batch and observability resources; typed tenant custom fields | Batch traceability; wrong field types fail validation; keep original events and corrections |
+| Oracle FCCM | Object-store load, staging, pipeline, batch run, case generation | Ingestion completeness, reconciliation and lineage are product features |
+| SEON | Fraud API (signals, matched rules, score) separate from AML API | A fraud score is not an AML suspicion |
+| Salv | REST transaction submit; real-time result returned to the payment system, which executes any hold | The system recommends; the institution executes |
+
+### 7.2 New ideas this adds beyond sections 2 to 5
+
+1. **Four distinct jobs:** customer screening, payment screening, fraud controls and AML transaction monitoring can share data but not decision meaning. Keep their results and states separate (Nexus already does this for screening versus Fraud Hunter).
+2. **Real-time versus retrospective:** pre-payment checks return fast; behavioural analysis runs later (Lucinity, Mesh, Oracle). Nexus Monitor should start retrospective and batch; do not promise payment-blocking latency.
+3. **Event integrity as a first-class requirement:** idempotent ingestion identifier; duplicate, late, corrected and reversed events handled explicitly; original events preserved even when a correction changes the current view (Fenergo, Oracle, Mesh).
+4. **Typed custom attributes** per tenant, validated, so segments can add data without changing the core contract (Pliance, Fenergo, Lucinity).
+5. **Scenario catalogue as maintained content:** each scenario records purpose, data requirements, applicability, owner, validation history and limitations (Tookitaki).
+6. **Governed configuration, not arbitrary code:** permission-controlled rule authoring; iDenfy's SQL rules are cited as a risk to avoid, a JSON rule format as in section 5 is safer.
+7. **Overlay positioning:** Hawk, ThetaRay and SymphonyAI sell an AI layer over a client's existing engine. For Verified, a case-intelligence or Assist layer may be lower-friction than a full engine.
+8. **Separate risk streams:** fraud, sanctions and AML observations stay independently interpretable; never auto-clear unrelated alerts (Sardine, Lucinity, SEON).
+9. **Segment-level performance:** track quality per segment, not only overall (SAS).
+10. **Reconciliation and observability** for ingestion jobs: counts received, accepted, rejected, failed, with an operator view.
+
+### 7.3 Evaluation dimensions to adopt (PDF page 17)
+
+Data quality (completeness, duplicates, corrections, freshness); detection quality (precision and recall on adjudicated cases, with sample limits, per typology and segment); operational quality (alerts per customer, backlog, time to disposition; alert-to-case conversion is a proxy, not proof of laundering); rule governance (approval, version, effective date, simulation results, rollback rationale); AI quality (evidence support, omissions, reviewer edits, unsupported statements, abstention, latency, cost); service reliability (no silent clear on a failed required check); commercial value (integration effort, minutes saved per review, cost per case).
+
+### 7.4 Priorities proposed by that report (author-assigned, not verified gaps)
+
+P0: transaction context (entity distinct from account, counterparty, transaction); event integrity; rule lifecycle (versions, approval, replay, non-enforcing tests); review traceability. P1: separate risk streams; batch operations; governed configurability. P2: AI value validation.
+
+## 8. Revised Nexus Monitor build plan (merges both sources)
+
+Changes to section 5:
+
+- **Phase 1 additions:** `ingestion_id` on every event; idempotent POST keyed by tenant and event id; explicit event status (received, accepted, rejected, corrected, reversed); original events immutable, corrections stored as new linked records; typed tenant custom properties with validation; separate tables for customer (monitored entity), account, counterparty, transaction; retrospective and batch evaluation only (no payment-blocking promise); ingestion report with counts and rejection reasons.
+- **Phase 2 additions:** scenario catalogue entries with purpose, data needs, applicability, owner, validation history, limitations; non-enforcing mode; replay of an alert on the scenario version that raised it.
+- **Phase 3 additions:** observations stay separate from cases; Fraud Hunter and sanctions signals appear as labelled context, never merged into one score or used to auto-clear; Assist narrative abstains when data is incomplete.
+- **Phase 4 additions:** performance by segment; precision and recall on the synthetic labelled set with explicit limits; alerts per monitored customer and time to disposition once cases exist.
+- **First demo scenario:** rapid movement of funds, plus a profile-deviation example (activity far from the customer's expected profile) for the CPO conversation.
+- **Wording rule:** every metric is labelled "synthetic data, own tests".
+
+## 9. Interview framing (refined) and regulatory context
+
+**Regulatory context.** AMLA published two sets of guidelines on 2 December 2026, one on business-wide risk assessment and one on ongoing monitoring; they apply from 1 January 2028, firms should prepare policy and procedure changes from 10 July 2027 when the AML Regulation applies, and complete business-wide risk assessments by 31 December 2028 (AMLA press release, retrieved by me). The PDF also cites Article 26 of Regulation (EU) 2024/1624 on ongoing monitoring; I did not re-read that article. Product reading: this is a readiness opportunity, not a claim that every customer needs a bank-scale engine.
+
+**How to say it to Luisa (from both reports, kept honest):** "I benchmarked about 30 providers and looked at Pliance's public documentation. What stood out is the separation between ingesting activity, real-time controls, retrospective detection and investigation. Flagright's rule lifecycle, Lucinity's actor model and Mesh's orchestration solve different parts of the same problem. I would first learn which Verified segments need transaction-level monitoring, what activity data they hold, and where the friction is, then prioritise measurable outcomes rather than copy a competitor. I built a small prototype on synthetic data to learn the mechanics: scored rules, backtest, shadow mode and cited case narratives."
+
+**Questions to ask her:** how Pliance TM fits current product strategy; which segments need transaction monitoring rather than ongoing due diligence; whether the biggest burden is data integration, alert quality, case documentation or configuration; which AI-assisted workflow has the clearest customer value and what quality gates apply.
+
+**Do not overstate:** an alert is not proof of crime; a low score is not a clearance; a self-retrieval test is not real-world accuracy; an audit log is not regulatory compliance; no production scenario tuning experience.
+
+## 9a. Why this matters for the Verified interview (from the ChatGPT interview-prep chat, 12 Dec 2026)
+
+The shared ChatGPT chat is interview preparation for Verified (CPO Luisa Stock, who worked 12 years at Klarna in financial crime and KYC), not monitoring research. Its relevant points:
+
+- It rates "AML transaction-monitoring scenarios" as only **Partial** in the fit to the job description. Nexus Monitor is the direct way to turn that into hands-on evidence.
+- Its suggested answer to "Do you have hands-on transaction-monitoring experience?" describes designing a rapid-movement-of-funds scenario: risk first, data needs, risk-based conditions, investigation workflow, validation on history, rule governance before rollout. That is the same lifecycle the platforms use (sections 2 and 5), so Monitor should demonstrate exactly those steps.
+- It warns: do not imply production scenario tuning or regulatory-reporting experience; describe the 200/200 sanctions test as a self-retrieval test on sampled names; separate working prototypes from enterprise production AI.
+- Consequence for wording: say "built a monitoring prototype on synthetic data, with backtest and shadow mode", never "tuned production scenarios".
+- The first scenario to build and demo should therefore be **rapid movement of funds** (in and out within hours), with the backtest table and a cited Assist narrative.
+
+## 10. Sources
 
 - Marble documentation: https://docs.checkmarble.com/docs/the-typical-marble-implementation
 - Tazama documentation (cloned): https://github.com/tazama-lf/docs (Product/complete-example-of-a-rule-processor-configuration.md, complete-example-of-a-typology-processor-configuration.md, Creating-and-Maintaining-Processors/Tazama-Rules-Life-Cycle.md)
@@ -147,12 +217,5 @@ Rule shape worth copying (Tazama): a "banded" rule returns one of several sub-ru
 - EY Nordic AML transaction monitoring survey: https://www.ey.com/en_no/insights/financial-services/nordic-aml-transaction-monitoring-survey
 - Finansinspektionen, FFFS 2017:11: https://www.fi.se/contentassets/423320243f35401f97aa85d5562df59c/fs1711.pdf
 
-## 8. Why this matters for the Verified interview (from the ChatGPT interview-prep chat, 12 Dec 2026)
 
-The shared ChatGPT chat is interview preparation for Verified (CPO Luisa Stock, who worked 12 years at Klarna in financial crime and KYC), not monitoring research. Its relevant points:
-
-- It rates "AML transaction-monitoring scenarios" as only **Partial** in the fit to the job description. Nexus Monitor is the direct way to turn that into hands-on evidence.
-- Its suggested answer to "Do you have hands-on transaction-monitoring experience?" describes designing a rapid-movement-of-funds scenario: risk first, data needs, risk-based conditions, investigation workflow, validation on history, rule governance before rollout. That is the same lifecycle the platforms use (sections 2 and 5), so Monitor should demonstrate exactly those steps.
-- It warns: do not imply production scenario tuning or regulatory-reporting experience; describe the 200/200 sanctions test as a self-retrieval test on sampled names; separate working prototypes from enterprise production AI.
-- Consequence for wording: say "built a monitoring prototype on synthetic data, with backtest and shadow mode", never "tuned production scenarios".
-- The first scenario to build and demo should therefore be **rapid movement of funds** (in and out within hours), with the backtest table and a cited Assist narrative.
+Additional sources for sections 7 to 9: the ChatGPT report's own primary-source lists (Pliance https://docs.pliance.io/tms-api-overview/, Flagright, Sumsub, Mesh, Lucinity, Fenergo, SEON, Oracle, SAS, SymphonyAI, iDenfy, Salv pages as listed in that PDF); AMLA press release https://www.amla.europa.eu/press-release-amla-publishes-guidelines-assessing-and-monitoring-money-laundering-risks_en ; Regulation (EU) 2024/1624 https://eur-lex.europa.eu/eli/reg/2024/1624/oj/eng (cited by the PDF, not re-read).
