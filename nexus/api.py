@@ -408,8 +408,9 @@ def create_app(database_url: str | None = None) -> FastAPI:
         try:
             b = _Sandbox(**body)
             req = _sandbox_req(b.name, b.entity_type, b.dob, b.nationality)
-        except Exception as e:
-            raise HTTPException(422, str(e).splitlines()[0])
+        except Exception:
+            raise HTTPException(422, "Send a JSON body with name (required, 2-200 characters) and entity_type "
+                                     "('person' or 'organisation'). dob (YYYY-MM-DD) and nationality (2-letter code) are optional.")
         with tx() as s:
             return public.sandbox_screen(s, req)
 
