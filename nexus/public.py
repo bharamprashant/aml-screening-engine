@@ -18,7 +18,7 @@ from sqlalchemy import delete
 from sqlalchemy.orm import Session
 
 from . import screening
-from .db import AuditEvent, Case, Customer, Screening, Suppression, Tenant
+from .db import AuditEvent, Case, Customer, Screening, Suppression, Tenant, FraudApplication
 from .domain import ScreeningRequestIn
 from .fixtures import create_key, create_tenant
 from .policy import SourceRequirement, TenantPolicy
@@ -76,7 +76,7 @@ PLAYGROUND_SEED = [
 def reset_playground(s: Session) -> dict:
     """Wipe every playground row (customers, screenings, cases, suppressions, audit) and re-seed."""
     ensure_public_tenants(s)
-    for model in (Suppression, Case, Screening, Customer, AuditEvent):
+    for model in (Suppression, Case, Screening, Customer, AuditEvent, FraudApplication):
         s.execute(delete(model).where(model.tenant_id == PLAYGROUND))
     s.flush()
     t = s.get(Tenant, PLAYGROUND)

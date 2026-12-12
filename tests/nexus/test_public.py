@@ -94,3 +94,16 @@ def test_try_page_has_swedish_industry_examples(pub):
     c = pub[0] if isinstance(pub, tuple) else pub
     t = c.get("/try").text
     assert "Swedish industry examples" in t and "Sovcomflot" in t and "%D0%9C" in t
+
+
+def test_openapi_is_documented_for_every_route(pub):
+    from nexus.apidocs import META
+    c = pub[0]
+    spec = c.get("/openapi.json").json()
+    assert "ApiKey" in spec["components"]["securitySchemes"] and "Start in 60 seconds" in spec["info"]["description"]
+    missing = [(m.upper(), p) for p, ops in spec["paths"].items() for m in ops if (m.upper(), p) not in META]
+    assert not missing, missing
+    op = spec["paths"]["/v1/screenings"]["post"]
+    assert op["summary"] and "curl" in op["description"] and op["security"] == [{"ApiKey": []}]
+    assert not any(p["name"].lower() == "x-api-key" for p in op.get("parameters", []))
+    assert spec["paths"]["/v1/sandbox/screenings"]["post"]["requestBody"]["content"]["application/json"]["example"]["name"]

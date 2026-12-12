@@ -22,6 +22,7 @@ from sqlalchemy import select
 import threading
 
 from . import registry, audit, cases as cases_mod, fraud, fraud_demo, fraud_store, monitoring, public, screening, sources
+from .apidocs import install_docs
 from .assist import summarise
 from .db import ApiKey, AuditEvent, Case, Customer, Screening, SnapshotRow, Tenant, make_engine, make_sessionmaker, scoped
 from .domain import Candidate, ScreeningRequestIn, Snapshot
@@ -100,6 +101,7 @@ def create_app(database_url: str | None = None) -> FastAPI:
                               "Prototype on synthetic data plus official public lists; not certified, not production-ready.")
     app.state.Session = Session
     install_security(app)
+    install_docs(app)
 
     if public.enabled():
         with Session.begin() as s0:
