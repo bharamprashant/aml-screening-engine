@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.7.1
+- Fix: whole-book transaction-monitoring evaluation and bulk ingestion made one database query per customer or event, which timed out on the remote Neon database (fine locally). Rules, transactions and screening/Fraud Hunter context are now loaded once per request; ingestion checks duplicates and late events with two queries per batch. Behaviour and results are unchanged (19 monitor tests).
+
 ## 0.7.0 (12 Dec 2026): Nexus Monitor and batch screening
 - Transaction monitoring (retrospective, never blocks or reports): idempotent ingestion with reconciliation, immutable revisions with corrections and reversals, late-event flag, typed properties, counterparty kept only as keyed hash + masked form; JSON rules (aggregate, rapid_in_out, dormant, profile_deviation) with 12 illustrative starter rules; scores and bands; NOT_EVALUATED is never a clearance; DRAFT -> SHADOW -> ACTIVE with four-eyes activation and rollback; backtest with operating-point table on a synthetic labelled book; runs stored and replayable; one case per customer with four-eyes closing; cited narrative (T1, T2...); screening and Fraud Hunter shown as separate context. Routes `/v1/tm/...`, public demo `/monitor` and `/v1/sandbox/monitor`.
 - `POST /v1/screenings/batch` (up to 200, reconciliation that always balances, per-item idempotency); results carry engine and policy version.

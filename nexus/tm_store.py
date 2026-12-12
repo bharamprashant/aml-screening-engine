@@ -110,40 +110,49 @@ def ingest(s, tenant, actor: str, events: list[dict], kind: str = "batch") -> di
         raise TmError(f"at most {MAX_BATCH} events per request", 422)
     ing_id = str(uuid.uuid4())
     items, counts, rejections = [], {"received": len(events), "accepted": 0, "duplicate": 0, "conflict": 0, "rejected": 0}, []
-    newest: dict[str, str] = {}
+    parsed: list[tuple[int, dict | None, str, object]] = []
     for n, raw in enumerate(events):
         try:
-            d = _normalise(TxnIn(**raw), tenant)
+            parsed.append((n, _normalise(TxnIn(**raw), tenant), "", raw))
         except ValidationError as e:
-            msg = _errmsg(e)
+            parsed.append((n, None, _errmsg(e), raw))
         except (ValueError, TypeError) as e:
-            msg = str(e)
-        else:
-            msg = ""
-        if msg:
+            parsed.append((n, None, str(e), raw))
+    # two queries for the whole batch instead of two per event (matters on a remote database)
+    ids = list({d["event_id"] for _, d, _, _ in parsed if d})
+    refs = list({d["customer_ref"] for _, d, _, _ in parsed if d})
+    existing: dict[str, TmTransaction] = {}
+    for i in range(0, len(ids), 400):
+        for r in s.scalars(scoped(TmTransaction, tenant.id).where(TmTransaction.event_id.in_(ids[i:i + 400])).order_by(TmTransaction.revision)).all():
+            existing[r.event_id] = r
+    newest: dict[str, str] = {}
+    for i in range(0, len(refs), 400):
+        for ref, mx in s.execute(select(TmTransaction.customer_ref, func.max(TmTransaction.booked_at))
+                                 .where(TmTransaction.tenant_id == tenant.id, TmTransaction.customer_ref.in_(refs[i:i + 400]))
+                                 .group_by(TmTransaction.customer_ref)).all():
+            newest[ref] = mx or ""
+    for n, d, msg, raw in parsed:
+        eid = (raw.get("event_id") if isinstance(raw, dict) else None) if d is None else d["event_id"]
+        if d is None:
             counts["rejected"] += 1
-            rejections.append({"index": n, "event_id": raw.get("event_id") if isinstance(raw, dict) else None, "reason": msg})
-            items.append({"index": n, "event_id": raw.get("event_id") if isinstance(raw, dict) else None, "status": "REJECTED", "reason": msg})
+            rejections.append({"index": n, "event_id": eid, "reason": msg})
+            items.append({"index": n, "event_id": eid, "status": "REJECTED", "reason": msg})
             continue
-        prev = _latest(s, tenant.id, d["event_id"])
+        prev = existing.get(d["event_id"])
         if prev is not None:
             same = prev.content_hash == d["content_hash"] and prev.customer_ref == d["customer_ref"]
-            st = "DUPLICATE" if same else "CONFLICT"
             counts["duplicate" if same else "conflict"] += 1
             r = "already received with identical content" if same else "event id already used with different content; send a correction or reversal"
-            items.append({"index": n, "event_id": d["event_id"], "status": st, "revision": prev.revision, "reason": r})
+            items.append({"index": n, "event_id": d["event_id"], "status": "DUPLICATE" if same else "CONFLICT", "revision": prev.revision, "reason": r})
             if not same:
                 rejections.append({"index": n, "event_id": d["event_id"], "reason": r})
             continue
         ref = d["customer_ref"]
-        if ref not in newest:
-            newest[ref] = s.scalar(select(func.max(TmTransaction.booked_at)).where(TmTransaction.tenant_id == tenant.id,
-                                                                                    TmTransaction.customer_ref == ref)) or ""
-        late = d["booked_at"] < newest[ref]
-        newest[ref] = max(newest[ref], d["booked_at"])
-        s.add(TmTransaction(tenant_id=tenant.id, revision=1, status="ACCEPTED", late=late, ingestion_id=ing_id,
-                            **{k: v for k, v in d.items()}))
-        s.flush()
+        late = d["booked_at"] < newest.get(ref, "")
+        newest[ref] = max(newest.get(ref, ""), d["booked_at"])
+        row = TmTransaction(tenant_id=tenant.id, revision=1, status="ACCEPTED", late=late, ingestion_id=ing_id, **d)
+        s.add(row)
+        existing[d["event_id"]] = row
         counts["accepted"] += 1
         items.append({"index": n, "event_id": d["event_id"], "status": "ACCEPTED", "revision": 1, "late": late})
     ing = TmIngestion(id=ing_id, tenant_id=tenant.id, actor=actor, kind=kind, counts=counts, rejections=rejections[:50])
@@ -324,27 +333,33 @@ def _live_rules(s, tenant_id: str) -> list[dict]:
 
 # ------------------------------------------------------------------ evaluation, alerts, cases, replay
 
-def _context(s, tenant_id: str, ref: str) -> dict:
-    cust = s.scalars(scoped(Customer, tenant_id).where(Customer.customer_ref == ref)).first()
-    scr = s.scalars(scoped(Screening, tenant_id).where(Screening.customer_id == cust.id).order_by(Screening.created_at.desc())).first() if cust else None
-    fr = s.scalars(scoped(FraudApplication, tenant_id).where(FraudApplication.ref == ref)).first()
+def _context_maps(s, tenant_id: str) -> dict:
+    """One query each for screening and Fraud Hunter status, so a whole-book evaluation does not query per customer."""
+    custs = {c.id: c.customer_ref for c in s.scalars(scoped(Customer, tenant_id)).all()}
+    latest: dict[str, Screening] = {}
+    for scr in s.scalars(scoped(Screening, tenant_id).order_by(Screening.created_at)).all():
+        ref = custs.get(scr.customer_id)
+        if ref:
+            latest[ref] = scr
+    fraud = {f.ref: f for f in s.scalars(scoped(FraudApplication, tenant_id)).all()}
+    return {"screening": latest, "fraud": fraud}
+
+
+def _context(maps: dict, ref: str) -> dict:
+    scr, fr = maps["screening"].get(ref), maps["fraud"].get(ref)
     return {"screening": {"outcome": scr.outcome, "screening_id": scr.id} if scr else None,
             "fraud_hunter": {"band": fr.band, "status": fr.status} if fr else None,
             "note": "Context from other modules, shown separately. It is not added to the transaction score and never clears or raises one by itself."}
 
 
-def evaluate_customer(s, tenant, actor: str, ref: str) -> dict:
-    rows = _rows(s, tenant.id, ref)
-    if not rows:
-        raise TmError("no transactions for this customer", 404)
+def _evaluate(s, tenant, actor: str, ref: str, rows: list, rules: list, maps: dict, audit_each: bool) -> dict:
     txns = [_as_dict(r) for r in rows]
-    rules = _live_rules(s, tenant.id)
     result = tm.evaluate(txns, rules, BASE_CURRENCY)
     narrative = tm.narrate(result, txns)
     assert tm.validate_narrative(narrative)
     run = TmRun(id=str(uuid.uuid4()), tenant_id=tenant.id, customer_ref=ref, score=result["score"], band=result["band"],
                 inputs=sorted([r.event_id, r.revision] for r in rows), rules=rules,
-                result={**result, "narrative": narrative, "context": _context(s, tenant.id, ref)})
+                result={**result, "narrative": narrative, "context": _context(maps, ref)})
     s.add(run)
     case_id = None
     if result["band"] != "BELOW_ALERT":
@@ -354,10 +369,19 @@ def evaluate_customer(s, tenant, actor: str, ref: str) -> dict:
             s.add(case)
         case.run_ids = case.run_ids + [run.id]
         run.case_id = case_id = case.id
-    audit.record(s, tenant.id, actor, "tm_evaluation", {"run_id": run.id, "customer_ref": ref, "score": run.score, "band": run.band,
-                                                         "case_id": case_id, "rules": [f"{r['key']}@{r['_version']}:{r['_mode']}" for r in rules]})
+    if audit_each:
+        audit.record(s, tenant.id, actor, "tm_evaluation", {"run_id": run.id, "customer_ref": ref, "score": run.score, "band": run.band,
+                                                             "case_id": case_id, "rules": [f"{r['key']}@{r['_version']}:{r['_mode']}" for r in rules]})
+    return {"run": run, "case_id": case_id}
+
+
+def evaluate_customer(s, tenant, actor: str, ref: str) -> dict:
+    rows = _rows(s, tenant.id, ref)
+    if not rows:
+        raise TmError("no transactions for this customer", 404)
+    out = _evaluate(s, tenant, actor, ref, rows, _live_rules(s, tenant.id), _context_maps(s, tenant.id), True)
     s.flush()
-    return run_view(run)
+    return run_view(out["run"])
 
 
 def run_view(run: TmRun) -> dict:
@@ -385,10 +409,20 @@ def replay(s, tenant, actor: str, run_id: str) -> dict:
 
 
 def evaluate_all(s, tenant, actor: str) -> dict:
+    """Whole-book evaluation in a handful of queries: rules, transactions and context are loaded once."""
+    rules = _live_rules(s, tenant.id)
+    maps = _context_maps(s, tenant.id)
+    by: dict[str, list] = {}
+    for r in _rows(s, tenant.id):
+        by.setdefault(r.customer_ref, []).append(r)
     out = []
-    for ref in customer_refs(s, tenant.id):
-        v = evaluate_customer(s, tenant, actor, ref)
-        out.append({"customer_ref": ref, "run_id": v["run_id"], "score": v["score"], "band": v["band"], "case_id": v["case_id"]})
+    for ref in sorted(by):
+        res = _evaluate(s, tenant, actor, ref, by[ref], rules, maps, False)
+        run = res["run"]
+        out.append({"customer_ref": ref, "run_id": run.id, "score": run.score, "band": run.band, "case_id": res["case_id"]})
+    audit.record(s, tenant.id, actor, "tm_evaluation_batch", {"customers": len(out), "alerts": sum(1 for o in out if o["band"] != "BELOW_ALERT"),
+                                                             "runs": [o["run_id"] for o in out], "rules": [f"{r['key']}@{r['_version']}:{r['_mode']}" for r in rules]})
+    s.flush()
     return {"evaluated": len(out), "alerts": sum(1 for o in out if o["band"] != "BELOW_ALERT"), "runs": out}
 
 
