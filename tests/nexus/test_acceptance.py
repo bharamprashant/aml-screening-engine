@@ -322,3 +322,45 @@ def test_rescreening_a_confirmed_match_links_to_the_existing_case(api):
     again = screen(api, SAMIR_VERIFIED)
     assert again["outcome"] == "ALERT" and again["case_id"] == hit["case_id"]
     assert len(api.get("/v1/cases", headers=H(ANNA)).json()) == 1
+
+
+# ---- real feeds drop delisted entries without a notice: small gaps publish, large ones wait for a person ----
+def _big_snapshot(version, n, drop=()):
+    from nexus.domain import Snapshot
+    from nexus.fixtures import _p
+    recs = [_p(f"BIG-{i:04d}", f"BIG:{i}", [f"Testperson Nummer{i:04d}x"], "BIG", "1970", ["SE"]) for i in range(n) if i not in drop]
+    return Snapshot(authority="SYN-BIG", version=version, published_at=f"2026-12-{int(version[-2:]):02d}T00:00:00Z", records=recs)
+
+
+def test_small_unexplained_disappearance_is_published_as_delisted_and_stays_so(db):
+    from nexus import sources
+    with db.begin() as s:
+        sources.register_source(s, "SYN-BIG", "snapshot")
+        sources.ingest(s, _big_snapshot("v-01", 1000))
+        r = sources.ingest(s, _big_snapshot("v-02", 1000, drop={5, 6}))
+        assert r["status"] == "PUBLISHED" and len(r["delisted"]) == 2
+        r = sources.ingest(s, _big_snapshot("v-03", 1000, drop={5, 6, 8}))   # earlier tombstones must not cause a quarantine
+        assert r["status"] == "PUBLISHED" and len(r["delisted"]) == 1
+
+
+def test_large_disappearance_is_still_quarantined_and_redelivery_does_not_crash(db):
+    from nexus import sources
+    with db.begin() as s:
+        sources.register_source(s, "SYN-BIG", "snapshot")
+        sources.ingest(s, _big_snapshot("v-01", 1000))
+        r = sources.ingest(s, _big_snapshot("v-02", 1000, drop=set(range(100))))
+        assert r["status"] == "QUARANTINED"
+        again = sources.ingest(s, _big_snapshot("v-02", 1000, drop=set(range(100))))
+        assert again["status"] == "QUARANTINED" and again["duplicate"] is True and "note" in again
+
+
+def test_quarantined_snapshot_redelivered_within_tolerance_is_approved(db, monkeypatch):
+    from nexus import sources
+    with db.begin() as s:
+        sources.register_source(s, "SYN-BIG", "snapshot")
+        sources.ingest(s, _big_snapshot("v-01", 1000))
+        monkeypatch.setattr(sources, "IMPLICIT_DELIST_MAX", 0)           # old strict behaviour quarantines it
+        assert sources.ingest(s, _big_snapshot("v-02", 1000, drop={7}))["status"] == "QUARANTINED"
+        monkeypatch.setattr(sources, "IMPLICIT_DELIST_MAX", 25)          # new tolerance applies on re-delivery
+        r = sources.ingest(s, _big_snapshot("v-02", 1000, drop={7}))
+        assert r["status"] == "PUBLISHED" and len(r["delisted"]) == 1

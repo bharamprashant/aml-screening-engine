@@ -48,7 +48,7 @@ def _ingest(S, authority: str, data: bytes) -> int:
     print(json.dumps({k: (v if not isinstance(v, list) else len(v)) for k, v in res.items() if k != "monitoring"}))
     print("monitoring:", json.dumps({k: (v if isinstance(v, int) else len(v)) for k, v in res["monitoring"].items()}))
     if res["status"] == "QUARANTINED":
-        print(f"QUARANTINED: {res['note']}\nCheck the authority's official removal notices, then run:\n"
+        print(f"QUARANTINED: {res.get('note') or 'see the snapshot note'}\nCheck the authority's official removal notices, then run:\n"
               f"  python -m nexus lists approve {res['snapshot_id']} --reason \"<what you checked>\"")
     return 0
 

@@ -151,3 +151,16 @@ Local setup: `make install`, `make dev`, open http://127.0.0.1:8000, keys `demo-
 7. `/fraud-demo`: mule preset (HIGH), family preset (CLEAR).
 8. `/docs`: expand `POST /v1/sandbox/screenings`, Try it out.
 If a step fails, note the step and the message; do not improvise on stage.
+
+---
+## 11. Verified Assist (the AI case summary from my proposal) and how to demo it
+- **Objective:** Phase 1 of my Verified proposal: a case-file copilot that drafts the rationale so the reviewer decides faster, with every statement traceable.
+- **What exists:** `nexus/assist.py`. For each candidate it writes a short summary where every sentence cites evidence IDs (E1, E2, ...), names contradictions, suggests a next step, and drafts the reason text the reviewer can edit. It never decides, clears, confirms or files anything. It abstains when only the name is known or the evidence conflicts, and says why. Untrusted text (customer or list data) is quoted as data. A validator rejects verdict words and uncited claims.
+- **Honest status:** the engine today is a deterministic template (no AI model, no network). An LLM can be added behind the same validator; it must pass the grounding tests. Phase 2 (policy to configuration) and Phase 3 (regulator reporting drafts) are not built.
+- **Where to see it:** Playground, sign in as analyst → open the P-1 case (`/ui/cases/{id}`) → the "Assist" card above the decision form. The reason box is pre-filled with Assist's draft.
+- **Demo run (3 minutes):**
+  1. P-1 Samir Example (DOB, nationality and passport all agree): Assist summarises the four agreeing evidence items with IDs and suggests confirming through four-eyes review.
+  2. P-2 Samir Example 1994, verified DOB: Assist points to the contradicting DOB and why it lowers risk.
+  3. P-3 Sameer Exampel (name only): Assist abstains: "only the name could be compared".
+  4. Edit the pre-filled reason, submit as analyst, then finish as reviewer. Say: "Assist drafts, people decide."
+- **Mapping to the proposal:** pre-assembled evidence (done: screening hits and evidence; company data via the Norway/Finland lookup), drafted rationale (done), every statement linked to its source (done), draft-only with human approval (done), audit log (done), evaluation set from real closed cases and shadow mode (not done, needs partner data).

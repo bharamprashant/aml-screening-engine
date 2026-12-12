@@ -13,6 +13,7 @@ Rules (master prompt §5):
 from __future__ import annotations
 
 import hashlib
+import os
 from datetime import datetime, timezone
 
 from sqlalchemy import select
@@ -23,6 +24,20 @@ from .db import RecordVersion, SnapshotRow, SourceHealthRow, dumps, utcnow
 from .domain import DesignationState, Snapshot, SourceRecord, SourceStatus, SourceView
 
 DROP_QUARANTINE_RATIO = 0.10
+# Official lists usually drop delisted entries without a removal notice in the file. A SMALL number of such
+# disappearances is published as DELISTED tombstones (audited, and list-change review tasks open for affected
+# customers). A large number is still quarantined for a named person to approve.
+IMPLICIT_DELIST_MAX = int(os.environ.get("NEXUS_IMPLICIT_DELIST_MAX", "25"))
+IMPLICIT_DELIST_RATIO = 0.02
+
+
+def _implicit_ok(n_missing: int, n_prev: int) -> bool:
+    return 0 < n_missing <= IMPLICIT_DELIST_MAX and n_missing <= IMPLICIT_DELIST_RATIO * max(n_prev, 1)
+
+
+def _gone_refs(prev_records: dict, new_refs: set) -> list:
+    """Refs in the previous snapshot that the feed no longer has, ignoring records that were already delisted."""
+    return sorted(r for r, rec in prev_records.items() if r not in new_refs and rec.status != DesignationState.DELISTED)
 
 
 def _aware(dt: datetime | None) -> datetime | None:
@@ -125,7 +140,17 @@ def ingest(s: Session, snap: Snapshot, actor: str = "ingestor", fetched_at: date
     if existing:  # idempotent re-delivery
         if existing.checksum != checksum:
             raise ValueError(f"{snap.authority} {snap.version}: same version, different content")
-        return {"status": existing.status, "snapshot_id": existing.id, "duplicate": True,
+        if existing.status == "QUARANTINED":      # re-delivered: re-check it under the current tolerance
+            prev0 = latest_published(s, snap.authority)
+            prev0_records = {r.source_ref: r for r in records_of(prev0)} if prev0 else {}
+            gone0 = _gone_refs(prev0_records, {r.source_ref for r in records_of(existing)})
+            if prev0 and _implicit_ok(len(gone0), len(prev0_records)) and \
+                    len(snap.records) >= (1 - DROP_QUARANTINE_RATIO) * len(prev0_records):
+                res = approve_quarantined(s, existing.id, "system-auto",
+                                          f"auto-approved: {len(gone0)} record(s) absent from the official list, within tolerance")
+                res["note"] = res.get("note", "")
+                return res
+        return {"status": existing.status, "snapshot_id": existing.id, "duplicate": True, "note": existing.note,
                 "added": [], "changed": [], "delisted": []}
 
     prev = latest_published(s, snap.authority)
@@ -144,6 +169,17 @@ def ingest(s: Session, snap: Snapshot, actor: str = "ingestor", fetched_at: date
                                                     "evidence_url": rm.get("notice_url", "")})
         new_records[ref] = tomb
 
+    # Records already delisted earlier stay as tombstones (official feeds do not list them).
+    for ref, rec in prev_records.items():
+        if ref not in new_records and rec.status == DesignationState.DELISTED:
+            new_records[ref] = rec
+    gone = _gone_refs(prev_records, set(new_records))
+    if prev and _implicit_ok(len(gone), len(prev_records)) and \
+            len(snap.records) + len(removal_refs) >= (1 - DROP_QUARANTINE_RATIO) * len(prev_records):
+        for ref in gone:
+            new_records[ref] = prev_records[ref].model_copy(update={
+                "status": DesignationState.DELISTED, "delisted_on": (snap.published_at or "")[:10] or None,
+                "evidence_url": "absent from the official list as published (no removal notice in the file)"})
     missing = sorted(set(prev_records) - set(new_records))
     reasons = []
     if missing:
@@ -236,6 +272,9 @@ def approve_quarantined(s: Session, snapshot_id: int, actor: str, reason: str) -
     new_records = {r.source_ref: r.model_dump(mode="json") for r in records_of(row)}
     missing = sorted(set(prev_records) - set(new_records))
     for ref in missing:
+        if prev_records[ref].status == DesignationState.DELISTED:
+            new_records[ref] = prev_records[ref].model_dump(mode="json")
+            continue
         tomb = prev_records[ref].model_copy(update={
             "status": DesignationState.DELISTED, "delisted_on": (row.published_at or "")[:10] or None,
             "evidence_url": f"approved delisting by {actor}: {reason}"})
