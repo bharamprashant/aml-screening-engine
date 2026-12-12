@@ -23,7 +23,7 @@ import threading
 
 from . import registry, audit, cases as cases_mod, fraud, fraud_demo, fraud_store, monitoring, public, screening, sources
 from .apidocs import install_docs
-from .assist import summarise
+from .assist import summarise, with_assist
 from .db import ApiKey, AuditEvent, Case, Customer, Screening, SnapshotRow, Tenant, make_engine, make_sessionmaker, scoped
 from .domain import Candidate, ScreeningRequestIn, Snapshot
 from .i18n import t as translate
@@ -144,7 +144,8 @@ def create_app(database_url: str | None = None) -> FastAPI:
         return {"screening_id": scr.id, "customer_ref": cust.customer_ref if cust else None, "trigger": scr.trigger,
                 "created_at": scr.created_at.isoformat(), "job_health": scr.job_health, "outcome": scr.outcome,
                 "policy_version": scr.policy_version, "engine_version": scr.engine_version,
-                **scr.result, "case_id": scr.result.get("case_id") or (case.id if case else None)}
+                **with_assist(scr.result, cust.name if cust else ""),
+                "case_id": scr.result.get("case_id") or (case.id if case else None)}
 
     # ------------------------------------------------------------------ API
     @app.get("/health")

@@ -73,7 +73,7 @@ curl -s %s/health
 curl -s -X POST %s/v1/sandbox/screenings -H 'content-type: application/json' \\
   -d '{"name":"Kim Jong-un","dob":"1984-01-08","nationality":"KP"}'
 ```
-**Read the answer:** `outcome` (overall), `job_health` (were all lists available), `candidates[].state`, `candidates[].evidence`, `candidates[].listings`. Try: a spelling variant, then add a wrong date of birth and see the state change.""" % BASE),
+**Read the answer:** `outcome` (overall), `job_health` (were all lists available), `candidates[].state`, `candidates[].evidence`, `candidates[].listings`, and `candidates[].assist` (the cited summary and what a reviewer should check next). Try: a spelling variant, then add a wrong date of birth and see the state change.""" % BASE),
     ("POST", "/v1/sandbox/fraud"): dict(tag=T1, summary="Fraud-link check on a fictional book (public)", auth=False,
         example={"name": "Test Person", "phone": "+46 70 555 01 99", "email": "new.person@example.org", "iban": "GB82 WEST 1234 5698 7654 32", "country": "SE"}, description="""
 **What it does:** compares what you send with a fictional book of applications and fraud rings, and returns a score, a band (`CLEAR`, `LOW`, `MEDIUM`, `HIGH`) and the reasons. Nothing is stored.
@@ -92,7 +92,7 @@ curl -s -X POST %s/v1/sandbox/fraud -H 'content-type: application/json' -d '{"ph
 curl -s -X POST %s/v1/screenings -H 'X-API-Key: playground-analyst' -H 'content-type: application/json' \\
   -H 'Idempotency-Key: onboarding-C-1001' -d '{"customer_ref":"C-1001","name":"Samir Example","dob":"1979-05-12","nationality":"SY"}'
 ```
-**Read the answer:** `outcome` and `job_health` first (if `SCREENING_INCOMPLETE`, a list was down or stale: retry later), then each candidate's `state`, `evidence`, `listings` and the Assist summary. Passports and other identifiers are never returned in clear.""" % BASE),
+**Read the answer:** `outcome` and `job_health` first (if `SCREENING_INCOMPLETE`, a list was down or stale: retry later), then each candidate's `state`, `evidence`, `listings` and its `assist` block (the evidence-cited summary and suggested next step; it never decides). Passports and other identifiers are never returned in clear.""" % BASE),
     ("GET", "/v1/screenings/{sid}"): dict(tag=T2, summary="Fetch a past screening", auth=True, description="""
 **What it does:** returns a stored screening exactly as it was produced. **Who:** any role in your organisation. `sid` comes from the create response. Other organisations' ids return `404`.
 ```bash

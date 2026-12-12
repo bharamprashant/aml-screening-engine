@@ -107,3 +107,11 @@ def test_openapi_is_documented_for_every_route(pub):
     assert op["summary"] and "curl" in op["description"] and op["security"] == [{"ApiKey": []}]
     assert not any(p["name"].lower() == "x-api-key" for p in op.get("parameters", []))
     assert spec["paths"]["/v1/sandbox/screenings"]["post"]["requestBody"]["content"]["application/json"]["example"]["name"]
+
+
+def test_sandbox_result_carries_assist(pub):
+    c = pub[0]
+    r = c.post("/v1/sandbox/screenings", json={"name": "Samir Example", "entity_type": "person"}).json()
+    cands = r["candidates"]
+    assert cands and all("assist" in x and x["assist"]["decision"] is None for x in cands)
+    assert all(s["cites"] for x in cands for s in x["assist"]["sentences"])

@@ -2,6 +2,11 @@
 <p class="muted">{{ c.entity_ref }} · name similarity {{ c.name_similarity }} · identity-evidence points {{ c.identity_evidence_score }} (rule score, not a probability) · {{ c.state_reason }}</p>
 {% if c.suppressed_by %}<p class="note">Suppressed: {{ c.suppressed_by }}</p>{% endif %}
 {% if c.auto_decision %}<p class="note">Policy decision: {{ c.auto_decision }} — {{ c.auto_decision_reason }}</p>{% endif %}
+{% if c.assist %}{% set a = c.assist %}<div class="note"><h3>{{ t('assist') }} — what a reviewer should look at</h3>
+{% if a.abstained %}<p class="warn"><strong>{{ t('abstained') }}:</strong> {{ a.sentences[0].text }}</p>{% else %}
+<ul>{% for snt in a.sentences %}<li>{{ snt.text }} <span class="muted">[{{ snt.cites|join(', ') }}]</span></li>{% endfor %}</ul>
+<p><strong>{{ t('next_step') }}:</strong> {{ a.suggested_next_step }}</p>{% endif %}
+<p class="muted">{{ a.disclaimer }} Engine {{ a.engine }}.</p></div>{% endif %}
 <table><thead><tr><th>ID</th><th>{{ t('evidence') }}</th><th>Agreement</th><th>Detail</th><th>Pts</th></tr></thead><tbody>
 {% for f in c.evidence %}<tr><td>{{ f.id }}</td><td>{{ f.attribute }}</td><td class="{{ f.agreement }}"><strong>{{ f.agreement }}</strong></td><td>{{ f.detail }}</td><td>{{ f.points }}</td></tr>{% endfor %}
 </tbody></table>

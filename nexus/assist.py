@@ -111,3 +111,10 @@ def validate(out: dict, c: Candidate) -> tuple[bool, list[str]]:
     if out.get("decision") is not None:
         problems.append("Assist must not return a decision")
     return (not problems), problems
+
+
+def with_assist(result: dict, customer_name: str) -> dict:
+    """Copy of a screening result in which every candidate also carries its Assist summary (computed, never stored)."""
+    out = dict(result)
+    out["candidates"] = [{**c, "assist": summarise(Candidate(**c), customer_name)} for c in result.get("candidates", [])]
+    return out

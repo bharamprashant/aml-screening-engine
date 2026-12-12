@@ -18,6 +18,7 @@ from sqlalchemy import delete
 from sqlalchemy.orm import Session
 
 from . import screening
+from .assist import with_assist
 from .db import AuditEvent, Case, Customer, Screening, Suppression, Tenant, FraudApplication
 from .domain import ScreeningRequestIn
 from .fixtures import create_key, create_tenant
@@ -58,7 +59,7 @@ def sandbox_screen(s: Session, req: ScreeningRequestIn) -> dict:
                     dob_verified=False)
     scr = screening.run(s, t, cust, trigger="sandbox", actor="public", persist=False)
     return {"job_health": scr.job_health, "outcome": scr.outcome, "policy_version": scr.policy_version,
-            "engine_version": scr.engine_version, **scr.result,
+            "engine_version": scr.engine_version, **with_assist(scr.result, req.name),
             "stored": False,
             "disclaimer": "Prototype. Not a compliance decision. Nothing you entered was stored."}
 
