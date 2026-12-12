@@ -15,7 +15,7 @@ import time
 from collections import defaultdict
 
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, HTMLResponse
 
 LIMIT = int(os.environ.get("NEXUS_RATE_LIMIT_PER_MIN", "120"))
 PUBLIC_LIMIT = int(os.environ.get("NEXUS_PUBLIC_LIMIT_PER_MIN", "10"))   # stricter for unauthenticated sandbox use
@@ -51,6 +51,10 @@ def install_security(app: FastAPI) -> None:
             w[0], w[1] = now, 0
         w[1] += 1
         if w[1] > limit and request.url.path != "/health":
+            if "text/html" in request.headers.get("accept", ""):
+                return HTMLResponse("<!doctype html><meta charset=utf-8><title>Slow down</title><body style='font-family:sans-serif;max-width:36rem;margin:3rem auto'>"
+                                    "<h1>Too many requests</h1><p>The public demo allows 10 requests a minute per visitor. Wait about a minute and go back.</p>"
+                                    "<p><a href='/'>Home</a></p>", status_code=429, headers={"Retry-After": "60"})
             return JSONResponse({"detail": "rate limit exceeded"}, status_code=429, headers={"Retry-After": "60"})
         resp = await call_next(request)
         resp.headers["X-Content-Type-Options"] = "nosniff"

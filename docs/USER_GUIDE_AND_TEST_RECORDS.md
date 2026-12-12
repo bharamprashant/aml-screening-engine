@@ -20,7 +20,7 @@ How to read each entry: **Objective** (why it exists) · **What it does** (brief
 
 | Test | Name | DOB / nationality | Type | Expect |
 |---|---|---|---|---|
-| Exact | Osama bin Laden | | person | Strong match (UN) |
+| Exact | Osama bin Laden | | person | Alert, name only: INSUFFICIENT_INFORMATION (OFAC and EU entries; not on the loaded UN list) |
 | Spelling variant | Usama Bin Ladin | | person | Match, reason TRANSLIT_VARIANT or FUZZY_SPELLING |
 | Word order | Ladin Usama Bin | | person | Match, reason TOKEN_REORDER |
 | Evidence agrees | Kim Jong-un | 1984-01-08 / KP | person | Strong match, DOB evidence positive |

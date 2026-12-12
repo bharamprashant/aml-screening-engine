@@ -115,3 +115,14 @@ def test_sandbox_result_carries_assist(pub):
     cands = r["candidates"]
     assert cands and all("assist" in x and x["assist"]["decision"] is None for x in cands)
     assert all(s["cites"] for x in cands for s in x["assist"]["sentences"])
+
+
+def test_rate_limit_is_friendly_for_browsers(pub, monkeypatch):
+    import nexus.security as sec
+    monkeypatch.setattr(sec, "PUBLIC_LIMIT", 3)
+    c = pub[0]
+    codes = [c.post("/try", data={"name": "Samir Example"}, headers={"accept": "text/html"}) for _ in range(6)]
+    last = codes[-1]
+    assert last.status_code == 429 and "Too many requests" in last.text
+    j = c.post("/v1/sandbox/screenings", json={"name": "Samir Example"})
+    assert j.status_code == 429 and j.json()["detail"] == "rate limit exceeded"

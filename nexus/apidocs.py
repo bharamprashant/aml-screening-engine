@@ -75,11 +75,11 @@ curl -s -X POST %s/v1/sandbox/screenings -H 'content-type: application/json' \\
 ```
 **Read the answer:** `outcome` (overall), `job_health` (were all lists available), `candidates[].state`, `candidates[].evidence`, `candidates[].listings`, and `candidates[].assist` (the cited summary and what a reviewer should check next). Try: a spelling variant, then add a wrong date of birth and see the state change.""" % BASE),
     ("POST", "/v1/sandbox/fraud"): dict(tag=T1, summary="Fraud-link check on a fictional book (public)", auth=False,
-        example={"name": "Test Person", "phone": "+46 70 555 01 99", "email": "new.person@example.org", "iban": "GB82 WEST 1234 5698 7654 32", "country": "SE"}, description="""
+        example={"name": "Test Person", "phone": "+46 70 555 01 99", "email": "new.person@example.org", "iban": "SE22000000000000071952034", "country": "SE"}, description="""
 **What it does:** compares what you send with a fictional book of applications and fraud rings, and returns a score, a band (`CLEAR`, `LOW`, `MEDIUM`, `HIGH`) and the reasons. Nothing is stored.
 **Who:** anyone. Limit: 10 a minute. See the visual version at `/fraud-demo` with ready-made examples.
 ```bash
-curl -s -X POST %s/v1/sandbox/fraud -H 'content-type: application/json' -d '{"phone":"+46 70 555 01 99","country":"SE"}'
+curl -s -X POST %s/v1/sandbox/fraud -H 'content-type: application/json' -d '{"iban":"SE22000000000000071952034","country":"SE"}'
 ```
 **Read the answer:** `reasons[]` (each with a code and weight), `common_identifiers` (shared details that were ignored on purpose, like a busy office address), `limits` (what this check cannot see). The result is a referral for a human, never a decision.""" % BASE),
 
