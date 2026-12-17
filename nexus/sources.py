@@ -64,10 +64,10 @@ def records_of(row: SnapshotRow) -> list[SourceRecord]:
     s = object_session(row)
     ids = row.payload["record_ids"]
     by_id = {}
-    for i in range(0, len(ids), 900):
-        for rv in s.scalars(select(RecordVersion).where(RecordVersion.id.in_(ids[i:i + 900]))).all():
-            by_id[rv.id] = rv.record
-    out = [SourceRecord(**by_id[i]) for i in ids]
+    for i in range(0, len(ids), 900):     # columns only, parsed at once: no ORM objects and no raw copies of 25,000 records
+        for rid, rec in s.execute(select(RecordVersion.id, RecordVersion.record).where(RecordVersion.id.in_(ids[i:i + 900]))):
+            by_id[rid] = SourceRecord(**rec)
+    out = [by_id[i] for i in ids]
     if row.status == "PUBLISHED":
         if len(_RECORDS_CACHE) > 32:
             _RECORDS_CACHE.clear()

@@ -10,6 +10,7 @@ The outcome rules that matter most:
 from __future__ import annotations
 
 import hashlib
+import threading
 import uuid
 from collections import Counter, defaultdict
 from datetime import timedelta
@@ -181,6 +182,7 @@ class _Composite:
 
 
 _INDEX_CACHE: dict[tuple, _Index] = {}
+_BUILD_LOCK = threading.Lock()   # one index build at a time: two requests building the same list at once doubled peak memory
 
 
 def _index_for(rows: list[SnapshotRow]) -> _Composite:
@@ -188,9 +190,11 @@ def _index_for(rows: list[SnapshotRow]) -> _Composite:
     for r in sorted(rows, key=lambda r: r.id):
         key = (r.id, r.checksum, r.status, r.record_count)
         if key not in _INDEX_CACHE:
-            if len(_INDEX_CACHE) > 12:       # old snapshots of a list are dropped, not accumulated
-                _INDEX_CACHE.clear()
-            _INDEX_CACHE[key] = _Index([r])
+            with _BUILD_LOCK:
+                if key not in _INDEX_CACHE:      # another request may have built it while this one waited
+                    if len(_INDEX_CACHE) > 12:   # old snapshots of a list are dropped, not accumulated
+                        _INDEX_CACHE.clear()
+                    _INDEX_CACHE[key] = _Index([r])
         parts.append(_INDEX_CACHE[key])
     return _Composite(parts)
 

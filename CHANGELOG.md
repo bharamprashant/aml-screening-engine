@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.7.6
+- Memory: building a list index is serialised (two requests no longer build the same 25,000-record index at once) and records are loaded as columns and parsed immediately, without ORM objects or raw copies. Fixes a second out-of-memory restart on the 512 MB instance after the 250-hour change.
+
 ## 0.7.5
 - Temporary demo setting raised from 150 to 250 hours (NEXUS_PUBLIC_MAX_AGE_HOURS, default now 250) because the EU list server is still down. Restore with 48.
 
