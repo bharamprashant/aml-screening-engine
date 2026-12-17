@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.7.4
+- Fix: the free Render instance ran out of memory (512 MB) once the EU list was accepted again, because the sandbox and the playground tenants each built their own index of the same ~25,000 real records. Each list is now indexed once and shared by every tenant (`_Composite` over per-list indexes). Results are unchanged (187 tests).
+
 ## 0.7.3
 - Temporary demo setting: the public Try-it and playground accept list data up to 150 hours old (was 48) while the EU list server is down. Result detail still shows the real age. Restore with NEXUS_PUBLIC_MAX_AGE_HOURS=48.
 

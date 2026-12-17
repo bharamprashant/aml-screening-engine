@@ -114,8 +114,8 @@ class _Index:
                         out.append(u)
         return out
 
-    def candidates(self, name: str, entity_type: str) -> list[str]:
-        """Entities worth scoring, most key hits first, capped so one pathological query cannot cost seconds."""
+    def hits(self, name: str, entity_type: str) -> "Counter[str]":
+        """How many index keys each entity shares with the query (before ranking and capping)."""
         et = _ETYPE.get(entity_type, "individual")
         hits: Counter[str] = Counter()
         for k in self._keys(name, et):
@@ -133,20 +133,66 @@ class _Index:
                 for u in self._near(t):
                     for ref in self.tok[u]:
                         hits[ref] += 1
-        ranked = sorted(hits, key=lambda r: (-hits[r], r))
-        return ranked[:MAX_CANDIDATES]
+        return hits
+
+    def candidates(self, name: str, entity_type: str) -> list[str]:
+        """Entities worth scoring, most key hits first, capped so one pathological query cannot cost seconds."""
+        return _rank(self.hits(name, entity_type))
+
+
+def _rank(hits: "Counter[str]") -> list[str]:
+    ranked = sorted(hits, key=lambda r: (-hits[r], r))
+    return ranked[:MAX_CANDIDATES]
+
+
+class _Entities:
+    """Read-only view over the entity maps of several per-list indexes."""
+
+    def __init__(self, parts: list["_Index"]):
+        self._parts = parts
+
+    def get(self, ref: str, default=None):
+        out = [x for p in self._parts for x in p.entities.get(ref, ())]
+        return out if out else default
+
+    def __getitem__(self, ref: str):
+        out = self.get(ref)
+        if out is None:
+            raise KeyError(ref)
+        return out
+
+
+class _Composite:
+    """Several per-list indexes queried as one. Each list is indexed once and shared by every tenant, so the
+    sandbox, the playground and any customer tenant do not each hold their own copy of the same 25,000 records."""
+
+    def __init__(self, parts: list["_Index"]):
+        self.parts = parts
+        self.entities = _Entities(parts)
+        self.versions = {a: v for p in parts for a, v in p.versions.items()}
+
+    def candidates(self, name: str, entity_type: str) -> list[str]:
+        total: Counter[str] = Counter()
+        for p in self.parts:
+            total.update(p.hits(name, entity_type))
+        return _rank(total)
+
+
 
 
 _INDEX_CACHE: dict[tuple, _Index] = {}
 
 
-def _index_for(rows: list[SnapshotRow]) -> _Index:
-    key = tuple(sorted((r.id, r.checksum, r.status, r.record_count) for r in rows))
-    if key not in _INDEX_CACHE:
-        if len(_INDEX_CACHE) > 16:
-            _INDEX_CACHE.clear()
-        _INDEX_CACHE[key] = _Index(rows)
-    return _INDEX_CACHE[key]
+def _index_for(rows: list[SnapshotRow]) -> _Composite:
+    parts = []
+    for r in sorted(rows, key=lambda r: r.id):
+        key = (r.id, r.checksum, r.status, r.record_count)
+        if key not in _INDEX_CACHE:
+            if len(_INDEX_CACHE) > 12:       # old snapshots of a list are dropped, not accumulated
+                _INDEX_CACHE.clear()
+            _INDEX_CACHE[key] = _Index([r])
+        parts.append(_INDEX_CACHE[key])
+    return _Composite(parts)
 
 
 # ---------- customers ----------
