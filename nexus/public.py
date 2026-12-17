@@ -40,9 +40,9 @@ def real_sources() -> list[str]:
 
 
 # TEMPORARY demo setting (17 Dec 2026): the EU list server was down, so the public demo accepts a list up to
-# 150 hours old instead of the 48-hour default. The age is still shown on every result. Set
+# 250 hours old instead of the 48-hour default. The age is still shown on every result. Set
 # NEXUS_PUBLIC_MAX_AGE_HOURS=48 (or change this default back) to restore the stricter policy.
-PUBLIC_MAX_AGE_HOURS = int(os.environ.get("NEXUS_PUBLIC_MAX_AGE_HOURS", "150"))
+PUBLIC_MAX_AGE_HOURS = int(os.environ.get("NEXUS_PUBLIC_MAX_AGE_HOURS", "250"))
 
 
 def _req(a: str) -> SourceRequirement:
