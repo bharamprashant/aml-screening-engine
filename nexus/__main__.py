@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import time
 import urllib.request
 
 from . import monitoring, sources
@@ -31,13 +32,37 @@ OFFICIAL_URLS = {
 }
 
 
-def download(url: str) -> bytes:
-    req = urllib.request.Request(url, headers={"User-Agent": "aml-nexus/0.1 (+https://github.com/bharamprashant/aml-screening-engine)"})
-    with urllib.request.urlopen(req, timeout=120) as r:   # nosec: fixed official URLs only
-        data = r.read(MAX_BYTES + 1)
-    if len(data) > MAX_BYTES:
-        raise ValueError("download exceeds size cap")
-    return data
+class SourceUnavailable(Exception):
+    """The official site answered, but not with the list (a web page, an error, a block)."""
+
+
+def looks_like_web_page(data: bytes) -> bool:
+    head = data[:400].lstrip(b"\xef\xbb\xbf \r\n\t").lower()
+    return head.startswith((b"<!doctype html", b"<html", b"<head", b"<body"))
+
+
+def download(url: str, attempts: int = 3, wait: float = 20.0) -> bytes:
+    """Fetch an official list. Retries a few times, and refuses a web page in place of the list, so a bot
+    challenge or maintenance page can never be mistaken for data (nothing is ingested, nobody is delisted)."""
+    last = "unknown"
+    for n in range(attempts):
+        if n:
+            time.sleep(wait * n)
+        req = urllib.request.Request(url, headers={"User-Agent": "aml-nexus/0.1 (+https://github.com/bharamprashant/aml-screening-engine)",
+                                                   "Accept": "application/xml, text/xml;q=0.9, */*;q=0.1"})
+        try:
+            with urllib.request.urlopen(req, timeout=120) as r:   # nosec: fixed official URLs only
+                data = r.read(MAX_BYTES + 1)
+        except Exception as e:
+            last = f"{type(e).__name__}: {e}"[:200]
+            continue
+        if len(data) > MAX_BYTES:
+            raise ValueError("download exceeds size cap")
+        if looks_like_web_page(data):
+            last = "the site returned a web page instead of the list (maintenance, bot check or a changed address)"
+            continue
+        return data
+    raise SourceUnavailable(last)
 
 
 def _ingest(S, authority: str, data: bytes) -> int:
@@ -116,7 +141,13 @@ def main(argv=None) -> int:
         print(f"API key for {args.user} ({args.role}) on {args.tenant} — shown once, store it securely:\n{raw}")
     elif args.cmd == "lists":
         if args.lcmd == "fetch":
-            return _ingest(S, args.authority, download(OFFICIAL_URLS[args.authority]))
+            try:
+                blob = download(OFFICIAL_URLS[args.authority])
+            except SourceUnavailable as e:
+                print(f"SOURCE_UNAVAILABLE {args.authority}: {e}. The previous snapshot stays current and nothing was changed or delisted; "
+                      "mark the source unavailable in the admin API if screenings must report SCREENING_INCOMPLETE.")
+                return 2
+            return _ingest(S, args.authority, blob)
         if args.lcmd == "import":
             with open(args.file, "rb") as fh:
                 return _ingest(S, args.authority, fh.read(MAX_BYTES + 1))

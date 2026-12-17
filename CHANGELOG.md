@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.7.2
+- Fix: on 17 Dec the EU list address answered with a web page instead of the XML list, so `lists-update` and `real-lists` failed. Nothing was ingested and nobody was delisted (the XML parser refused it). `download` now retries 3 times, asks for XML, and raises `SourceUnavailable` with a plain message if it still gets a web page; `lists fetch` prints `SOURCE_UNAVAILABLE`, keeps the previous snapshot and exits 2. Two tests added.
+
 ## 0.7.1
 - Fix: whole-book transaction-monitoring evaluation and bulk ingestion made one database query per customer or event, which timed out on the remote Neon database (fine locally). Rules, transactions and screening/Fraud Hunter context are now loaded once per request; ingestion checks duplicates and late events with two queries per batch. Behaviour and results are unchanged (19 monitor tests).
 
