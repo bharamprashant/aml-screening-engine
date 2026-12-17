@@ -17,3 +17,14 @@ def test_download_refuses_web_page_after_retries(monkeypatch):
     monkeypatch.setattr(cli.urllib.request, "urlopen", lambda *a, **k: R())
     with pytest.raises(cli.SourceUnavailable):
         cli.download("https://example.invalid/x", attempts=2, wait=0)
+
+
+def test_public_tenants_use_the_public_max_age(tmp_path, monkeypatch):
+    from nexus import public
+    from nexus.db import Tenant, make_engine, make_sessionmaker
+    S = make_sessionmaker(make_engine(f"sqlite:///{tmp_path}/p.db"))
+    with S.begin() as s:
+        public.ensure_public_tenants(s)
+        pol = s.get(Tenant, public.SANDBOX).policy
+        ages = {r["authority"]: r["max_age_hours"] for r in pol["required_sources"]}
+    assert ages == {a: public.PUBLIC_MAX_AGE_HOURS for a in public.real_sources()}

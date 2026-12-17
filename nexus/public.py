@@ -39,14 +39,24 @@ def real_sources() -> list[str]:
     return [a.strip().upper() for a in os.environ.get("NEXUS_PUBLIC_SOURCES", "UN,EU,OFAC").split(",") if a.strip()]
 
 
+# TEMPORARY demo setting (17 Dec 2026): the EU list server was down, so the public demo accepts a list up to
+# 150 hours old instead of the 48-hour default. The age is still shown on every result. Set
+# NEXUS_PUBLIC_MAX_AGE_HOURS=48 (or change this default back) to restore the stricter policy.
+PUBLIC_MAX_AGE_HOURS = int(os.environ.get("NEXUS_PUBLIC_MAX_AGE_HOURS", "150"))
+
+
+def _req(a: str) -> SourceRequirement:
+    return SourceRequirement(authority=a, max_age_hours=PUBLIC_MAX_AGE_HOURS if a in real_sources() else 48)
+
+
 def ensure_public_tenants(s: Session) -> None:
     create_tenant(s, TenantPolicy(
         tenant_id=SANDBOX, description="Public 'Try it': official lists only, nothing stored",
-        required_sources=[SourceRequirement(authority=a) for a in real_sources()],
+        required_sources=[_req(a) for a in real_sources()],
         categories=["sanctions"], retrieval_threshold=80), "Public sandbox")
     create_tenant(s, TenantPolicy(
         tenant_id=PLAYGROUND, description="Public playground (fictional customers, reset nightly)",
-        required_sources=[SourceRequirement(authority=a) for a in ["SYN-UN", "SYN-EU", "MOCK-PEP", *real_sources()]],
+        required_sources=[_req(a) for a in ["SYN-UN", "SYN-EU", "MOCK-PEP", *real_sources()]],
         retrieval_threshold=80), "Public playground (fictional)")
     for role, raw in PLAYGROUND_KEYS.items():
         create_key(s, PLAYGROUND, PLAYGROUND_USERS[role], role, raw)

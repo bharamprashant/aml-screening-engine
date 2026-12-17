@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.7.3
+- Temporary demo setting: the public Try-it and playground accept list data up to 150 hours old (was 48) while the EU list server is down. Result detail still shows the real age. Restore with NEXUS_PUBLIC_MAX_AGE_HOURS=48.
+
 ## 0.7.2
 - Fix: on 17 Dec the EU list address answered with a web page instead of the XML list, so `lists-update` and `real-lists` failed. Nothing was ingested and nobody was delisted (the XML parser refused it). `download` now retries 3 times, asks for XML, and raises `SourceUnavailable` with a plain message if it still gets a web page; `lists fetch` prints `SOURCE_UNAVAILABLE`, keeps the previous snapshot and exits 2. Two tests added.
 
