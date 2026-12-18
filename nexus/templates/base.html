@@ -32,7 +32,7 @@ code{font-size:12px;background:#eef0f3;padding:0 .25rem;border-radius:3px}
 <a href="#main" class="muted" style="position:absolute;left:-999px">Skip to content</a>
 <header>
  <a class="brand" href="/ui">{{ t('app') }}</a>
- {% if ctx %}<a href="/ui">{{ t('dashboard') }}</a><a href="/ui/screen">{{ t('screen') }}</a>{% if ctx.role in ['auditor','mlro','admin'] %}<a href="/ui/audit">{{ t('audit') }}</a>{% endif %}
+ {% if ctx %}<a href="/ui">{{ t('dashboard') }}</a><a href="/ui/screen">{{ t('screen') }}</a><a href="/ui/reports">Reports</a>{% if ctx.role in ['auditor','mlro','admin'] %}<a href="/ui/audit">{{ t('audit') }}</a>{% endif %}
  <span class="muted" style="color:#c9d3e0">{{ ctx.tenant.id }} · {{ ctx.user }} ({{ ctx.role }})</span><a href="/ui/logout">{{ t('logout') }}</a>{% endif %}
  <a href="/ui/lang/{{ 'en' if lang=='sv' else 'sv' }}" lang="{{ 'en' if lang=='sv' else 'sv' }}">{{ 'English' if lang=='sv' else 'Svenska' }}</a>
 </header>

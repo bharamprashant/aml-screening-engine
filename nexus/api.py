@@ -23,7 +23,7 @@ from sqlalchemy import select
 
 import threading
 
-from . import tm_api, registry, audit, cases as cases_mod, fraud, fraud_demo, fraud_store, monitoring, public, screening, sources
+from . import tm_api, registry, audit, reports as reports_mod, cases as cases_mod, fraud, fraud_demo, fraud_store, monitoring, public, screening, sources
 from .apidocs import install_docs
 from .assist import summarise, with_assist
 from .db import ApiKey, AuditEvent, Case, Customer, Screening, SnapshotRow, Tenant, make_engine, make_sessionmaker, scoped
@@ -59,6 +59,16 @@ class DecisionIn(BaseModel):
     entity_ref: str
     action: str = Field(pattern="^(CONFIRMED_MATCH|FALSE_POSITIVE|ESCALATE)$")
     reason: str = Field(min_length=1, max_length=2000)
+
+
+class ReportDraftIn(BaseModel):
+    destination: str = Field(default="FIU-SE-FILE-MOCK", max_length=30)
+
+
+class ReportEditIn(BaseModel):
+    narrative: str | None = Field(default=None, max_length=20000)
+    destination: str | None = Field(default=None, max_length=30)
+    grounds: str | None = Field(default=None, max_length=2000)
 
 
 class BatchScreeningIn(BaseModel):
@@ -270,7 +280,9 @@ def create_app(database_url: str | None = None) -> FastAPI:
             c = cands.get(i["entity_ref"])
             items.append({**i, "candidate": c.model_dump(mode="json") if c else None,
                           "assist": summarise(c, cust.name) if c else None})
-        return {"case_id": case.id, "kind": case.kind, "status": case.status, "note": case.note,
+        rep = s.scalars(scoped(reports_mod.FilingReport, ctx.tenant.id).where(reports_mod.FilingReport.case_id == case.id)
+                        .order_by(reports_mod.FilingReport.version.desc())).first()
+        return {"case_id": case.id, "kind": case.kind, "status": case.status, "note": case.note, "report_id": rep.id if rep else None,
                 "screening_id": case.screening_id, "customer": {"customer_ref": cust.customer_ref, "name": cust.name,
                                                                "dob": cust.dob, "nationality": cust.nationality,
                                                                "identifiers": [{k: v for k, v in i.items() if k != "bidx"}
@@ -295,6 +307,73 @@ def create_app(database_url: str | None = None) -> FastAPI:
             except cases_mod.CaseError as e:
                 raise HTTPException(404 if "not found" in str(e) else 409, str(e))
             return {"case_id": case.id, "status": case.status, "items": case.items}
+
+    # ---- mock regulatory filing (simulation only: nothing is ever sent to an authority)
+    def report_call(fn, *a, **kw):
+        try:
+            return fn(*a, **kw)
+        except reports_mod.ReportError as e:
+            raise HTTPException(404 if "not found" in str(e) else 409, str(e))
+
+    @app.post("/v1/cases/{cid}/report", status_code=201, tags=["mock filing"])
+    def draft_report(cid: str, body: ReportDraftIn | None = None, x_api_key: str | None = Header(None)):
+        with tx() as s:
+            ctx = auth(s, x_api_key)
+            r = report_call(reports_mod.draft, s, ctx.tenant, cid, ctx.user, ctx.role, (body or ReportDraftIn()).destination)
+            return reports_mod.view(r)
+
+    @app.get("/v1/reports", tags=["mock filing"])
+    def list_reports(status: str | None = None, x_api_key: str | None = Header(None)):
+        with tx() as s:
+            ctx = auth(s, x_api_key)
+            return [{"report_id": r.id, "case_id": r.case_id, "version": r.version, "report_type": r.report_type,
+                     "status": r.status, "clock": reports_mod.clock(r), "destination": r.destination, "mock": True}
+                    for r in reports_mod.list_reports(s, ctx.tenant, status)]
+
+    @app.get("/v1/reports/export", tags=["mock filing"])
+    def export_reports(since: str | None = None, until: str | None = None, x_api_key: str | None = Header(None)):
+        with tx() as s:
+            ctx = auth(s, x_api_key)
+            rs = reports_mod.list_reports(s, ctx.tenant, None, since, until)
+            return {"notice": reports_mod.SIM, "count": len(rs), "since": since, "until": until,
+                    "reports": [reports_mod.pack(s, ctx.tenant, r.id) for r in rs]}
+
+    @app.get("/v1/reports/{rid}", tags=["mock filing"])
+    def get_report(rid: str, x_api_key: str | None = Header(None)):
+        with tx() as s:
+            ctx = auth(s, x_api_key)
+            return reports_mod.view(report_call(reports_mod.get_report, s, ctx.tenant.id, rid))
+
+    @app.patch("/v1/reports/{rid}", tags=["mock filing"])
+    def edit_report(rid: str, body: ReportEditIn, x_api_key: str | None = Header(None)):
+        with tx() as s:
+            ctx = auth(s, x_api_key)
+            return reports_mod.view(report_call(reports_mod.edit, s, ctx.tenant, rid, ctx.user, ctx.role,
+                                                body.narrative, body.destination, body.grounds))
+
+    @app.post("/v1/reports/{rid}/approve", tags=["mock filing"])
+    def approve_report(rid: str, x_api_key: str | None = Header(None)):
+        with tx() as s:
+            ctx = auth(s, x_api_key)
+            return reports_mod.view(report_call(reports_mod.approve, s, ctx.tenant, rid, ctx.user, ctx.role))
+
+    @app.post("/v1/reports/{rid}/submit", tags=["mock filing"])
+    def submit_report(rid: str, x_api_key: str | None = Header(None)):
+        with tx() as s:
+            ctx = auth(s, x_api_key)
+            return reports_mod.view(report_call(reports_mod.submit_mock, s, ctx.tenant, rid, ctx.user, ctx.role))
+
+    @app.post("/v1/reports/{rid}/refile", status_code=201, tags=["mock filing"])
+    def refile_report(rid: str, x_api_key: str | None = Header(None)):
+        with tx() as s:
+            ctx = auth(s, x_api_key)
+            return reports_mod.view(report_call(reports_mod.refile, s, ctx.tenant, rid, ctx.user, ctx.role))
+
+    @app.get("/v1/reports/{rid}/pack", tags=["mock filing"])
+    def report_pack(rid: str, x_api_key: str | None = Header(None)):
+        with tx() as s:
+            ctx = auth(s, x_api_key)
+            return report_call(reports_mod.pack, s, ctx.tenant, rid)
 
     @app.get("/v1/sources")
     def list_sources(x_api_key: str | None = Header(None)):
@@ -682,6 +761,71 @@ def create_app(database_url: str | None = None) -> FastAPI:
             from urllib.parse import quote
             return RedirectResponse(f"/ui/cases/{cid}?error={quote(str(e))}", status_code=303)
         return RedirectResponse(f"/ui/cases/{cid}", status_code=303)
+
+    # ---- mock filing pages
+    def _ui_ctx(request):
+        key, lang = ui_auth(request)
+        return key, lang
+
+    @app.get("/ui/reports", response_class=HTMLResponse, include_in_schema=False)
+    def reports_page(request: Request):
+        key, lang = _ui_ctx(request)
+        with tx() as s:
+            try:
+                ctx = auth(s, key)
+            except HTTPException:
+                return RedirectResponse("/ui/login", status_code=303)
+            rows = [{"r": r, "clock": reports_mod.clock(r)} for r in reports_mod.list_reports(s, ctx.tenant)]
+            return render(request, "reports.html", lang, ctx=ctx, rows=rows)
+
+    @app.get("/ui/reports/{rid}", response_class=HTMLResponse, include_in_schema=False)
+    def report_page(rid: str, request: Request, error: str = ""):
+        key, lang = _ui_ctx(request)
+        with tx() as s:
+            try:
+                ctx = auth(s, key)
+            except HTTPException:
+                return RedirectResponse("/ui/login", status_code=303)
+            try:
+                v = reports_mod.view(reports_mod.get_report(s, ctx.tenant.id, rid))
+            except reports_mod.ReportError:
+                raise HTTPException(404)
+            return render(request, "report.html", lang, ctx=ctx, v=v, error=error, destinations=reports_mod.DESTINATIONS)
+
+    def _ui_report_action(request, fn, to_new: bool = False, back: str | None = None):
+        from urllib.parse import quote
+        key, _ = ui_auth(request)
+        dest = back
+        try:
+            with tx() as s:
+                ctx = auth(s, key)
+                r = fn(s, ctx)
+                dest = f"/ui/reports/{r.id}" if (to_new or back is None) else back
+        except reports_mod.ReportError as e:
+            return RedirectResponse(f"{back}?error={quote(str(e))}", status_code=303)
+        return RedirectResponse(dest, status_code=303)
+
+    @app.post("/ui/cases/{cid}/report", include_in_schema=False)
+    def ui_draft_report(cid: str, request: Request, destination: str = Form("FIU-SE-FILE-MOCK")):
+        return _ui_report_action(request, lambda s, c: reports_mod.draft(s, c.tenant, cid, c.user, c.role, destination),
+                                 to_new=True, back=f"/ui/cases/{cid}")
+
+    @app.post("/ui/reports/{rid}/edit", include_in_schema=False)
+    def ui_edit_report(rid: str, request: Request, narrative: str = Form(""), grounds: str = Form(""), destination: str = Form("")):
+        return _ui_report_action(request, lambda s, c: reports_mod.edit(s, c.tenant, rid, c.user, c.role, narrative, destination or None, grounds),
+                                 back=f"/ui/reports/{rid}")
+
+    @app.post("/ui/reports/{rid}/approve", include_in_schema=False)
+    def ui_approve_report(rid: str, request: Request):
+        return _ui_report_action(request, lambda s, c: reports_mod.approve(s, c.tenant, rid, c.user, c.role), back=f"/ui/reports/{rid}")
+
+    @app.post("/ui/reports/{rid}/submit", include_in_schema=False)
+    def ui_submit_report(rid: str, request: Request):
+        return _ui_report_action(request, lambda s, c: reports_mod.submit_mock(s, c.tenant, rid, c.user, c.role), back=f"/ui/reports/{rid}")
+
+    @app.post("/ui/reports/{rid}/refile", include_in_schema=False)
+    def ui_refile_report(rid: str, request: Request):
+        return _ui_report_action(request, lambda s, c: reports_mod.refile(s, c.tenant, rid, c.user, c.role), to_new=True, back=f"/ui/reports/{rid}")
 
     @app.get("/ui/audit", response_class=HTMLResponse, include_in_schema=False)
     def audit_page(request: Request):

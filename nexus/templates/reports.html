@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block body %}
+<h1>Reports <span class="pill s-OPEN">SIMULATION</span></h1>
+<p class="muted">Suspicious-activity reports drafted from cases. Nothing here is sent to any authority: "submit" records a mock receipt only.</p>
+<div class="card">{% if not rows %}<p class="muted">No reports yet. Close a case with a confirmed match, then choose "Draft report" on the case page.</p>{% else %}
+<table><thead><tr><th>Report</th><th>Case</th><th>Version</th><th>Type</th><th>Status</th><th>Clock</th></tr></thead><tbody>
+{% for x in rows %}<tr><td><a href="/ui/reports/{{ x.r.id }}">{{ x.r.id }}</a></td><td><a href="/ui/cases/{{ x.r.case_id }}">{{ x.r.case_id }}</a></td><td>{{ x.r.version }}</td><td>{{ x.r.report_type }}</td>
+<td><span class="pill s-{{ 'CLOSED' if x.r.status=='SUBMITTED_MOCK' else ('OPEN' if x.r.status=='DRAFT' else 'PENDING_SECOND_REVIEW') }}">{{ x.r.status }}</span></td>
+<td><span class="pill s-{{ 'ESCALATED' if x.clock.state in ['OVERDUE','FILED_LATE'] else ('CLOSED' if x.clock.state=='FILED_ON_TIME' else 'OPEN') }}">{{ x.clock.text }}</span></td></tr>{% endfor %}
+</tbody></table>{% endif %}</div>{% endblock %}

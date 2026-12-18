@@ -57,8 +57,10 @@ TAGS = [
 ]
 
 TAGS.insert(5, {"name": "5b. Transaction monitoring (Nexus Monitor)", "description": "Send transactions, run governed rules, review alerts as cases. Retrospective monitoring on synthetic or your own data. Never blocks a payment and never files a report."})
+TAGS.insert(5, {"name": "3b. Mock filing (simulation)", "description": "Draft a suspicious-activity report from a case, run pre-submission checks, approve it with a second person, 'submit' it and read the mock receipt. SIMULATION ONLY: nothing is ever sent to any authority."})
 T1, T2, T3, T4, T5, T6, T7 = [t["name"] for t in TAGS if t["name"][0] in "1234567" and t["name"][1] == "."]
-TM = TAGS[5]["name"]
+TM = next(t["name"] for t in TAGS if t["name"].startswith("5b."))
+MF = next(t["name"] for t in TAGS if t["name"].startswith("3b."))
 SCREEN_EX = {"customer_ref": "C-1001", "entity_type": "person", "name": "Samir Example", "dob": "1979-05-12", "dob_verified": False,
              "nationality": "SY", "identifiers": [{"type": "passport", "issuer": "SY", "value": "N0012345", "verified": True}], "monitor": True}
 
@@ -189,6 +191,31 @@ curl -s '%s/v1/audit?limit=20' -H 'X-API-Key: playground-auditor'
     ("POST", "/v1/admin/fraud/groups/{group_id}/members/{tenant_id}"): dict(tag=T7, summary="Add an organisation to a fraud-marker group", auth=True, description="""
 **What it does:** lets the organisation share and receive fraud markers inside the closed group `group_id`. Group membership needs a legal basis and written rules before real use. **Who:** admin only."""),
 }
+
+
+_CK = "-H 'X-API-Key: playground-analyst'"
+_SIM = "**Simulation:** nothing is ever sent to any authority; the receipt is labelled mock."
+for _m, _p, _sum, _desc in [
+    ("POST", "/v1/cases/{cid}/report", "Draft a report from a case",
+     "**What it does:** drafts a suspicious-activity report from a case that has a confirmed or escalated candidate. The narrative is assembled from the case record only, the filing clock starts, and the report is saved as a DRAFT. Body (optional): `destination`, `FIU-SE-FILE-MOCK` (file upload) or `FIU-DIRECT-API-MOCK`. **Who:** analyst, reviewer, mlro. " + _SIM),
+    ("GET", "/v1/reports", "List reports and their filing clocks",
+     "**What it does:** lists reports with status, version and clock (`OPEN`, `OVERDUE`, `FILED_ON_TIME`, `FILED_LATE`). Filter with `?status=DRAFT|APPROVED|SUBMITTED_MOCK`. **Who:** any role."),
+    ("GET", "/v1/reports/export", "Export a period's reports as evidence packs",
+     "**What it does:** returns every report created between `?since=YYYY-MM-DD` and `?until=YYYY-MM-DD`, each as an evidence pack with its audit events and the audit-chain check. **Who:** any role; made for the auditor."),
+    ("GET", "/v1/reports/{rid}", "Read one report with its checks, receipt and status",
+     "**What it does:** returns the report, the pre-submission checks (what to fix), the filing clock, the mock receipt and the simulated status tracking. **Who:** any role."),
+    ("PATCH", "/v1/reports/{rid}", "Edit a draft (narrative, grounds, destination)",
+     "**What it does:** changes a draft. Approved and submitted reports are frozen; refile to change them. **Who:** analyst, reviewer, mlro."),
+    ("POST", "/v1/reports/{rid}/approve", "Approve a report (second person)",
+     "**What it does:** approves a draft once every check passes. The person who drafted it cannot approve it (`409`). **Who:** reviewer or mlro."),
+    ("POST", "/v1/reports/{rid}/submit", "Submit an approved report (simulated)",
+     "**What it does:** records a mock submission and returns a receipt marked `mock: true, sent: false`, with a content hash. " + _SIM + " **Who:** reviewer or mlro."),
+    ("POST", "/v1/reports/{rid}/refile", "Refile as continuing activity (new version)",
+     "**What it does:** creates version n+1 as a new draft that points back to the submitted report. **Who:** analyst, reviewer, mlro."),
+    ("GET", "/v1/reports/{rid}/pack", "Evidence pack for one report",
+     "**What it does:** the report, its checks, receipt and every audit event about it, plus whether the audit hash chain is intact. **Who:** any role."),
+]:
+    META[(_m, _p)] = dict(tag=MF, summary=_sum, auth=True, description=_desc + f"\n```bash\ncurl -s {'-X ' + _m + ' ' if _m != 'GET' else ''}%s{_p.replace('{cid}', 'CASE_ID').replace('{rid}', 'REPORT_ID')} {_CK}\n```" % BASE)
 
 
 def install_docs(app: FastAPI) -> None:

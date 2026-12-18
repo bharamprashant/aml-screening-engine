@@ -33,6 +33,9 @@ See README "Evidence". Never quote 100% without "synthetic, same author".
 - Docs: `docs/FRAUD_HUNTER.md`, `docs/SYSTEM_KNOWLEDGE_END_TO_END.md` (interview master), `docs/sources/verified-data-sources.md`, `docs/research/fraud-bureaus-and-public-data.md`.
 - Gates: fraud sharing needs lawful basis + DPIA; EU high-risk list to re-check on EUR-Lex.
 
+## Mock filing (18 Dec 2026)
+- Case -> draft suspicious-activity report -> checks -> second-person approval -> simulated submission with mock receipt -> status tracking, filing clock, refile, evidence pack/export. SIMULATION ONLY, nothing is sent anywhere; real filing needs the authority's onboarding and format. Code: nexus/reports.py, tests/nexus/test_reports.py. Not built: real FIU connections, cash-transaction batching, regulator-specific formats, filing from monitoring alerts.
+
 ## Nexus Monitor + batch screening (12 Dec 2026)
 - New: `nexus/tm.py` (pure engine), `tm_store.py` (ingestion, rules, runs, cases), `tm_api.py` (routes), `tm_synth.py` (synthetic book + backtest), `/monitor` demo, `POST /v1/screenings/batch`, `docs/INTEGRATION_GUIDE.md`. 184 tests pass, 1 skipped (Postgres, needs a URL).
 - Synthetic book (seed 7, 300 customers, 30 with injected patterns, 15 innocent look-alikes): at the review band 27 of 30 caught, 19 innocent alerted (all 15 look-alikes alerted: payroll company, landlord, house purchase), precision 0.59, recall 0.90. Same author, own labels: a design check, not a detection rate.

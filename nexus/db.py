@@ -123,6 +123,28 @@ class Case(Base):
     note: Mapped[str] = mapped_column(Text, default="")
 
 
+class FilingReport(Base):
+    """A suspicious-activity report drafted from a case. SIMULATION ONLY: nothing is ever sent to an authority;
+    'submitting' produces a clearly labelled mock receipt (see nexus/reports.py)."""
+    __tablename__ = "filing_reports"
+    id: Mapped[str] = mapped_column(String(16), primary_key=True)
+    tenant_id: Mapped[str] = mapped_column(String(64), index=True)
+    case_id: Mapped[str] = mapped_column(String(16), index=True)
+    version: Mapped[int] = mapped_column(Integer, default=1)
+    report_type: Mapped[str] = mapped_column(String(30))        # SUSPICIOUS_ACTIVITY | CONTINUING_ACTIVITY
+    status: Mapped[str] = mapped_column(String(24), index=True)  # DRAFT | APPROVED | SUBMITTED_MOCK
+    destination: Mapped[str] = mapped_column(String(30))
+    narrative: Mapped[str] = mapped_column(Text, default="")
+    fields: Mapped[dict] = mapped_column(JSON)
+    drafted_by: Mapped[str] = mapped_column(String(100))
+    approvals: Mapped[list] = mapped_column(JSON)
+    due_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    receipt: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    prior_report_id: Mapped[str | None] = mapped_column(String(16), nullable=True)
+
+
 class Suppression(Base):
     __tablename__ = "suppressions"
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)

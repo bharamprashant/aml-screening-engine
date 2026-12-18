@@ -20,4 +20,10 @@
 <label for="action-{{ loop.index }}">Action</label><select id="action-{{ loop.index }}" name="action" required><option value="" selected disabled>Choose…</option><option value="FALSE_POSITIVE">FALSE_POSITIVE (different person)</option><option value="CONFIRMED_MATCH">CONFIRMED_MATCH</option><option value="ESCALATE">ESCALATE to MLRO</option></select>
 <label for="reason-{{ loop.index }}">{{ t('reason') }}</label><textarea id="reason-{{ loop.index }}" name="reason" rows="3" required minlength="15">{{ item.assist.draft_reason if item.assist else '' }}</textarea>
 <p><button type="submit">{{ t('decide') }}</button></p></form>{% else %}<p class="muted">Your role ({{ ctx.role }}) can read but not decide.</p>{% endif %}</div>
-{% endfor %}{% endblock %}
+{% endfor %}
+{% set reportable = c['items']|selectattr('final','in',['CONFIRMED_MATCH','ESCALATED'])|list %}
+{% if reportable and ctx.role in ['analyst','reviewer','mlro'] %}<div class="card"><h2>Report</h2>
+<p class="muted">Draft a suspicious-activity report from this case. <strong>Simulation:</strong> nothing is sent to any authority.</p>
+{% if c.report_id %}<p>Report <a href="/ui/reports/{{ c.report_id }}">{{ c.report_id }}</a> exists for this case.</p>{% else %}<form method="post" action="/ui/cases/{{ c.case_id }}/report"><label for="dest">Destination (simulated)</label>
+<select id="dest" name="destination"><option value="FIU-SE-FILE-MOCK">Swedish financial intelligence unit (simulated, file upload)</option><option value="FIU-DIRECT-API-MOCK">Authority with direct API filing (simulated)</option></select>
+<p><button type="submit">Draft report</button> <a href="/ui/reports">All reports</a></p></form>{% endif %}</div>{% endif %}{% endblock %}

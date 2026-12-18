@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% block body %}
+<p class="warn" style="font-weight:600">SIMULATION: nothing on this page is sent to any authority. "Submit" only records a mock receipt.</p>
+<h1>Report {{ v.report_id }} <span class="pill s-{{ 'CLOSED' if v.status=='SUBMITTED_MOCK' else ('OPEN' if v.status=='DRAFT' else 'PENDING_SECOND_REVIEW') }}">{{ v.status }}</span></h1>
+<p class="muted">{{ v.report_type }} · version {{ v.version }} · case <a href="/ui/cases/{{ v.case_id }}">{{ v.case_id }}</a> · drafted by {{ v.drafted_by }}{% if v.prior_report_id %} · follows <a href="/ui/reports/{{ v.prior_report_id }}">{{ v.prior_report_id }}</a>{% endif %} ·
+filing clock: <span class="pill s-{{ 'ESCALATED' if v.clock.state in ['OVERDUE','FILED_LATE'] else ('CLOSED' if v.clock.state=='FILED_ON_TIME' else 'OPEN') }}">{{ v.clock.text }}</span>
+<span class="muted">(internal target {{ v.clock.target_days }} days; the legal clock is set by national law)</span></p>
+{% if error %}<p class="err">{{ error }}</p>{% endif %}
+<div class="card"><h2>Subject</h2><p><strong>{{ v.fields.subject.name }}</strong> ({{ v.fields.subject.customer_ref }}){% if v.fields.subject.dob %} · DOB {{ v.fields.subject.dob }}{% endif %}{% if v.fields.subject.nationality %} · {{ v.fields.subject.nationality }}{% endif %}</p>
+{% for m in v.fields.matched_entries %}<p>Listed entry: <strong>{{ m.matched_name }}</strong> <span class="pill s-{{ m.final }}">{{ m.final }}</span> · {% for l in m.listings %}{{ l.authority }} {{ l.source_ref }}{% if not loop.last %}; {% endif %}{% endfor %}</p>{% endfor %}</div>
+<div class="card"><h2>Report content</h2>
+{% if v.status == 'DRAFT' and ctx.role in ['analyst','reviewer','mlro'] %}
+<form method="post" action="/ui/reports/{{ v.report_id }}/edit">
+<label for="grounds">Grounds for suspicion</label><input id="grounds" name="grounds" value="{{ v.fields.grounds }}">
+<label for="destination">Destination (simulated)</label><select id="destination" name="destination">{% for k, d in destinations.items() %}<option value="{{ k }}" {% if k == v.destination %}selected{% endif %}>{{ d.label }}</option>{% endfor %}</select>
+<label for="narrative">Narrative (drafted from the case record; add what the record does not show)</label><textarea id="narrative" name="narrative" rows="12">{{ v.narrative }}</textarea>
+<p><button type="submit">Save draft</button></p></form>
+{% else %}<p><strong>Destination:</strong> {{ v.destination_info.label }} ({{ v.destination_info.intake }})</p><p><strong>Grounds:</strong> {{ v.fields.grounds }}</p><pre style="white-space:pre-wrap">{{ v.narrative }}</pre>{% endif %}</div>
+<div class="card"><h2>Checks before submission</h2><ul>{% for c in v.checks %}<li>{% if c.ok %}<span class="pill s-OK">OK</span>{% else %}<span class="pill s-ESCALATED">FIX</span>{% endif %} {{ c.check }}{% if not c.ok %} <span class="muted">— {{ c.message }}</span>{% endif %}</li>{% endfor %}</ul></div>
+<div class="card"><h2>Approval and submission</h2>
+{% for a in v.approvals %}<p class="muted">{{ a.ts }} · approved by {{ a.user }} ({{ a.role }})</p>{% endfor %}
+{% if v.status == 'DRAFT' %}{% if ctx.role in ['reviewer','mlro'] %}<form method="post" action="/ui/reports/{{ v.report_id }}/approve"><p class="muted">A second person, not the drafter ({{ v.drafted_by }}), approves. All checks must be OK.</p><button type="submit">Approve</button></form>{% else %}<p class="muted">Waiting for a reviewer or MLRO (not {{ v.drafted_by }}) to approve.</p>{% endif %}
+{% elif v.status == 'APPROVED' %}{% if ctx.role in ['reviewer','mlro'] %}<form method="post" action="/ui/reports/{{ v.report_id }}/submit"><button type="submit">Submit (simulated)</button></form>{% else %}<p class="muted">Approved. A reviewer or MLRO submits it (simulated).</p>{% endif %}
+{% else %}
+<div class="note"><p><strong>{{ v.receipt.notice }}</strong></p><p>Receipt <code>{{ v.receipt.receipt_id }}</code> · {{ v.receipt.destination_label }} · submitted {{ v.receipt.submitted_at }} by {{ v.receipt.submitted_by }}</p><p class="muted">Content hash {{ v.receipt.payload_sha256 }}</p></div>
+<p><strong>Status tracking (simulated):</strong> {% for st in v.status_tracking %}{{ st.status }}{% if not loop.last %} → {% endif %}{% endfor %}</p>
+{% if ctx.role in ['analyst','reviewer','mlro'] %}<form method="post" action="/ui/reports/{{ v.report_id }}/refile"><p class="muted">New facts later? Refile makes a new version that points back to this one (continuing activity).</p><button type="submit">Refile as continuing activity</button></form>{% endif %}{% endif %}
+<p class="muted">Evidence pack: GET /v1/reports/{{ v.report_id }}/pack (API, needs your key)</p></div>{% endblock %}
