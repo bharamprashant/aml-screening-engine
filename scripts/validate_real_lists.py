@@ -28,7 +28,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from nexus import screening, sources  # noqa: E402
-from nexus.__main__ import ADAPTERS, OFFICIAL_URLS, download  # noqa: E402
+from nexus.__main__ import ADAPTERS, OFFICIAL_URLS, SourceUnavailable, download  # noqa: E402
 from nexus.db import Tenant, make_engine, make_sessionmaker  # noqa: E402
 from nexus.domain import ScreeningRequestIn  # noqa: E402
 from nexus.fixtures import create_tenant  # noqa: E402
@@ -150,10 +150,16 @@ def robustness(S, persons, rng_seed: int) -> dict:
 
 def main(argv: list[str]) -> int:
     auths = argv or list(ADAPTERS)
-    results, failed = [], False
+    results, failed, unavailable = [], False, []
     for a in auths:
         try:
             results.append(check(a))
+        except SourceUnavailable as e:
+            # The authority's server is down or showing a maintenance page. That is not a defect in our code:
+            # warn loudly, validate the other lists, and fail only if nothing could be validated at all.
+            unavailable.append(a)
+            results.append({"authority": a, "error": f"SourceUnavailable: {e}", "unavailable": True})
+            print(f"::warning title={a} unavailable::{a} returned a web page instead of the list; it was not validated this run.")
         except Exception as e:  # report, keep going with the other lists
             failed = True
             results.append({"authority": a, "error": f"{type(e).__name__}: {e}"})
@@ -181,6 +187,9 @@ def main(argv: list[str]) -> int:
         Path(os.environ["GITHUB_STEP_SUMMARY"]).write_text(md)
     Path("docs/evidence").mkdir(parents=True, exist_ok=True)
     Path("docs/evidence/real-lists-latest.json").write_text(json.dumps(results, indent=2))
+    if unavailable and len(unavailable) == len(auths):
+        print("::error title=No list could be validated::every requested source was unavailable")
+        return 1
     return 1 if failed else 0
 
 

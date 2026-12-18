@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.8.1
+- real-lists CI: a source that is unreachable (maintenance page) is a warning, not a failure, and the other lists are still validated; the job fails only if a list cannot be validated for another reason or if no list could be reached. Stops red emails during an EU server outage.
+
 ## 0.8.0
 - New: mock regulatory filing (simulation only). From a case with a confirmed or escalated candidate: draft a suspicious-activity report from the case record, edit it, run pre-submission checks (subject, identifier, listed entry, narrative length and placeholders, grounds, analyst review, destination), approve it with a second person (reviewer or MLRO, not the drafter), "submit" it (records a receipt labelled mock, sent=false, with a content hash), simulated status tracking, filing clock (internal target, default 3 days, NEXUS_FILING_DUE_DAYS), refile as continuing activity (new version pointing back), evidence pack per report and a period export. Pages /ui/reports and /ui/reports/{id}; API tag "3b. Mock filing (simulation)"; new table filing_reports; every step audited. Nothing is ever sent to an authority. Idea taken from a vendor's article on AML reporting software.
 
