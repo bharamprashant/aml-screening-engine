@@ -59,7 +59,7 @@ TAGS = [
 TAGS.insert(5, {"name": "5b. Transaction monitoring (Nexus Monitor)", "description": "Send transactions, run governed rules, review alerts as cases. Retrospective monitoring on synthetic or your own data. Never blocks a payment and never files a report."})
 TAGS.insert(5, {"name": "3b. Mock filing (simulation)", "description": "Draft a suspicious-activity report from a case, run pre-submission checks, approve it with a second person, 'submit' it and read the mock receipt. SIMULATION ONLY: nothing is ever sent to any authority."})
 T1, T2, T3, T4, T5, T6, T7 = [t["name"] for t in TAGS if t["name"][0] in "1234567" and t["name"][1] == "."]
-TAGS.insert(6, {"name": "3c. Assist governance", "description": "How reviewers' decisions compare with Assist's lean, and quoted answers from Nexus's own governance notes. Read-only."})
+TAGS.insert(6, {"name": "3c. Assist governance", "description": "How reviewers' decisions compare with Assist's lean, how often the draft reason was used, tool-call counts and latency, and quoted answers from Nexus's own governance notes. Read-only. **Model Context Protocol:** the same read-only tools are served at `POST /mcp` (JSON-RPC 2.0, stateless; tools: screen_name, list_open_cases, get_case, get_evidence, verify_audit_chain, ask_policy, investigate_case). No tool decides or writes. Add `https://<host>/mcp` as a custom connector in a Claude client. See docs/MCP.md."})
 AG = TAGS[6]["name"]
 TM = next(t["name"] for t in TAGS if t["name"].startswith("5b."))
 MF = next(t["name"] for t in TAGS if t["name"].startswith("3b."))

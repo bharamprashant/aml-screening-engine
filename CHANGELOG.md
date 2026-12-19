@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.9.1 (19 Dec 2026)
+- Assist page and `GET /v1/assist/report` now also show draft-reason use (decisions submitted with the draft's placeholder still in) and MCP tool-call counts, errors and median/95th-percentile latency read from the audit log. `/mcp` is described in the API docs.
 - Live check as a user found three wrong policy Q&A answers (audit chain, source down, strong-match approval). Added `docs/POLICY_FAQ.md` (answers written from the code), put it in the knowledge base and the image, and added 7 eval questions (25 answerable: top-1 22, top-3 25; 8/8 out-of-scope refused).
 - Policy Q&A now ranks only passages that cover enough of the question, so a near tie no longer causes a refusal.
 - Monitor page: the operating-point table now says what its threshold and "real cases caught" mean.

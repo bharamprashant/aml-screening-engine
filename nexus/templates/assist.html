@@ -33,6 +33,9 @@
 {% for k, v in rep.by_lean.items() %}<tr><td>{{ k }}</td><td>{{ v.agree }}</td><td>{{ v.disagree }}</td></tr>{% endfor %}</tbody></table>
 {% if rep.disagreements %}<h3>Where to look first</h3><table><thead><tr><th>Case</th><th>Lean</th><th>Human</th><th>Reviewer's reason</th></tr></thead><tbody>
 {% for d in rep.disagreements %}<tr><td><a href="/ui/cases/{{ d.case_id }}">{{ d.case_id[:8] }}</a></td><td>{{ d.assist_lean }}</td><td>{{ d.human_final }}</td><td>{{ d.reason }}</td></tr>{% endfor %}</tbody></table>{% endif %}{% endif %}
+{% set du = rep.draft_reason_use %}<h3>Did reviewers use the draft reason?</h3><p>{{ du.placeholder_left }} of {{ du.decisions }} decisions were submitted with the draft's placeholder still in the reason. <span class="muted">{{ du.note }}</span></p>
+{% set tu = rep.tool_usage %}<h3>MCP tool use (from the audit log)</h3>{% if tu.calls == 0 %}<p class="muted">No tool calls yet.</p>{% else %}<p>{{ tu.calls }} calls, {{ tu.errors }} errors. <span class="muted">{{ tu.note }}</span></p>
+<table><thead><tr><th>Tool</th><th>Calls</th><th>Errors</th><th>Median ms</th><th>95th pct ms</th></tr></thead><tbody>{% for k, v in tu.by_tool.items() %}<tr><td>{{ k }}</td><td>{{ v.calls }}</td><td>{{ v.errors }}</td><td>{{ v.p50_ms }}</td><td>{{ v.p95_ms }}</td></tr>{% endfor %}</tbody></table>{% endif %}
 <p class="muted">{{ rep.note }} Not measured yet: {{ rep.not_measured|join('; ') }}.</p>{% endif %}</div>
 
 <div class="card"><h2>Ask how Nexus works</h2>

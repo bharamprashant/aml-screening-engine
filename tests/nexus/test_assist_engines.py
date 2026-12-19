@@ -68,10 +68,39 @@ def test_agreement_report_page_and_policy_qa_api(api):
     rep = api.get("/v1/assist/report", headers=H(OLOF))
     assert rep.status_code == 200
     j = rep.json()
-    assert j["compared"] == 1 and j["agree"] == 1 and j["agreement_rate"] == 1.0 and "edits" in " ".join(j["not_measured"])
+    assert j["compared"] == 1 and j["agree"] == 1 and j["agreement_rate"] == 1.0 and "time per case" in " ".join(j["not_measured"])
+    assert j["draft_reason_use"]["decisions"] == 1 and j["draft_reason_use"]["placeholder_left"] in (0, 1)
     assert api.get("/v1/assist/report", headers=H(ANNA)).status_code == 403                  # analysts do not see the report
     qa = api.get("/v1/policy-qa", params={"q": "Who has to agree before a strong match can be closed?"}, headers=H(BILAL)).json()
     assert qa["answered"] and qa["passages"][0]["source"].startswith("docs/")
     assert api.get("/v1/policy-qa", params={"q": "capital of Sweden"}, headers=H(BILAL)).json()["answered"] is False
     page = api.get("/ui/assist", cookies={"nx_key": OLOF})
     assert page.status_code == 200 and "Blocked 12 of 12" in page.text and "1 of 1" in page.text
+
+
+def test_draft_reason_use_and_tool_usage_are_counted(api, monkeypatch):
+    from .conftest import H
+    from .test_acceptance import OLOF
+    from .test_reports import closed_case
+    monkeypatch.setenv("NEXUS_MCP", "1")
+    closed_case(api)
+    j = api.get("/v1/assist/report", headers=H(OLOF)).json()
+    assert j["draft_reason_use"]["decisions"] == 1 and j["draft_reason_use"]["placeholder_left"] == 0   # test reasons are written out
+    assert j["tool_usage"]["calls"] == 0 and j["tool_usage"]["by_tool"] == {}
+    r = api.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "ask_policy", "arguments": {"question": "capital of Sweden"}}}, headers=H(OLOF))
+    assert r.status_code == 200
+    j = api.get("/v1/assist/report", headers=H(OLOF)).json()
+    assert j["tool_usage"]["calls"] == 1 and j["tool_usage"]["by_tool"]["ask_policy"]["errors"] == 0
+
+
+def test_placeholder_left_is_counted(api):
+    from .conftest import H
+    from .test_acceptance import ANNA, BILAL, OLOF, screen
+    from .test_reports import OK, SAMIR_VERIFIED
+    from nexus.assist_report import PLACEHOLDER
+    cid = screen(api, SAMIR_VERIFIED)["case_id"]
+    drafted = {**OK, "reason": "Reviewed candidate SYN:samir-example. Relied on E2. " + PLACEHOLDER + " state your conclusion and the document you checked.]"}
+    api.post(f"/v1/cases/{cid}/decisions", json=OK, headers=H(ANNA))
+    assert api.post(f"/v1/cases/{cid}/decisions", json=drafted, headers=H(BILAL)).status_code in (200, 201)
+    j = api.get("/v1/assist/report", headers=H(OLOF)).json()
+    assert j["draft_reason_use"] == {**j["draft_reason_use"], "decisions": 1, "placeholder_left": 1}
