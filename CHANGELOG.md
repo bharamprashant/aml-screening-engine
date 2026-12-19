@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.1 (19 Dec 2026)
+- Live check as a user found three wrong policy Q&A answers (audit chain, source down, strong-match approval). Added `docs/POLICY_FAQ.md` (answers written from the code), put it in the knowledge base and the image, and added 7 eval questions (25 answerable: top-1 22, top-3 25; 8/8 out-of-scope refused).
+- Policy Q&A now ranks only passages that cover enough of the question, so a near tie no longer causes a refusal.
+- Monitor page: the operating-point table now says what its threshold and "real cases caught" mean.
+
 ## 0.9.0
 - New: **MCP** (Model Context Protocol). Seven read-only tools (screen a name without storing it, list cases, read a case and its evidence, verify the audit chain, ask the policy notes, run the bounded investigator). Local stdio server on the official SDK (`python -m nexus.mcp_server`) and an online endpoint `POST /mcp` (stateless JSON-RPC, hand-written because the SDK costs about 50 MB of memory on the 512 MB host). Online it serves only the public playground tenant (auditor role) unless a key is sent; Origin allow-list; 30 requests a minute; every call is written to the audit trail without the names typed in. There is no write tool. Tested with the official SDK client over HTTP and stdio.
 - New: Assist engine slot. A selected engine's output must pass a structure check and a new content check (numbers, names and risk words must be in the cited evidence) or the template summary is shown with the reason; abstention stays in code. Attack test with a deliberately bad stand-in model: 12 of 12 attacks blocked, grounded control accepted (it found and fixed one real gap: a customer name containing "PEP" counted as evidence). Optional model engine (`nexus/assist_llm.py`) is wired and OFF; enabling needs a paid key and approval. Reports model id, prompt version, tokens, latency; call cap and cache.

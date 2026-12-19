@@ -24,6 +24,13 @@ ANSWERABLE = [  # (question, phrase that must appear in a returned passage)
     ("Who anchors the audit log head hash in production?", "WORM"),
     ("How is evidence turned into points instead of a probability?", "points"),
     ("What is the risk if someone types a real person into the playground?", "deleted within about 24 hours"),
+    ("What happens when a list source is down?", "never `NO_MATCH_FOUND`"),
+    ("What does the audit chain prove?", "reports the first event whose link or content does not match"),
+    ("Who must approve a strong match?", "Two different people"),
+    ("Who can verify the audit chain?", "auditor, MLRO and admin"),
+    ("Can an MCP tool close a case?", "no tool that decides"),
+    ("What is the investigator agent allowed to do?", "fixed step limit"),
+    ("What does NO_MATCH_FOUND mean?", "not a statement that the customer carries no financial-crime risk"),
 ]
 OUT_OF_SCOPE = [
     "What does Article 17 of the AMLR say about beneficial ownership?",

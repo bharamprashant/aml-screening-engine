@@ -24,7 +24,7 @@ from functools import lru_cache
 from pathlib import Path
 
 DOCS = Path(__file__).resolve().parent.parent / "docs"
-FILES = ["GOVERNANCE.md", "MATCH_CODES.md", "PUBLIC_USE.md", "DESIGN.md", "FRAUD_HUNTER.md"]
+FILES = ["GOVERNANCE.md", "MATCH_CODES.md", "PUBLIC_USE.md", "DESIGN.md", "FRAUD_HUNTER.md", "POLICY_FAQ.md"]
 FILES_GLOB = "decisions/*.md"
 MAX_CHUNK = 900
 MIN_SCORE = 3.0          # BM25 score the best passage must reach
@@ -122,7 +122,7 @@ def ask(question: str, k: int = 2) -> dict:
     """Return quoted passages with their sources, or a refusal. Never generates text of its own."""
     question = (question or "").strip()[:500]
     idx = index()
-    hits = idx.search(question, k=max(k, 1))
+    hits = [h for h in idx.search(question, k=50) if h[1] >= MIN_COVERAGE][:max(k, 1)]   # only passages that cover enough of the question compete
     base = {"question": question, "mode": "extractive: passages quoted from the documents, nothing generated",
             "knowledge_base": sorted({c["source"] for c in idx.chunks})}
     if not question or not hits or hits[0][0] < MIN_SCORE or hits[0][1] < MIN_COVERAGE:
