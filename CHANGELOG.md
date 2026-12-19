@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.0
+- New: **MCP** (Model Context Protocol). Seven read-only tools (screen a name without storing it, list cases, read a case and its evidence, verify the audit chain, ask the policy notes, run the bounded investigator). Local stdio server on the official SDK (`python -m nexus.mcp_server`) and an online endpoint `POST /mcp` (stateless JSON-RPC, hand-written because the SDK costs about 50 MB of memory on the 512 MB host). Online it serves only the public playground tenant (auditor role) unless a key is sent; Origin allow-list; 30 requests a minute; every call is written to the audit trail without the names typed in. There is no write tool. Tested with the official SDK client over HTTP and stdio.
+- New: Assist engine slot. A selected engine's output must pass a structure check and a new content check (numbers, names and risk words must be in the cited evidence) or the template summary is shown with the reason; abstention stays in code. Attack test with a deliberately bad stand-in model: 12 of 12 attacks blocked, grounded control accepted (it found and fixed one real gap: a customer name containing "PEP" counted as evidence). Optional model engine (`nexus/assist_llm.py`) is wired and OFF; enabling needs a paid key and approval. Reports model id, prompt version, tokens, latency; call cap and cache.
+- New: policy Q&A (`nexus/policy_qa.py`): retrieval over the governance notes, quoted passages with sources, refusal when nothing answers; `GET /v1/policy-qa`. Eval (author-written): 16/18 top-1, 18/18 top-3, 8/8 out-of-scope refused.
+- New: bounded investigator agent (`nexus/agent.py`): three allow-listed read-only tools, step cap, full trace, proposal with decision always None.
+- New: Assist governance page `/ui/assist` (model card, controls, attack results, reviewers' agreement with Assist's lean, policy Q&A) and `GET /v1/assist/report`.
+- README brought up to date (non-Latin matching, Monitor and mock filing were listed as not built).
+
 ## 0.8.1
 - real-lists CI: a source that is unreachable (maintenance page) is a warning, not a failure, and the other lists are still validated; the job fails only if a list cannot be validated for another reason or if no list could be reached. Stops red emails during an EU server outage.
 

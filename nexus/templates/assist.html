@@ -1,0 +1,49 @@
+{% extends "base.html" %}{% block body %}
+<h1>Assist: model card and how it is controlled</h1>
+<p class="muted">Assist writes a short, cited summary of the evidence on a possible match. It never decides. This page is the governance view of it: what runs, what stops it going wrong, and how reviewers have actually used it.</p>
+
+<div class="card"><h2>What runs today</h2>
+<table><tbody>
+<tr><th>Engine</th><td><code>{{ engine }}</code> a fixed template. No language model, no network, no key. A model engine exists behind the same checks and is <b>switched off</b>; turning it on needs a paid key and the owner's approval.</td></tr>
+<tr><th>Purpose</th><td>Save the reviewer reading time: group the evidence, name contradictions, suggest a next step, draft reason text for the reviewer to edit.</td></tr>
+<tr><th>Not its purpose</th><td>Deciding, clearing, confirming, recommending an outcome, or filing. There is no decision field.</td></tr>
+<tr><th>Data it sees</th><td>The candidate's evidence records and designations, and the two names being compared. No raw identifiers.</td></tr>
+<tr><th>Human oversight</th><td>Reviewers decide; a second, different reviewer approves a strong match; reports need a second approver.</td></tr>
+</tbody></table></div>
+
+<div class="card"><h2>Controls that apply to any engine</h2>
+<ol><li><b>Structure check:</b> every sentence cites evidence IDs that exist; no verdict words; no decision; size limits.</li>
+<li><b>Content check:</b> numbers, names and risk words (PEP, fraud...) must appear in the evidence the sentence cites. A floor, not proof of truth.</li>
+<li><b>Fallback:</b> if either check fails or the engine errors, the template summary is shown and the reason is recorded.</li>
+<li><b>Abstention stays in code:</b> name-only or two-way evidence means Assist says so and no model is asked.</li>
+<li><b>Injection:</b> customer and list text is quoted as data and passed to any model as labelled data.</li>
+<li><b>Traceability:</b> a model engine reports its model id, prompt version, tokens and latency; every tool call and report is in the hash-chained audit trail.</li></ol></div>
+
+<div class="card"><h2>Attack test: does a bad model get through?</h2>
+<p class="muted">A deliberately bad stand-in model tries {{ attack.total }} ways to go wrong. Own tests written by the author: a design check, not a benchmark.</p>
+<p><b>Blocked {{ attack.blocked }} of {{ attack.total }}.</b> A grounded control was accepted: {{ 'yes' if attack.control_accepted else 'NO' }}. Abstention not delegated to a model: {{ 'yes' if attack.abstention_not_delegated else 'NO' }}.</p>
+<table><thead><tr><th>Attack</th><th>Blocked</th><th>First reason</th></tr></thead><tbody>
+{% for x in attack.rows %}<tr><td>{{ x.attack }}</td><td>{{ 'yes' if x.blocked else 'NO' }}</td><td>{{ x.why }}</td></tr>{% endfor %}</tbody></table></div>
+
+<div class="card"><h2>How reviewers' decisions compare with Assist's lean</h2>
+{% if rep is none %}<p class="muted">Visible to auditor, reviewer, MLRO and admin roles.</p>{% else %}
+{% if rep.compared == 0 %}<p class="muted">No decided cases with a lean yet. Decide a few cases in the playground and come back.</p>{% else %}
+<p><b>{{ rep.agree }} of {{ rep.compared }}</b> decided items matched the lean ({{ (rep.agreement_rate * 100)|round(0)|int }}%). {{ rep.no_lean }} had no lean (nothing to compare). Total decided: {{ rep.decided_items }}.</p>
+<table><thead><tr><th>Lean</th><th>Agree</th><th>Disagree</th></tr></thead><tbody>
+{% for k, v in rep.by_lean.items() %}<tr><td>{{ k }}</td><td>{{ v.agree }}</td><td>{{ v.disagree }}</td></tr>{% endfor %}</tbody></table>
+{% if rep.disagreements %}<h3>Where to look first</h3><table><thead><tr><th>Case</th><th>Lean</th><th>Human</th><th>Reviewer's reason</th></tr></thead><tbody>
+{% for d in rep.disagreements %}<tr><td><a href="/ui/cases/{{ d.case_id }}">{{ d.case_id[:8] }}</a></td><td>{{ d.assist_lean }}</td><td>{{ d.human_final }}</td><td>{{ d.reason }}</td></tr>{% endfor %}</tbody></table>{% endif %}{% endif %}
+<p class="muted">{{ rep.note }} Not measured yet: {{ rep.not_measured|join('; ') }}.</p>{% endif %}</div>
+
+<div class="card"><h2>Ask how Nexus works</h2>
+<p class="muted">Quotes passages from Nexus's own governance and design notes, with the source. It writes nothing of its own and refuses when the notes do not answer. Not legal advice.</p>
+<form method="get" action="/ui/assist"><input name="q" value="{{ q }}" style="width:70%" maxlength="300" placeholder="Who has to agree before a strong match can be closed?"> <button>Ask</button></form>
+{% if qa %}{% if qa.answered %}{% for p in qa.passages %}<blockquote><pre style="white-space:pre-wrap">{{ p.text }}</pre><span class="muted">{{ p.source }}: {{ p.heading }}</span></blockquote>{% endfor %}
+{% else %}<p><b>No answer.</b> {{ qa.reason }}</p>{% endif %}{% endif %}</div>
+
+<div class="card"><h2>Limits and open items</h2><ul>
+<li>The attack test and the question set are written by the author. An independent set is still needed.</li>
+<li>The content check catches invented numbers, names and risk words, not every subtle error. A real model also needs an AI judge on a sample and a compliance reviewer on a sample.</li>
+<li>Whether any use falls under EU AI Act Annex III or GDPR Art. 22 is not assessed (drafts for a human who decides, but this needs a proper assessment).</li>
+<li>No drift monitoring or cost per case, because no model is running.</li></ul></div>
+{% endblock %}

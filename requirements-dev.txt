@@ -1,3 +1,4 @@
 -r requirements.txt
 pytest==9.2.0
 httpx==0.29.0
+mcp==2.3.0   # developer machines only: local MCP server and the SDK compatibility test (not installed on the host)

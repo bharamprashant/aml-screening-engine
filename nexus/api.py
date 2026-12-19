@@ -15,6 +15,8 @@ import os
 from contextlib import contextmanager
 from pathlib import Path
 
+from .mcp_http import install_mcp
+from . import assist_report, policy_qa as policy_qa_mod
 from fastapi import Depends, FastAPI, Form, Header, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
@@ -25,7 +27,7 @@ import threading
 
 from . import tm_api, registry, audit, reports as reports_mod, cases as cases_mod, fraud, fraud_demo, fraud_store, monitoring, public, screening, sources
 from .apidocs import install_docs
-from .assist import summarise, with_assist
+from .assist import ENGINE as ASSIST_ENGINE, summarise, with_assist
 from .db import ApiKey, AuditEvent, Case, Customer, Screening, SnapshotRow, Tenant, make_engine, make_sessionmaker, scoped
 from .evidence import ENGINE_VERSION
 from .domain import Candidate, ScreeningRequestIn, Snapshot
@@ -135,6 +137,7 @@ def create_app(database_url: str | None = None) -> FastAPI:
     app.state.Session = Session
     install_security(app)
     install_docs(app)
+    install_mcp(app, Session)
 
     if public.enabled():
         with Session.begin() as s0:
@@ -766,6 +769,34 @@ def create_app(database_url: str | None = None) -> FastAPI:
     def _ui_ctx(request):
         key, lang = ui_auth(request)
         return key, lang
+
+
+    @app.get("/v1/assist/report", tags=["assist governance"])
+    def assist_report_api(x_api_key: str | None = Header(None)):
+        with tx() as s:
+            ctx = auth(s, x_api_key)
+            need(ctx, "auditor", "reviewer", "mlro", "admin")
+            return {"engine": ASSIST_ENGINE, **assist_report.agreement(s, ctx.tenant.id)}
+
+    @app.get("/v1/policy-qa", tags=["assist governance"])
+    def policy_qa_api(q: str, x_api_key: str | None = Header(None)):
+        with tx() as s:
+            auth(s, x_api_key)
+        return policy_qa_mod.ask(q)
+
+    @app.get("/ui/assist", response_class=HTMLResponse, include_in_schema=False)
+    def assist_page(request: Request, q: str = ""):
+        key, lang = _ui_ctx(request)
+        with tx() as s:
+            try:
+                ctx = auth(s, key)
+            except HTTPException:
+                return RedirectResponse("/ui/login", status_code=303)
+            rep = assist_report.agreement(s, ctx.tenant.id) if ctx.role in ("auditor", "reviewer", "mlro", "admin") else None
+            from . import assist_attack as _aa
+            attack = _aa.cached()
+        return render(request, "assist.html", lang, ctx=ctx, rep=rep, engine=ASSIST_ENGINE, attack=attack, q=q,
+                      qa=policy_qa_mod.ask(q) if q else None)
 
     @app.get("/ui/reports", response_class=HTMLResponse, include_in_schema=False)
     def reports_page(request: Request):

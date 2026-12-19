@@ -59,6 +59,8 @@ TAGS = [
 TAGS.insert(5, {"name": "5b. Transaction monitoring (Nexus Monitor)", "description": "Send transactions, run governed rules, review alerts as cases. Retrospective monitoring on synthetic or your own data. Never blocks a payment and never files a report."})
 TAGS.insert(5, {"name": "3b. Mock filing (simulation)", "description": "Draft a suspicious-activity report from a case, run pre-submission checks, approve it with a second person, 'submit' it and read the mock receipt. SIMULATION ONLY: nothing is ever sent to any authority."})
 T1, T2, T3, T4, T5, T6, T7 = [t["name"] for t in TAGS if t["name"][0] in "1234567" and t["name"][1] == "."]
+TAGS.insert(6, {"name": "3c. Assist governance", "description": "How reviewers' decisions compare with Assist's lean, and quoted answers from Nexus's own governance notes. Read-only."})
+AG = TAGS[6]["name"]
 TM = next(t["name"] for t in TAGS if t["name"].startswith("5b."))
 MF = next(t["name"] for t in TAGS if t["name"].startswith("3b."))
 SCREEN_EX = {"customer_ref": "C-1001", "entity_type": "person", "name": "Samir Example", "dob": "1979-05-12", "dob_verified": False,
@@ -216,6 +218,11 @@ for _m, _p, _sum, _desc in [
      "**What it does:** the report, its checks, receipt and every audit event about it, plus whether the audit hash chain is intact. **Who:** any role."),
 ]:
     META[(_m, _p)] = dict(tag=MF, summary=_sum, auth=True, description=_desc + f"\n```bash\ncurl -s {'-X ' + _m + ' ' if _m != 'GET' else ''}%s{_p.replace('{cid}', 'CASE_ID').replace('{rid}', 'REPORT_ID')} {_CK}\n```" % BASE)
+
+META[("GET", "/v1/assist/report")] = dict(tag=AG, summary="Assist lean versus the reviewers' final decisions", auth=True,
+    description="**What it does:** for decided items, how often the final human decision matched Assist's lean (possible match or false positive), with the disagreements to look at first. Agreement is not accuracy. **Who:** auditor, reviewer, mlro, admin.\n```bash\ncurl -s %s/v1/assist/report -H 'X-API-Key: playground-auditor'\n```" % BASE)
+META[("GET", "/v1/policy-qa")] = dict(tag=AG, summary="Ask how Nexus works (quoted passages, with sources)", auth=True,
+    description="**What it does:** `?q=...` returns passages quoted from Nexus's governance and design notes, or a refusal when they do not answer. Nothing is generated. Not legal advice. **Who:** any role.\n```bash\ncurl -s '%s/v1/policy-qa?q=Who+approves+a+strong+match' -H 'X-API-Key: playground-analyst'\n```" % BASE)
 
 
 def install_docs(app: FastAPI) -> None:

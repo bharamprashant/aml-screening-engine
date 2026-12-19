@@ -54,7 +54,13 @@ The result has the same name similarity (100) as the listed Samir Example, but t
 | Monitoring | List additions trigger re-screening of monitored customers against the changed entries; delistings open review tasks and never close anything automatically | `nexus/monitoring.py` |
 | Replay | Re-run any past screening with its original snapshots and policy | `POST /v1/screenings/{id}/replay` |
 | Identifiers | Stored only as a per-tenant keyed hash plus a masked form; personnummer/samordningsnummer and LEI checksum checks; never fuzzy-matched | `nexus/identifiers.py` |
-| Assist | Evidence-cited case summary, abstains when evidence is thin or conflicting, validator rejects uncited or verdict sentences, injected text is quoted as data | `nexus/assist.py` |
+| Assist | Evidence-cited case summary, abstains when evidence is thin or conflicting, validator rejects uncited or verdict sentences, injected text is quoted as data. A model engine can plug in behind a structure check, a content check and a template fallback; it is wired but **off**. Attack test: a deliberately bad model, 12 of 12 attacks blocked (own tests) | `nexus/assist.py`, `nexus/assist_llm.py`, `nexus/assist_attack.py`, `/ui/assist`, [docs/MODEL_CARD_ASSIST.md](docs/MODEL_CARD_ASSIST.md) |
+| Agreement | How often reviewers' final decisions matched Assist's lean, with the disagreements to look at first | `nexus/assist_report.py`, `GET /v1/assist/report` |
+| MCP | Read-only tools for AI assistants (screen a name without storing it, read cases and evidence, ask the policy notes, verify the audit chain, run the bounded investigator): local stdio server on the official SDK, and an online endpoint for the public playground. No write tools exist | `nexus/mcp_*.py`, [docs/MCP.md](docs/MCP.md) |
+| Agent | A bounded, read-only investigator: allow-listed tools, step cap, full trace, a proposal and never a decision. Scripted planner today; a model can replace the planner behind the same limits | `nexus/agent.py` |
+| Policy Q&A | Retrieval over Nexus's own governance notes (keyword ranking, quoted passages with sources, refuses when nothing answers). Design check: 18 of 18 answerable questions in the top 3, 8 of 8 out-of-scope refused (author-written questions) | `nexus/policy_qa.py`, `eval/policy_qa_eval.py` |
+| Monitoring | Nexus Monitor: governed transaction-monitoring rules with backtest, shadow mode and replay, on synthetic data | `nexus/tm*.py`, `/monitor` |
+| Mock filing | Draft a report from a case, checks, second-person approval, simulated submission with a mock receipt. Nothing is ever sent to an authority | `nexus/reports.py`, `/ui/reports` |
 | Audit | Hash-chained audit per tenant; tampering detected | `nexus/audit.py`, `/ui/audit` |
 | Tenancy | API keys per user (hashed), roles (analyst, reviewer, MLRO, auditor, admin), every query tenant-scoped, foreign objects return 404 | `nexus/api.py`, `nexus/db.py` |
 | Fraud Hunter | Link analysis on blind-indexed identifiers, velocity, closed-group shared markers (dispute, expiry), risk signals; referral only. Synthetic evaluation, design check | `nexus/fraud*.py`, [docs/FRAUD_HUNTER.md](docs/FRAUD_HUNTER.md), `/fraud-demo` |
@@ -63,14 +69,14 @@ The original name-matching engine and its own CLI are documented in [docs/ENGINE
 
 ## Evidence
 
-- **Tests:** 150 tests (engine, system, fraud; including the mandatory acceptance tests in [`tests/nexus/test_acceptance.py`](tests/nexus/test_acceptance.py)). CI runs them on Python 3.10 and 3.12, plus the core flow on PostgreSQL 16.
+- **Tests:** 200+ tests (engine, system, fraud; including the mandatory acceptance tests in [`tests/nexus/test_acceptance.py`](tests/nexus/test_acceptance.py)). CI runs them on Python 3.10 and 3.12, plus the core flow on PostgreSQL 16.
 - **Matching eval (synthetic, same author):** exact match 25% recall; whole-name fuzzy 96% recall with 24 false alerts; the engine 100% recall with 3 false alerts on the lender policy. See [eval/RESULTS.md](eval/RESULTS.md) and its caveats.
 - **Real lists (4 Dec 2026):** UN 1,008, EU 6,303 and OFAC 17,718 records parsed; screening 200 sampled listed persons by name found the right record 200/200 on each list (median 88–255 ms). This checks parsing and retrieval on real data, not accuracy on misspelled names or false-positive rates ([details](docs/evidence/real-lists-2026-12-04.md)). See the latest [real-lists run](https://github.com/bharamprashant/aml-screening-engine/actions/workflows/real-lists.yml) for parse counts, self-retrieval and latency on the live UN, EU and OFAC files, and [docs/evidence/](docs/evidence/).
 - **Traceability:** requirement → control → code → test in [docs/compliance/traceability.csv](docs/compliance/traceability.csv). This is a register, not a compliance claim.
 
 ## What is not built
 
-PostgreSQL row-level security and migrations, OIDC/SSO, retention and deletion jobs, KYB/UBO ownership graph, adverse media, transaction monitoring, payment screening, goAML report drafts, the UK Sanctions List adapter, matching of names in non-Latin scripts (they are stored and shown, but not yet transliterated for matching), an LLM back end for Assist, and an independently written evaluation set. The roadmap is in [docs/MASTER_PROMPT.md](docs/MASTER_PROMPT.md) §2.2 and §11.
+PostgreSQL row-level security and migrations, OIDC/SSO, retention and deletion jobs, KYB/UBO ownership graph, adverse media, payment screening, any real connection to an authority (filing is a simulation), the UK Sanctions List adapter, a language-model engine switched on for Assist (the wiring exists and is off), embeddings-based retrieval, OAuth for the online MCP endpoint, drift monitoring, and an independently written evaluation set. The roadmap is in [docs/MASTER_PROMPT.md](docs/MASTER_PROMPT.md) §2.2 and §11.
 
 ## Documents
 [System knowledge, end to end](docs/SYSTEM_KNOWLEDGE_END_TO_END.md) · [Fraud Hunter](docs/FRAUD_HUNTER.md) · [Master prompt v2](docs/MASTER_PROMPT.md) · [Decisions](docs/decisions/) · [Demo script](docs/DEMO_SCRIPT.md) · [Licence register](docs/sources/LICENCE_REGISTER.md) · [Research sources](docs/research/SOURCE_REGISTER.md) · [Engine design](docs/DESIGN.md) · [Match codes](docs/MATCH_CODES.md) · [Engine governance](docs/GOVERNANCE.md) · [Project state](PROJECT_STATE.md)

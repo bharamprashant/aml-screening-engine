@@ -33,6 +33,11 @@ See README "Evidence". Never quote 100% without "synthetic, same author".
 - Docs: `docs/FRAUD_HUNTER.md`, `docs/SYSTEM_KNOWLEDGE_END_TO_END.md` (interview master), `docs/sources/verified-data-sources.md`, `docs/research/fraud-bureaus-and-public-data.md`.
 - Gates: fraud sharing needs lawful basis + DPIA; EU high-risk list to re-check on EUR-Lex.
 
+## AI controls and MCP (19 Dec 2026)
+- MCP read-only tools (local stdio + online `/mcp` for the playground), Assist engine slot with attack test (12/12), model engine wired and OFF, policy Q&A (RAG, keyword ranking), bounded investigator agent, `/ui/assist` model card and agreement report. Docs: docs/MCP.md, docs/MODEL_CARD_ASSIST.md.
+- Not built: model engine switched on (needs paid key + approval), embeddings retrieval, OAuth for MCP, drift monitoring, independent eval set, Assist edit-rate tracking (drafts are not stored).
+- To deploy: Render Manual Deploy (adds /mcp, /ui/assist and docs files to the image). Online MCP is public once deployed (playground tenant only, read-only, 30 req/min).
+
 ## Mock filing (18 Dec 2026)
 - Case -> draft suspicious-activity report -> checks -> second-person approval -> simulated submission with mock receipt -> status tracking, filing clock, refile, evidence pack/export. SIMULATION ONLY, nothing is sent anywhere; real filing needs the authority's onboarding and format. Code: nexus/reports.py, tests/nexus/test_reports.py. Not built: real FIU connections, cash-transaction batching, regulator-specific formats, filing from monitoring alerts.
 
