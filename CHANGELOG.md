@@ -4,6 +4,7 @@
 - New public pages: `/changes` (hours since the last successful check per list, recent daily checks with added/changed/delisted counts, read from the system audit trail) and `/evidence` (the committed eval table with its caveat). Neither shows customer data; both 404 unless public mode is on.
 - Fix: `eval/RESULTS.md` and the README were stale. Current figures on the 90 labelled queries: lender-standard 100% recall, 4 false alerts (11%), precision 93%; wallet-lowvalue 100% recall. Regenerated and corrected.
 - Fix (untested against the real EU server): the EU download failed on 17-19 Dec with "HTTP 307 ... infinite loop", so the EU list is stale. Downloads now keep cookies for the one request, which resolves a cookie-gated redirect loop. Tested against a local server that behaves that way; needs one real `lists-update` run to confirm.
+- Finding: after the cookie fix the EU site returns a web page, not the file. The EU file is meant for registered users with a personal token; the shared public token is probably blocked. The EU address now reads `NEXUS_EU_FSF_TOKEN` (optional repository secret) and falls back to the old token. Needs a free FSF account and a decision by the owner.
 - Open question: OFAC reports about 2,200 "changed" entries on each daily check, far more than OFAC publishes. Cause not yet found.
 - Not built: UK sanctions list (the official host is not reachable from the build workspace, so an adapter could not be tested against the real file).
 

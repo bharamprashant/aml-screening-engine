@@ -19,6 +19,7 @@ jobs:
       NEXUS_DATABASE_URL: ${{ secrets.NEXUS_DATABASE_URL }}
       NEXUS_MASTER_KEY: ${{ secrets.NEXUS_MASTER_KEY }}
       NEXUS_DEMO: "0"
+      NEXUS_EU_FSF_TOKEN: ${{ secrets.NEXUS_EU_FSF_TOKEN }}   # optional: your own EU FSF token
     steps:
       - name: Check secrets are configured
         id: cfg

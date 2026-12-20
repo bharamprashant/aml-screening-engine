@@ -26,9 +26,17 @@ from .fixtures import create_key, create_tenant, seed_demo
 from .policy import SourceRequirement, TenantPolicy
 
 ADAPTERS = {"UN": un, "EU": eu, "OFAC": ofac}
+def _eu_url() -> str:
+    """The EU FSF file is served to registered users with a personal token in the address. The shared public token
+    used by default can be blocked at any time; set NEXUS_EU_FSF_TOKEN (a repository secret) to use your own."""
+    import os
+    token = os.environ.get("NEXUS_EU_FSF_TOKEN", "").strip() or "dG9rZW4tMjAxNw"
+    return f"https://webgate.ec.europa.eu/fsd/fsf/public/files/xmlFullSanctionsList_1_1/content?token={token}"
+
+
 OFFICIAL_URLS = {
     "UN": "https://scsanctions.un.org/resources/xml/en/consolidated.xml",
-    "EU": "https://webgate.ec.europa.eu/fsd/fsf/public/files/xmlFullSanctionsList_1_1/content?token=dG9rZW4tMjAxNw",
+    "EU": _eu_url(),
     "OFAC": "https://sanctionslistservice.ofac.treas.gov/api/PublicationPreview/exports/SDN.XML",
 }
 
