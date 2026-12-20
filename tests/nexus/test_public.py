@@ -135,3 +135,32 @@ def test_source_dates_one_format_and_ring_links_once(pub):
     assert _listdate("SYN-2026-11-01") == "SYN-2026-11-01" and _listdate(None) == "—"
     from nexus.fraud import _unique_edges
     assert _unique_edges([("a", "b", "iban"), ("b", "a", "iban"), ("a", "b", "phone")]) == [("a", "b", "iban"), ("a", "b", "phone")]
+
+
+def test_changes_and_evidence_pages_are_public_and_store_nothing(pub):
+    c, app = pub
+    before = counts(app)
+    r = c.get("/changes")
+    assert r.status_code == 200 and "List changes and freshness" in r.text and "SCREENING_INCOMPLETE" in r.text
+    e = c.get("/evidence")
+    assert e.status_code == 200 and "exact-name baseline" in e.text and "not a benchmark" in e.text
+    assert counts(app) == before
+
+
+def test_changes_page_shows_checks_from_audit_trail(pub, tmp_path):
+    from nexus.db import utcnow
+    from nexus import audit
+    c, app = pub
+    with app.state.Session() as s:
+        audit.record(s, "system", "ingestor", "snapshot_published",
+                     {"authority": "SYN-UN", "version": "2026-12-19", "added": ["UN:1", "UN:2"], "changed": [], "delisted": ["UN:9"], "records": 10})
+        s.commit()
+    page = c.get("/changes").text
+    assert "new version published" in page and "UN:1" in page and "UN:9" in page
+
+
+def test_changes_pages_404_when_public_off(tmp_path, monkeypatch):
+    monkeypatch.delenv("NEXUS_PUBLIC", raising=False)
+    app = create_app(f"sqlite:///{tmp_path}/off.db")
+    c = TestClient(app)
+    assert c.get("/changes").status_code == 404 and c.get("/evidence").status_code == 404

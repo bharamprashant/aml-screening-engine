@@ -33,6 +33,11 @@ See README "Evidence". Never quote 100% without "synthetic, same author".
 - Docs: `docs/FRAUD_HUNTER.md`, `docs/SYSTEM_KNOWLEDGE_END_TO_END.md` (interview master), `docs/sources/verified-data-sources.md`, `docs/research/fraud-bureaus-and-public-data.md`.
 - Gates: fraud sharing needs lawful basis + DPIA; EU high-risk list to re-check on EUR-Lex.
 
+## Public list pages and eval fix (20 Dec 2026)
+- `/changes` (list freshness and recent daily checks from the system audit trail) and `/evidence` (committed eval table with caveat) added; Dockerfile copies `eval/RESULTS.md`.
+- `eval/RESULTS.md` and README were stale; corrected to lender-standard 4 false alerts (11%), precision 93%. 208 tests pass.
+- Not built: UK sanctions list (official host unreachable from the build workspace; needs a tested adapter and a memory check on the 512 MB host).
+
 ## AI controls and MCP (19 Dec 2026)
 - MCP read-only tools (local stdio + online `/mcp` for the playground), Assist engine slot with attack test (12/12), model engine wired and OFF, policy Q&A (RAG, keyword ranking), bounded investigator agent, `/ui/assist` model card and agreement report. Docs: docs/MCP.md, docs/MODEL_CARD_ASSIST.md.
 - Not built: model engine switched on (needs paid key + approval), embeddings retrieval, OAuth for MCP, drift monitoring, independent eval set, Assist edit-rate tracking (drafts are not stored).

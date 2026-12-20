@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block title %}List changes and freshness{% endblock %}{% block body %}
+<h1>List changes and freshness</h1>
+<p class="warn">What each daily list check found, read from the system audit trail. Public list data only: counts and a few entity references, never customer data.</p>
+<div class="card"><h2>How fresh is each list?</h2>
+<p>Lists are fetched once a day by a scheduled job. Every screening shows the age of each list it used. If a required list is older than the policy allows (this demo allows {{ max_age }} hours, normally 48), the result is <strong>SCREENING_INCOMPLETE</strong>, never "no match".</p>
+<table><thead><tr><th>List</th><th>Hours since last successful check</th></tr></thead><tbody>
+{% for d in data %}<tr><td>{{ d.authority }}</td><td>{{ d.hours_since_last_successful_check if d.hours_since_last_successful_check is not none else 'not recorded' }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% for d in data %}<div class="card"><h2>{{ d.authority }}: recent checks</h2>
+{% if d.events %}<table><thead><tr><th>When (UTC)</th><th>Result</th><th>List version</th><th>Added</th><th>Changed</th><th>Delisted</th><th>Examples</th></tr></thead><tbody>
+{% for e in d.events %}<tr><td>{{ e.ts }}</td><td>{{ {'published':'new version published','unchanged':'checked, no change','quarantined':'held for review'}.get(e.kind, e.kind) }}</td><td>{{ e.version|listdate }}</td><td>{{ e.added }}</td><td>{{ e.changed }}</td><td>{{ e.delisted }}</td><td class="muted">{{ e.sample|join(', ') }}</td></tr>{% endfor %}
+</tbody></table>
+{% else %}<p class="muted">No list activity recorded on this server yet.</p>{% endif %}</div>{% endfor %}
+<p class="muted">Added, changed and delisted count entries against the previous published version. A first load counts every entry as added. Customers in ongoing monitoring are rescreened against the changed entries only; a delisting never closes a case automatically.</p>
+{% endblock %}

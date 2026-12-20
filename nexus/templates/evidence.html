@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}Evidence: before and after{% endblock %}{% block body %}
+<h1>Evidence: name-only matching against the engine</h1>
+<p class="warn">{{ ev.caveat }}</p>
+{% if ev.rows %}<div class="card"><p class="muted">{{ ev.intro }}</p>
+<table><thead><tr>{% for h in ev.header %}<th>{{ h }}</th>{% endfor %}</tr></thead><tbody>
+{% for r in ev.rows %}<tr>{% for c in r %}<td>{{ c }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+<div class="card"><h2>How to read it</h2>
+<p><strong>Exact-name baseline:</strong> catches only identical spellings, so most real hits are missed.</p>
+<p><strong>Whole-name fuzzy baseline:</strong> catches almost everything, but raises many false alerts for a reviewer to clear.</p>
+<p><strong>Engine:</strong> keeps the hits and removes most false alerts by using date of birth, nationality and spelling rules as evidence. The policy decides how cautious to be: the bank-conservative setting accepts more false alerts on purpose.</p>
+<p class="muted">Same author wrote the queries and the engine. This is a design check on synthetic data, not a benchmark and not comparable with other vendors' published percentages. The replay tests, the hold-out sets and the attack test are described in the README.</p></div>
+{% else %}<p class="muted">The results file is not available on this server.</p>{% endif %}
+{% endblock %}

@@ -8,6 +8,7 @@ COPY nexus ./nexus
 COPY scripts ./scripts
 COPY docs/GOVERNANCE.md docs/MATCH_CODES.md docs/PUBLIC_USE.md docs/DESIGN.md docs/FRAUD_HUNTER.md docs/POLICY_FAQ.md ./docs/
 COPY docs/decisions ./docs/decisions
+COPY eval/RESULTS.md ./eval/RESULTS.md
 RUN useradd --create-home --uid 10001 nexus && chown -R nexus /app
 USER nexus
 EXPOSE 8000

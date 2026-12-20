@@ -608,6 +608,22 @@ def create_app(database_url: str | None = None) -> FastAPI:
         r = fraud_demo.assess_demo({k: x for k, x in v.items() if x})
         return render(request, "fraud_demo.html", lang, r=r, v=v, presets=fraud_demo.presets(), preset="")
 
+    @app.get("/changes", response_class=HTMLResponse, include_in_schema=False)
+    def changes_page(request: Request):
+        _, lang = ui_ctx(request)
+        if not public.enabled():
+            raise HTTPException(404)
+        with tx() as s:
+            data = public.list_changes(s, public.real_sources())
+        return render(request, "changes.html", lang, data=data, max_age=public.PUBLIC_MAX_AGE_HOURS)
+
+    @app.get("/evidence", response_class=HTMLResponse, include_in_schema=False)
+    def evidence_page(request: Request):
+        _, lang = ui_ctx(request)
+        if not public.enabled():
+            raise HTTPException(404)
+        return render(request, "evidence.html", lang, ev=public.evidence_table())
+
     @app.get("/try", response_class=HTMLResponse, include_in_schema=False)
     def try_page(request: Request, name: str = "", entity_type: str = "person", dob: str = "", nationality: str = ""):
         _, lang = ui_ctx(request)

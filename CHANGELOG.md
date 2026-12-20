@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.2 (20 Dec 2026)
+- New public pages: `/changes` (hours since the last successful check per list, recent daily checks with added/changed/delisted counts, read from the system audit trail) and `/evidence` (the committed eval table with its caveat). Neither shows customer data; both 404 unless public mode is on.
+- Fix: `eval/RESULTS.md` and the README were stale. Current figures on the 90 labelled queries: lender-standard 100% recall, 4 false alerts (11%), precision 93%; wallet-lowvalue 100% recall. Regenerated and corrected.
+- Not built: UK sanctions list (the official host is not reachable from the build workspace, so an adapter could not be tested against the real file).
+
 ## 0.9.1 (19 Dec 2026)
 - Assist page and `GET /v1/assist/report` now also show draft-reason use (decisions submitted with the draft's placeholder still in) and MCP tool-call counts, errors and median/95th-percentile latency read from the audit log. `/mcp` is described in the API docs.
 - Live check as a user found three wrong policy Q&A answers (audit chain, source down, strong-match approval). Added `docs/POLICY_FAQ.md` (answers written from the code), put it in the knowledge base and the image, and added 7 eval questions (25 answerable: top-1 22, top-3 25; 8/8 out-of-scope refused).
