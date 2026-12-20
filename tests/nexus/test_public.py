@@ -164,3 +164,26 @@ def test_changes_pages_404_when_public_off(tmp_path, monkeypatch):
     app = create_app(f"sqlite:///{tmp_path}/off.db")
     c = TestClient(app)
     assert c.get("/changes").status_code == 404 and c.get("/evidence").status_code == 404
+
+
+def test_download_follows_a_cookie_gated_redirect():
+    """A host that redirects in a loop until it has set a cookie must still deliver the file."""
+    import threading
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+    from nexus.__main__ import download
+
+    class H(BaseHTTPRequestHandler):
+        def do_GET(self):
+            if "ok=1" in (self.headers.get("Cookie") or ""):
+                body = b"<?xml version='1.0'?><list/>"
+                self.send_response(200); self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body)
+            else:
+                self.send_response(307); self.send_header("Set-Cookie", "ok=1; Path=/"); self.send_header("Location", self.path); self.end_headers()
+        def log_message(self, *a): pass
+
+    srv = HTTPServer(("127.0.0.1", 0), H)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        assert download(f"http://127.0.0.1:{srv.server_port}/x", attempts=1).startswith(b"<?xml")
+    finally:
+        srv.shutdown()

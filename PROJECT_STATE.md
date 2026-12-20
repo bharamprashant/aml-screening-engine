@@ -36,6 +36,7 @@ See README "Evidence". Never quote 100% without "synthetic, same author".
 ## Public list pages and eval fix (20 Dec 2026)
 - `/changes` (list freshness and recent daily checks from the system audit trail) and `/evidence` (committed eval table with caveat) added; Dockerfile copies `eval/RESULTS.md`.
 - `eval/RESULTS.md` and README were stale; corrected to lender-standard 4 false alerts (11%), precision 93%. 208 tests pass.
+- OPEN: EU download fails with HTTP 307 loop since 17 Dec (cookie-jar fix pushed, unconfirmed). OFAC daily "changed" count (~2,200) unexplained.
 - Not built: UK sanctions list (official host unreachable from the build workspace; needs a tested adapter and a memory check on the 512 MB host).
 
 ## AI controls and MCP (19 Dec 2026)

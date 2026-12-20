@@ -16,6 +16,7 @@ import argparse
 import json
 import sys
 import time
+import http.cookiejar
 import urllib.request
 
 from . import monitoring, sources
@@ -51,7 +52,10 @@ def download(url: str, attempts: int = 3, wait: float = 20.0) -> bytes:
         req = urllib.request.Request(url, headers={"User-Agent": "aml-nexus/0.1 (+https://github.com/bharamprashant/aml-screening-engine)",
                                                    "Accept": "application/xml, text/xml;q=0.9, */*;q=0.1"})
         try:
-            with urllib.request.urlopen(req, timeout=120) as r:   # nosec: fixed official URLs only
+            # A cookie jar lets a site that sets a cookie on its first redirect (and loops without it) answer
+            # the second request. Cookies live for this one download only.
+            opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+            with opener.open(req, timeout=120) as r:   # nosec: fixed official URLs only
                 data = r.read(MAX_BYTES + 1)
         except Exception as e:
             last = f"{type(e).__name__}: {e}"[:200]
