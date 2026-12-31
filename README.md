@@ -86,3 +86,7 @@ Customers and demo lists are fictional. Official lists belong to their authoriti
 
 ## Licence
 MIT (code only).
+
+## Author
+
+Built by Prashant Bharam, product and program manager in regulated fintech. Portfolio, case studies and writing: [prashantbharam.com](https://prashantbharam.com) · [LinkedIn](https://www.linkedin.com/in/prashant-bharam)
